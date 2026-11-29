@@ -1,8 +1,20 @@
-# v1.1.3 执行状态 · 2026-11-28
+# v1.1.3 执行状态 · 2026-11-29
 
 当前推进 **S2 六策略与业务覆盖**。六策略软件闭环和经验治理已运行，G01 真机预览已通过，其真机多实例和长时仍待验证，交付点 A、B、C 均待验收。
 
-执行基线为 `d73240bd34b48a3641fd8ed4799b287681295e70`，tree 为 `0776c4c8aa6851f63f6d68ec13f98e7da4378e39`。该基线包含 PR #18 的四项修复。当前工作树补充了雷达原子替换、实际阴影片段正负控和 GLES 3.2 border 运行。本轮改动的原始结果绑定工作树输入。历史检查器继续保护 25 个来源文件和 146 项义务。当前台账另外映射 60 个 ID，其中增强计划 W0–W16 的原文条款仍需核对。
+实施起点为 `d73240bd34b48a3641fd8ed4799b287681295e70`，包含 PR #18 的四项修复。候选包与这次主机 CI 绑定到下述通过基线。历史检查器继续保护 25 个来源文件和 146 项义务。当前台账另外映射 60 个 ID，其中增强计划 W0–W16 的原文条款仍需核对。
+
+## 通过基线与交付包
+
+| 项目 | 证据 |
+| --- | --- |
+| 基线 | `main@ced689bcfb1c74c720e30a4192da87a3c0d60f83`，Git tree `044d0b877fe091c34159412ee6945d41b2797e22` |
+| 完整主机 CI | `GLES candidate validation` 的 `host-contracts` 成功，最终回归清单记录 1,484 项通过，0 项跳过。[CI #46252303490](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/46252303490) |
+| CI 产物 | `gles-v108-host-reports` 已上传，包含本次主机运行报告。[产物 #15306682254](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/46252303490/artifacts/15306682254) |
+| 候选包 | `gles-rendering-expert-skill-v1.1.3-candidate-ced689b.zip`，SHA-256 `fe46f7cf285724cf907e355cb1611c2877d6216a0378765d07a7308f6b7a8d57`。两次构建一致，包内 1,994 个源码及资源文件逐一匹配该 Git tree 的 blob。 |
+| 干净安装 | Git 仓库外的空目录安装通过。包自检为 `PACKAGE_VERIFIED`，Mesa llvmpipe 的 discard 首跑为 `HOST_PASS`，回执导入后经验库校验通过。外部交付目录保存了 `package-verification.json` 和 `clean-install-strategy-receipt.json`。 |
+
+这组证据适用于上述提交和源码树。包版本为 `v1.1.3 candidate`，技能稳定版元数据为 `1.0.2`。完整技术验收仍为 `technical_ready: false`，发布授权独立记录。
 
 | 范围 | 状态 | 实际证据与剩余条件 |
 | --- | --- | --- |
@@ -13,7 +25,21 @@
 | W07 | PARTIAL | Godot 4.5.1 在 llvmpipe 原生 GLES 3.2 通过 G03 初始回放。Filament 1.66.0 Android 在 API 37 模拟器和 Adreno 830 真机通过 G06 模型切换、拾取、光照、缩略图和 required-extension 回退子集。真机回退前后模型区域最大单通道读回误差为 2，切回前台后保留蓝色模型的 UI 状态。完整业务与设备矩阵、Cocos 和 Unity 工程仍待完成。 |
 | W08 | BLOCKED | 冻结 100 题数据校验通过，真实响应 0。真实 provider 预算、独立预审、40 个旗舰任务和其中 25 个项目闭环仍待满足。 |
 | W09 | PARTIAL | 实际 90 天抓取显示 Unity releases 空、URP changelog 两条候选。续跑保留已知身份，部分来源命中限流。此前两次定时成功均早于状态接续实现，仍需新版本的线上状态产物。 |
-| W10 | PARTIAL | 当前本地状态工具、可复现候选包和干净目录安装已验证。还需可验证关闭回执、独立复核、第二类物理 GPU、Windows ANGLE/WoA 与 Embedded Linux 实机验证、最终 main CI。 |
+| W10 | PARTIAL | `ced689b` 的完整主机 CI、可复现候选包和干净目录首跑已通过。仍需验证关闭回执及独立复核，并在最终验收代码树变化后重新绑定完整 CI。 |
+
+## 剩余验收项
+
+以下门槛沿用[开发任务书](../GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md)。
+
+| 范围 | 待补证据与验收 |
+| --- | --- |
+| 继承义务与规范片段（W00–W01） | 取得 v1.1.2 增强计划原文，并逐项核对 W0–W16 与现有 25 个历史来源、146 项映射；补齐任务书要求的实际 Markdown 片段最低版本与扩展验证。 |
+| 项目接入、策略与经验（W02–W05） | 完成项目、设备、workload、质量、run、epoch、哈希的端到端绑定，并验证失配拒绝。补齐六策略在适用业务与设备上的硬约束、补采、预算、A/A、A/B、停止、回退和反馈。按合同核验 ≥20 个决策场景、≥30 个可重放 A/B 协议（其中 ≥10 个无收益、退化或混淆控制）、≥20 个正负复合情境、≥12 个质量/性能权衡场景，以及 ≥50 个唯一经验案例（其中 ≥10 个冲突或反例）。 |
+| Android 与引擎业务（W06–W07） | 完成 G01 真机多实例与生命周期，G02 Cocos 商城、G03 Godot 完整战斗、G04 异步资源切换取消、G05 相机/视频双输出、G06 Filament 完整 PBR 与 1.81.0 真机资源验证、G07 Unity URP 特效、G08 字体/Text3D。收齐四引擎原生 GLES、20 工单和八主线的逐项运行记录，各主线有负控，至少两条完整验证失败或降级回退。MAGE 专项仍需授权项目输入。 |
+| 物理 GPU、显示与平台（W04、W06–W07、W10） | 补齐第二类物理 GPU，优先 Mali，并核对各厂商、平台和特定场景的继承义务。完成规定的真机 10/30 分钟长时及热状态验证、实体面板 HDR 校准、Windows ANGLE/WoA 和 Embedded Linux 真实运行。保留设备、驱动、ABI、实际 backend、帧与资源证据。 |
+| 真实模型与独立复核（W08） | 提供可用 provider、模型和预算，完成独立预审，执行冻结 100 题真实 Off/On、≥40 旗舰任务（含 ≥25 项目闭环）。分别报告正文与完整项目协议，核验 P0 非法生成 0、有效首次运行率 ≥90%、合法控制误报率 ≤5%。 |
+| 研究雷达（W09） | 在新版本线上调度中取得两次实际成功的批次，验证状态跨批次延续。完成受审阅的采用、拒绝或撤回，并与业务实验关联。 |
+| 关闭回执与最终收口（W10） | 实现正式关闭回执验证并取得独立复核。逐项将适用义务与合格证据关联，计算技术就绪；最终验收代码树如变化，重新构建包并运行、归档该树的完整 CI。 |
 
 线上研究雷达历史运行可见 [2026-11-16 批次](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/43855916360) 与 [2026-11-23 批次](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/45175590205)。URP 来源使用官方 [包 changelog](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/CHANGELOG.md) 的提交历史。
 
