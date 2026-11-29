@@ -21,7 +21,7 @@
 | W00 / W01 | PARTIAL | R2-01 至 R2-04 本地验证通过。阴影实际片段按 GLES 3.0、3.1、3.2 核心头编译，Mesa GLES 3.0 和 3.2 执行边缘 PCF 与负控。高风险片段清单目前覆盖阴影三段，其他规范性示例和增强计划原文待补。 |
 | W02 / W03 | PARTIAL | 壁纸 Git 工程已生成源文件哈希和所有权声明。主机 llvmpipe 的 discard 实验已关联 ProjectContext、两次真实 DeviceLab 采集和实际像素回执，并通过 8 类失配负控。动态业务、跨平台和真机运行证据的通用绑定仍待验证。 |
 | W04 / W05 | PARTIAL | 六策略取得软件 GLES 回执，coherent fetch 使用锁定 ANGLE。禁用该扩展时候选保持 BLOCKED，ping-pong baseline 通过。discard + 单次 resolve 完成四路实际画面对比。导入 7 个逻辑案例，其中 1 个实际字形画质反例，验证同条件拦截、撤回、证据缺失传播、自审拒绝。尚待 50/10、独立复核、真机计时和额外业务边界。 |
-| W06 | PARTIAL | 壁纸通过 API 37 模拟器和 Adreno 830 真机的系统预览。真机同一 context 下观察到 drawable generation 从 1 增至 2，PQ swapchain 请求被接受。API 37 模拟器通过桌面与预览多实例、resize、后台呈现采样停止及恢复，并通过 NVIDIA 转译后端 600 秒和 SwiftShader 1800 秒持续采样。两后端均走 SDR。实体 HDR 显示校准、第二类物理 GPU、真机多实例与长时、媒体双输出和异步资源仍待验收。 |
+| W06 | PARTIAL | G01 壁纸通过真机预览和 API 37 模拟器多实例、resize、后台恢复及 10/30 分钟采样。G04 固定资产异步切换和取消已通过主机与 API 37 模拟器验证。实体 HDR 校准、第二类物理 GPU、真机多实例与长时、媒体双输出及 G04 业务工程集成仍待验收。 |
 | W07 | PARTIAL | Godot 4.5.1 的 G03 初始回放已通过 Linux 软件 GLES 3.2 和 Android API 37 x86_64 模拟器 GLES 3.1，两个平台均有错误驱动负控。Filament 1.66.0 的 G06 基础子集在 API 37 模拟器和 Adreno 830 真机通过，1.81.0 的模拟器资源回归通过。完整业务与设备矩阵、Cocos 和 Unity 工程仍待完成。 |
 | W08 | BLOCKED | 冻结 100 题数据校验通过，真实响应 0。真实 provider 预算、独立预审、40 个旗舰任务和其中 25 个项目闭环仍待满足。 |
 | W09 | PARTIAL | 实际 90 天抓取显示 Unity releases 空、URP changelog 两条候选。续跑保留已知身份，部分来源命中限流。此前两次定时成功均早于状态接续实现，仍需新版本的线上状态产物。 |
@@ -35,7 +35,7 @@
 | --- | --- |
 | 继承义务与规范片段（W00–W01） | 取得 v1.1.2 增强计划原文，并逐项核对 W0–W16 与现有 25 个历史来源、146 项映射；补齐任务书要求的实际 Markdown 片段最低版本与扩展验证。 |
 | 项目接入、策略与经验（W02–W05） | 将现有主机绑定验证扩展到指定业务、设备和项目。补齐六策略在适用业务与设备上的硬约束、补采、预算、A/A、A/B、停止、回退和反馈。决策合同已有 22 个主机请求通过。仍需核验 ≥30 个可重放 A/B 协议（其中 ≥10 个无收益、退化或混淆控制）、≥20 个正负复合情境、≥12 个质量/性能权衡场景，以及 ≥50 个唯一经验案例（其中 ≥10 个冲突或反例）。 |
-| Android 与引擎业务（W06–W07） | 完成 G01 真机多实例与生命周期，G02 Cocos 商城、G03 Godot 完整战斗、G04 异步资源切换取消、G05 相机/视频双输出、G06 Filament 完整 PBR 与 1.81.0 真机资源验证、G07 Unity URP 特效、G08 字体/Text3D。收齐四引擎原生 GLES、20 工单和八主线的逐项运行记录，各主线有负控，至少两条完整验证失败或降级回退。MAGE 专项仍需授权项目输入。 |
+| Android 与引擎业务（W06–W07） | 完成 G01 真机多实例与生命周期，G02 Cocos 商城、G03 Godot 完整战斗、G04 异步资源的业务工程集成与真机验证、G05 相机/视频双输出、G06 Filament 完整 PBR 与 1.81.0 真机资源验证、G07 Unity URP 特效、G08 字体/Text3D。收齐四引擎原生 GLES、20 工单和八主线的逐项运行记录，各主线有负控，至少两条完整验证失败或降级回退。MAGE 专项仍需授权项目输入。 |
 | 物理 GPU、显示与平台（W04、W06–W07、W10） | 补齐第二类物理 GPU，优先 Mali，并核对各厂商、平台和特定场景的继承义务。完成规定的真机 10/30 分钟长时及热状态验证、实体面板 HDR 校准、Windows ANGLE/WoA 和 Embedded Linux 真实运行。保留设备、驱动、ABI、实际 backend、帧与资源证据。 |
 | 真实模型与独立复核（W08） | 提供可用 provider、模型和预算，完成独立预审，执行冻结 100 题真实 Off/On、≥40 旗舰任务（含 ≥25 项目闭环）。分别报告正文与完整项目协议，核验 P0 非法生成 0、有效首次运行率 ≥90%、合法控制误报率 ≤5%。 |
 | 研究雷达（W09） | 在新版本线上调度中取得两次实际成功的批次，验证状态跨批次延续。完成受审阅的采用、拒绝或撤回，并与业务实验关联。 |
@@ -57,6 +57,17 @@
 - **W02 主机软件绑定**。两次 DeviceLab 采集的环境指纹一致，构建源码哈希与 ProjectContext 一致。真实 discard 回执通过校验，可关联同一报告的 Mesa 渲染器与 GLES 版本。8 个负控分别否决后端、源码提交、环境指纹、context 或 drawable 代际、原始捕获哈希、workload 和质量 oracle 失配。见 `w02-binding-validation.json`、配套原始回执与 `check-w02-bindings.py`。验证范围为软件 GLES，设备计数器与物理性能仍待采。
 - **W03 主机决策合同**。现有能力与约束 oracle 的 22 个不同请求均通过，逐例保留实际输入、决策 ID、候选状态及阻塞原因。见 `w03-decision-scenarios.json` 和 `record-w03-decisions.py`。完整业务场景与复合情境另外计数。
 - **G03 Android 模拟器回放**。从官方 Godot 4.5.1 调试模板导出 x86_64 APK，在 API 37 模拟器实际运行 GLES 3.1。四帧通过实例数、扩容、拾取、HUD 与粒子检查。Linux 软件 GLES 3.2 同一回放通过；Linux 和 Android 的错误驱动期望均被拒绝。见 `g03-repro-verification.json`、原始日志、APK 和四张读回。验收脚本核对已安装 APK 与本地产物哈希，以及 Android 回执中的源码与导出配置哈希。导出预设与回放检查的本轮工作树改动由对应源码哈希标识。
+
+### G04 资源切换专项
+
+[复现入口](../../examples/android_cases/resource-switch/README.md)覆盖限定 RGBA 资产。主机实际执行同一解码器，验证有效像素、坏格式与预算拒绝。API 37 x86_64 模拟器运行 GLES 3.1，记录冷启动各阶段、A 慢 B 快、warm/shared、过期 shader 身份回退、坏资产、超预算、取消和加载中退出。A 的迟到结果未执行 GL 上传，旧纹理在 fence 返回已完成后删除，系统截图中 B 的颜色在拒绝与取消后保持可见。
+
+外部证据目录 `v1.1.3-g04-20261129` 保存 `g04-acceptance.json`、可离线校验的 `verify-g04.py`、APK、原始日志和截图。源文件与 APK 哈希记录在验收回执中。此项覆盖 G04、B04 和 B18 的固定夹具子集。完整 B18 的磁盘 program binary、热更新与跨环境缓存仍待补证。
+
+| G04 外部资源 | 对应待验项 |
+| --- | --- |
+| 可安装调试 APK 并采集 GLES 日志的真机，含 Adreno 与第二类物理 GPU | 重放切换和退出，在较重实际负载下采集 fence 等待、资源占用和纹理退休，验证不同驱动的首帧与缓存回退。 |
+| 获准的 Cocos 或 MAGE 构建环境、真实资产或最小场景与缓存样本 | 接入工具链的读取、解码或转码、上传、着色器首用和热切换。覆盖实际资产的取消与共享、持久化缓存拒载。 |
 
 线上研究雷达历史运行可见 [2026-11-16 批次](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/43855916360) 与 [2026-11-23 批次](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/45175590205)。URP 来源使用官方 [包 changelog](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/CHANGELOG.md) 的提交历史。
 
