@@ -171,15 +171,17 @@ func _ready() -> void:
 		passed = passed and row["hud_pixels"] > 40 and row["cyan_pixels"] > 10 and row["snapshot_written"]
 		passed = passed and (row["yellow_pixels"] > 200 if index else row["yellow_pixels"] == 0)
 	passed = passed and stage_frames[2]["capacity"] == STRESS_CAPACITY and stage_frames[3]["capacity"] == STRESS_CAPACITY
+	var inputs := {}
+	# Exported Godot projects store project settings in project.binary.
+	for path in ["project.godot", "project.binary", "battle.tscn", "battle.gd"]:
+		if FileAccess.file_exists("res://" + path):
+			inputs[path] = FileAccess.get_sha256("res://" + path)
 	var receipt := {"schema": "gles.g03-replay/v1", "status": "PASS" if passed else "FAIL",
 		"engine": Engine.get_version_info(), "renderer": RenderingServer.get_current_rendering_method(),
 		"driver": driver, "required_driver": required_driver,
 		"adapter": RenderingServer.get_video_adapter_name(), "platform": OS.get_name(),
 		"seed": SEED, "stages": stage_frames, "cpu_transform_update_usec": cpu_update_usec,
-		"gpu_time_usec": null, "upload_time_usec": null,
-		"inputs": {"project.godot": FileAccess.get_sha256("res://project.godot"),
-			"battle.tscn": FileAccess.get_sha256("res://battle.tscn"),
-			"battle.gd": FileAccess.get_sha256("res://battle.gd")}}
+		"gpu_time_usec": null, "upload_time_usec": null, "inputs": inputs}
 	var encoded := JSON.stringify(receipt, "  ")
 	if output != "":
 		var file := FileAccess.open(output, FileAccess.WRITE)

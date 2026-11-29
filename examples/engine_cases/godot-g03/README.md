@@ -14,4 +14,18 @@ godot --path examples/engine_cases/godot-g03 --display-driver x11 \
 
 初次运行中，0 → 12 后有碰撞但角色在视口中缺失。此场景现在为 MultiMesh 指定覆盖动画范围的 AABB，并在写完变换后发布可见数量。
 
-当前覆盖 G03、B03、B09 和 B17 的基础子集。后续仍需 Android 原生运行、蒙皮、LOD、负缩放、完整裁剪和远距离回放，物理 GPU 和 Android 性能单独验收。 [Godot Compatibility 渲染器](https://docs.godotengine.org/en/4.5/tutorials/rendering/renderers.html)
+## Android 模拟器复现
+
+使用 Godot 4.5.1 官方 APK 调试模板，配置 Godot 的 Android SDK、JDK 和调试签名。仓库中的 `Android Emulator G03` preset 只打包 x86_64，并在应用私有目录写出回执与四张 640×360 视口读回。 [官方 Android 导出说明](https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_android.html) · [官方导出模板](https://github.com/godotengine/godot-builds/releases/tag/4.5.1-stable)
+
+```sh
+godot --headless --path examples/engine_cases/godot-g03 --editor --import
+godot --headless --path examples/engine_cases/godot-g03 --export-debug "Android Emulator G03" /tmp/g03.apk
+adb -s emulator-5554 install -r /tmp/g03.apk
+adb -s emulator-5554 shell am start -W -n org.example.gleslab.godotg03/com.godot.game.GodotApp
+adb -s emulator-5554 exec-out run-as org.example.gleslab.godotg03 cat files/g03-receipt.json
+```
+
+重跑前先归档应用内的旧回执。确认本轮日志和回执已经写入后再读取四张 `files/g03-receipt.json.frame-<帧>.png`。Android 上 Godot 的 Compatibility 驱动标识为 `opengl3`，GLES API 版本以同一轮的 Godot 运行日志为准。负控可在工程副本内将包名改为 `org.example.gleslab.godotg03.negative`，将预设期望驱动改为 `opengl3_es`。应用仍应出图，回执应因驱动标识不匹配返回 `FAIL`。
+
+当前覆盖 G03、B03、B09 和 B17 的基础子集，已验证 Linux 软件 GLES 与 Android 模拟器。后续仍需蒙皮、LOD、负缩放、完整裁剪和远距离回放，Android 真机和性能单独验收。 [Godot Compatibility 渲染器](https://docs.godotengine.org/en/4.5/tutorials/rendering/renderers.html)
