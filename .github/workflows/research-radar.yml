@@ -65,7 +65,7 @@ jobs:
           if [[ -f "$prior" ]]; then state_args+=(--history-in "$prior"); fi
           mkdir -p "$RUNNER_TEMP/gles-radar-next"
           python3 references/research/update_radar.py --start "$start" --end "$end" \
-            --archive reports/radar "${state_args[@]}"
+            --archive reports/radar --legacy-archive references/research "${state_args[@]}"
       - name: Preserve carry-forward state from a complete scheduled collection
         if: success() && github.event_name == 'schedule'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

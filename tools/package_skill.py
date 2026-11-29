@@ -22,6 +22,7 @@ CANDIDATE_FILES = {
     'docs/v1.1.3/routing-history.md', 'docs/v1.1.3/mesa-linux.json',
     'tools/check_v113_acceptance.py', 'tools/gpu_session.py', 'tools/package_skill.py', 'tools/project_context.py',
     'tools/test_gpu_session.py',
+    'tools/test_v113_evidence.py',
     'benchmarks/attachment_controls/discard.py',
     'benchmarks/workflow/strategies.py', 'benchmarks/workflow/strategy_render.py',
     'tools/experience_cases.py',

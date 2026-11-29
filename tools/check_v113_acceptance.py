@@ -20,6 +20,9 @@ from package_skill import CANDIDATE_VERSION
 
 
 STATUS = ROOT / 'docs/v1.1.3/obligations.json'
+# Canonical JSON digest of the approved source, anchors, evidence text, owners
+# and package mappings. A deliberate requirements change must update this pin.
+OBLIGATION_CONTRACT_SHA256 = 'ca01be84e8940bb5e3e54b2a4d45255e162748ba30aaa780c8f9181b3a24fad0'
 HOST_CHECKS = {
     'radar': (['-m', 'unittest', 'discover', '-s', 'references/research', '-p', 'test_radar_history.py'],
               ('R2-02', 'R2-03')),
@@ -32,6 +35,7 @@ HOST_INPUTS = (
     'benchmarks/product_smoke/odd_video.py',
     SHADOW_RUNNER,
     'references/coverage/gles-api-catalog.json.gz',
+    'references/cards/21-shadow-mapping.md',
     'references/decision/v111-request.schema.json',
     'references/decision/v111-strategies.json',
     'references/experience/v111-cases.json',
@@ -62,6 +66,9 @@ def entry(path, relative_to):
 
 def load_ledger():
     ledger = json.loads(STATUS.read_text(encoding='utf-8'))
+    canonical = json.dumps(ledger, ensure_ascii=True, sort_keys=True, separators=(',', ':')).encode()
+    if sha256(canonical).hexdigest() != OBLIGATION_CONTRACT_SHA256:
+        raise ValueError('v1.1.3 obligation contract differs from the approved mapping')
     plan = ROOT / ledger['plan']['path']
     if ledger['schema_version'] != 1 or ROOT / ledger['historical_ledger'] != HISTORICAL_LEDGER:
         raise ValueError('wrong obligation ledger version or historical reference')
@@ -109,13 +116,14 @@ def local_acceptance(output, include_software):
         observations.update(dict.fromkeys(ids, 'PASS' if result['exit_code'] == 0 else 'FAIL'))
     if include_software:
         software = []
-        for api in ('3.0', '3.2'):
-            name = f'shadow-{api}'
+        for name, api, guide in (('shadow-3.0', '3.0', 'rule'), ('shadow-3.2', '3.2', 'rule'),
+                                 ('shadow-card-3.0', '3.0', 'card')):
             report = output / f'{name}.json'
             env = dict(os.environ, EGL_PLATFORM='surfaceless', LIBGL_ALWAYS_SOFTWARE='1',
                        GALLIUM_DRIVER='llvmpipe', MESA_SHADER_CACHE_DISABLE='true',
                        MESA_GLES_VERSION_OVERRIDE=api)
-            run = execute(name, [SHADOW_RUNNER, '--headers', '/usr/include', '--api', api, '--out', str(report)],
+            run = execute(name, [SHADOW_RUNNER, '--headers', '/usr/include', '--api', api,
+                                 '--guide', guide, '--out', str(report)],
                           output, environment=env)
             if run['exit_code'] == 0:
                 run['report'] = entry(report, output)

@@ -106,6 +106,14 @@ def resolve_once(host, variant, *, use_depth=False, discard_depth=False):
 SYNC_COMPLETE = {0x911A, 0x911C}
 
 
+class FenceWaitError(RuntimeError):
+    def __init__(self, result, frame, slot, wait_results, wait_ns):
+        super().__init__(f'fence slot stopped before overwrite: {result:#x}')
+        self.details = {'kind': 'FENCE_TIMEOUT' if result == 0x911B else 'FENCE_WAIT_FAILED',
+                        'result': result, 'frame': frame, 'slot': slot,
+                        'wait_results': list(wait_results), 'wait_ns': wait_ns}
+
+
 def may_reuse(sync_result, slot_generation, context_generation):
     return slot_generation == context_generation and (sync_result is None or sync_result in SYNC_COMPLETE)
 
@@ -154,7 +162,7 @@ def render_ring(host, variant):
                     wait_ns += perf_counter_ns() - t0
                     waits.append(wait)
                     if not may_reuse(wait, 1, 1):
-                        raise RuntimeError(f'fence slot stopped before overwrite: {wait:#x}')
+                        raise FenceWaitError(wait, frame, slot, waits, wait_ns)
                     gl.call('glDeleteSync', [p], fences.pop(slot))
                 color = COLORS[frame % 4] if variant != 'negative' else COLORS[0]
                 raw = (f * 12)(*(color * 3))

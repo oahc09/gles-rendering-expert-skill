@@ -1,6 +1,8 @@
 # Filament Android · G06 商品查看
 
-使用 Filament 和 gltfio 1.66.0，构建依赖见 `gradle.lockfile`。两份 glTF 2.0 资产均为本项目的程序化盒体，带自包含顶点和法线数据，以及不同的形状、基础色、metallic 和 roughness。 [Filament 版本源码](https://github.com/google/filament/tree/v1.66.0)
+使用 Filament 和 gltfio 1.81.0，构建依赖见 `gradle.lockfile`。该版本包含 Android Surface-backed SwapChain 销毁时的 `ANativeWindow` 引用释放修复。两份 glTF 2.0 资产均为本项目的程序化盒体，带自包含顶点和法线数据，以及不同的形状、基础色、metallic 和 roughness。 [Filament 官方发布](https://github.com/google/filament/releases/tag/v1.81.0) · [窗口引用修复](https://github.com/google/filament/commit/08c1f3e0ea65f77e85fe60b18e49e9951fb3be84)
+
+构建使用 JDK 21 或兼容的更新版本、Android SDK 37、AGP 9.2.0 与 Gradle 9.4.1 或兼容的更新版本。Filament 与 gltfio 的 AAR 需要能读取 Java 21 字节码的编译器。
 
 ```sh
 gradle -p examples/engine_cases/filament-g06 assembleDebug

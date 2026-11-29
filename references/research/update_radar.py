@@ -265,14 +265,21 @@ def archive_state(base, archive, end):
     prior = {}
     today = {}
     reviewed = []
-    for path in sorted(base.glob("*/radar.json")):
+    for path in sorted(base.rglob("radar.json")):
+        # Legacy reports use either a date directory or a versioned date
+        # directory. Both may be nested under an archive grouping directory.
+        archive_date = re.fullmatch(r"(\d{4}-\d{2}-\d{2})(?:-v\d+)?", path.parent.name)
+        if not archive_date:
+            continue
         try:
-            report_day = day(path.parent.name)
+            report_day = day(archive_date[1])
         except ValueError:
             continue
         if not horizon(end) <= report_day <= end:
             continue
         report = json.loads(path.read_text(encoding="utf-8"))
+        if report.get("end") not in (None, report_day.isoformat()):
+            raise ValueError(f"archive day disagrees with report end: {path}")
         if path.parent == archive:
             reviewed = [validate_decision(row) for row in report.get("review_decisions", [])]
         eligible = report.get("history_eligible_ids")
@@ -295,6 +302,7 @@ def main():
     parser.add_argument("--end", required=True, type=day)
     parser.add_argument("--source", choices=sorted(SOURCES), action="append")
     parser.add_argument("--archive", type=Path, default=Path(__file__).parent)
+    parser.add_argument("--legacy-archive", type=Path, help="read-only archive that seeds known identities")
     parser.add_argument("--input", type=Path, help="offline normalized metadata fixture; no network")
     parser.add_argument("--decisions", type=Path, help="Human-reviewed lifecycle rows; validated, never applied to Skill automatically")
     parser.add_argument("--history-in", type=Path, help="validated metadata identities from a prior complete run")
@@ -311,9 +319,10 @@ def main():
         parser.error("cross-run history supports at most 90 inclusive days")
     through, carried = read_history(args.history_in, args.end) if args.history_in else (None, {})
     prior, today, reviewed = archive_state(args.archive, archive, args.end)
+    legacy, _, _ = archive_state(args.legacy_archive, None, args.end) if args.legacy_archive else ({}, {}, [])
     # Recovered state wins over older local records; keep same-day candidate
     # details even when the restored history already contains their identities.
-    carried = {**prior, **carried}
+    carried = {**legacy, **prior, **carried}
     known = set(carried) | set(today)
     for row in decisions:
         if row not in reviewed:

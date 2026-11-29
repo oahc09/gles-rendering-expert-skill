@@ -29,3 +29,12 @@
 | SwiftShader 转译，GLES 3.0 | 1800.683 秒 | 121 | 166 → 166 | 29,340–30,819 KiB |
 
 两轮均在桌面壁纸前台运行，每 15 秒采样，进程 PID 与目标图层保持稳定，每个采样窗口均取得新的呈现时间戳。GPU 时间与功耗缺失。两个 AVD 都未报告 HDR 类型，壁纸选择 SDR RGBA8，另有 Java HDR 策略、嵌入 shader 编译及 Mesa HDR→SDR 数值控制通过。结论覆盖两套模拟后端的软件路径。实体显示校准需要实际面板测量，第二类物理 GPU 仍待验收。 [Android Emulator 图形模式](https://developer.android.com/studio/run/emulator-acceleration) [Android 混合 SDR/HDR 验证](https://source.android.com/docs/core/display/mixed-sdr-hdr)
+
+## 2026-11-29 复审修复
+
+- 经验导入验证执行状态、GL 错误、必需守卫和像素结构。六策略实际软件回执通过，四类矛盾的 compute 回执均被拒绝。
+- Filament 和 gltfio 更新至 1.81.0，包含窗口引用释放修复。通过 Android API 37 模拟器的 10 轮 SwapChain 销毁和重建，每轮均恢复出图，销毁后 FD 均为 120。1.81.0 真机泄漏曲线仍待测量。 [官方版本](https://github.com/google/filament/releases/tag/v1.81.0)
+- 阴影功能卡片同步光锥和 PCF tap 边界，源码中的片段加入实际 GLES 3.0 编译和读回。
+- Fence 超时后写出失败位置、已完成观测和实际 baseline 回退读回。软件故障注入保留了四条 baseline 观测，回退像素通过。
+- 雷达递归读取旧档，CI 从仓库旧档引导独立的输出目录。离线回放保留 961 个身份，其中 624 个为此前遗漏，重复候选未新增。线上调度仍待运行。
+- 台账固定规范化后的完整义务合同，证据弱化、替换锚点和重新指派工作包三种负控均被拒绝。

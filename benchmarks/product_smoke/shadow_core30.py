@@ -13,6 +13,7 @@ from audit_formats_culling import ROOT, checked, program, snippet
 from odd_video import e, g, I, U, P, F, S, display, ints
 
 RULE = 'references/rules/shadow-mapping-mobile.md'
+CARD = 'references/cards/21-shadow-mapping.md'
 VERTEX = """#version 300 es
 void main() {
     vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
@@ -33,18 +34,25 @@ POSITIONS = """uniform highp vec4 u_TestPoints[8];
 EXPECTED = [0, 85, 142, 85, 255, 255, 255, 255]
 
 
-def compile_snippets(headers, directory):
-    document = (ROOT / RULE).read_text(encoding='utf-8')
-    setup, optional = re.findall(r'```cpp\n(.*?)\n```', document, re.S)
+def compile_snippets(headers, directory, guide):
+    document = (ROOT / guide).read_text(encoding='utf-8')
+    cpp = re.findall(r'```cpp\n(.*?)\n```', document, re.S)
+    if guide == RULE:
+        setup, optional = cpp
+    else:
+        setup, = cpp
+        optional = 'bool TryConfigureShadowBorder(GLint, GLint) { return false; }'
     shader, = re.findall(r'```glsl\n(.*?)\n```', document, re.S)
     snippets = [
         {'id': 'shadow-depth-fbo', 'source': setup, 'gles': '3.0', 'stage': 'host', 'expected': 'complete depth-only FBO'},
-        {'id': 'shadow-core-border', 'source': optional, 'gles': '3.2', 'stage': 'host', 'expected': 'EDGE on 3.0, BORDER on 3.2'},
         {'id': 'shadow-receiver-pcf', 'source': shader, 'gles': '3.0', 'glsl_es': '300',
          'stage': 'fragment', 'expected': 'lit out-of-range PCF taps and clip coordinates'},
     ]
+    if guide == RULE:
+        snippets.append({'id': 'shadow-core-border', 'source': optional, 'gles': '3.2',
+                         'stage': 'host', 'expected': 'EDGE on 3.0, BORDER on 3.2'})
     for entry in snippets:
-        entry.update(path=RULE, sha256=hashlib.sha256(entry.pop('source').encode()).hexdigest(),
+        entry.update(path=guide, sha256=hashlib.sha256(entry.pop('source').encode()).hexdigest(),
                      classification='teaching-snippet', extensions=[],
                      platform='Mesa llvmpipe',
                      harness='benchmarks/product_smoke/shadow_core30.py',
@@ -68,7 +76,7 @@ def compile_snippets(headers, directory):
     return c.CDLL(str(native)), commands, snippets
 
 
-def render(lib, expected_api):
+def render(lib, expected_api, guide):
     dpy = display()
     major, minor, count, config = I(), I(), I(), P()
     assert dpy and e('Initialize', U, P, P, P)(dpy, c.byref(major), c.byref(minor))
@@ -95,7 +103,7 @@ def render(lib, expected_api):
         g('Clear', None, U)(0x0100)
         g('BindFramebuffer', None, U, U)(0x8D40, 0)
         g('Viewport', None, I, I, I, I)(0, 0, 8, 1)
-        shader = snippet(RULE, 'glsl').replace('in highp vec4 v_LightSpacePos;', POSITIONS)
+        shader = snippet(guide, 'glsl').replace('in highp vec4 v_LightSpacePos;', POSITIONS)
         points = (F * 32)(
             0, 0, 0, 1, -0.999, 0, 0, 1, -0.999, -0.999, 0, 1,
             0.999, 0, 0, 1, -1.25, 0, 0, 1, 0, 0, 1.25, 1,
@@ -120,7 +128,7 @@ def render(lib, expected_api):
         lib.ConfigureBorder.argtypes = [I, I]
         lib.ConfigureBorder.restype = c.c_bool
         configured = lib.ConfigureBorder(3, int(expected_api[-1]))
-        assert configured == (expected_api == '3.2')
+        assert configured == (guide == RULE and expected_api == '3.2')
         expected_wrap = 0x812D if configured else 0x812F  # BORDER or EDGE
         for parameter in (0x2802, 0x2803):  # WRAP_S, WRAP_T
             wrap = I()
@@ -160,11 +168,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--headers', required=True, type=Path)
     parser.add_argument('--api', choices=['3.0', '3.2'], default='3.0')
+    parser.add_argument('--guide', choices=['rule', 'card'], default='rule')
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
+    guide = CARD if args.guide == 'card' else RULE
     with tempfile.TemporaryDirectory() as name:
-        lib, compiled, snippets = compile_snippets(args.headers.resolve(), Path(name))
-        result = render(lib, args.api)
+        lib, compiled, snippets = compile_snippets(args.headers.resolve(), Path(name), guide)
+        result = render(lib, args.api, guide)
     report = {'status': 'PASS_SOFTWARE_SHADOW_BOUNDARY', 'compiled': compiled,
               'snippets': snippets, **result,
               'physical_hardware_verified': False, 'performance_measured': False}

@@ -89,7 +89,7 @@ class RadarHistoryTest(unittest.TestCase):
     def test_legacy_archive_migrates_active_identity_to_fresh_archive(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)
-            legacy = base / 'old' / '2026-11-22'
+            legacy = base / 'seed' / '2026-11-22-v107' / '2026-11-22'
             legacy.mkdir(parents=True)
             record = row('cocos-engine', '123', '2026-11-21')
             (legacy / 'radar.json').write_text(json.dumps({'items': [
@@ -104,6 +104,8 @@ class RadarHistoryTest(unittest.TestCase):
                         '--start', '2026-11-20', '--end', date, '--history-out', str(history)]
                 if prior:
                     argv += ['--history-in', str(prior)]
+                else:
+                    argv += ['--legacy-archive', str(base / 'seed')]
                 with patch('sys.argv', argv):
                     self.assertEqual(radar.main(), 0)
                 self.assertEqual(json.loads((archive / date / 'radar.json').read_text())['new_items'], [])

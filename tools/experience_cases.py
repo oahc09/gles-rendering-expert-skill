@@ -17,7 +17,7 @@ from optimization_experiments import STRATEGY_EXPERIMENTS, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'benchmarks/workflow'))
-from strategies import DIGESTED, FETCH, MIP, SCHEDULE, decision_request, golden, identity, pixels_pass
+from strategies import COMPUTE, DIGESTED, DISCARD, FETCH, MIP, RESOLVE, RING, SCHEDULE, decision_request, golden, identity, pixels_pass
 
 MAX_RECEIPT_BYTES = 4 * 1024 * 1024
 SHA256 = re.compile(r'[0-9a-f]{64}')
@@ -73,6 +73,9 @@ def verify_receipt(report):
     recorded = advisor_input['decision_request']
     request = decision_request(strategy, environment, case, recorded['as_of'])
     require(request == recorded and report['decision'] == decide(request), 'decision binding mismatch')
+    if report['status'] in {'HOST_PASS', 'QUALITY_FAIL'}:
+        require(report['decision']['status'] == 'EXPERIMENT_REQUIRED',
+                'completed receipt conflicts with the preflight decision')
     require(report['advisor'] == advise(advisor_input), 'advisor result mismatch')
     require(advisor_input['workload']['workload_id'] == report['workload']
             and len(advisor_input['candidates']) == 1
@@ -88,12 +91,19 @@ def verified_quality(report, strategy, case):
     order = SCHEDULE[:-1] if strategy == FETCH else SCHEDULE
     require(report['order'] == list(order), 'unregistered run order')
     if report['status'] == 'BLOCKED':
+        require(isinstance(report['blocker'], str) and bool(report['blocker']), 'blocked receipt lacks a reason')
         return None
     require(not report['blocker'] and [row['variant'] for row in rows] == ['baseline', *order],
             'missing paired observations')
+    verify_guards(report.get('guards'), strategy, case)
     quality = []
     for index, row in enumerate(rows):
-        passed = pixels_pass(row['pixels'], expected)
+        pixels = row.get('pixels')
+        require(isinstance(pixels, list) and len(pixels) == len(expected)
+                and all(type(value) is int and 0 <= value <= 255 for value in pixels),
+                'invalid RGBA8 observation')
+        passed = pixels_pass(pixels, expected)
+        verify_observation(row, strategy, passed)
         require(row['warmup'] is (index == 0) and row['quality_pass'] is passed,
                 'observation quality field does not match readback')
         if row['variant'] != 'candidate':
@@ -107,6 +117,65 @@ def verified_quality(report, strategy, case):
             ('INSUFFICIENT_EVIDENCE' if all(quality) else 'REJECTED_BY_QUALITY'),
             'reported outcome differs from observation')
     return 'supports' if outcome == 'HOST_PASS' else 'counterexample'
+
+
+def verify_guards(guards, strategy, case):
+    required = {
+        DISCARD: ('later_consumer_rejected',),
+        RING: ('timeout_rejected', 'stale_generation_rejected'),
+        MIP: ('incomplete_chain_uses_image_oracle',),
+        RESOLVE: ('intermediate_consumer_rejected', 'incompatible_format_rejected', 'stale_generation_rejected'),
+        COMPUTE: (),
+        FETCH: ('noncoherent_is_distinct', 'noncoherent_does_not_enable_coherent'),
+    }
+    require(isinstance(guards, dict) and 'execution_failure' not in guards and 'failed_candidate' not in guards
+            and all(guards.get(key) is True for key in required[strategy])
+            and not any(value is False for value in guards.values()), 'required safety guards did not pass')
+    if strategy == COMPUTE:
+        barrier = guards.get('consumer_barrier_guard', {})
+        require(isinstance(barrier, dict) and set(barrier) == {'status', 'reason'}
+                and barrier['status'] == 'REJECTED_UNSAFE' and isinstance(barrier['reason'], str)
+                and bool(barrier['reason']), 'missing-barrier guard did not reject execution')
+    if strategy == MIP:
+        expected = {'baseline': 64, 'candidate': 84} if case == 'glyph' else {'baseline': 16, 'candidate': 20}
+        require(guards.get('logical_peak_asset_bytes') == expected, 'texture allocation guard mismatch')
+    if strategy == FETCH:
+        require(guards.get('requires_exact_extension') == 'GL_EXT_shader_framebuffer_fetch',
+                'coherent extension guard mismatch')
+
+
+def verify_observation(row, strategy, passed):
+    error_key = 'gl_error' if strategy == FETCH else 'harness_gl_error'
+    require(type(row.get(error_key)) is int and row[error_key] == 0
+            and all(type(row[key]) is int and row[key] == 0
+                    for key in ('gl_error', 'harness_gl_error') if key in row),
+            'GL error in completed observation')
+    if strategy == FETCH:
+        expected_mode = 'coherent' if row['variant'] == 'candidate' else 'fallback'
+        require(row.get('mode') == expected_mode and row.get('status') == ('PASS' if passed else 'FAIL'),
+                'fetch status or mode contradicts observation')
+        return
+    require(row.get('status') == 'EXECUTED', 'observation did not execute')
+    if strategy == COMPUTE:
+        require(row.get('compile') is True and row.get('link') is True, 'compute path did not compile and link')
+        if row['variant'] != 'baseline':
+            program = row.get('compute', {})
+            require(isinstance(program, dict) and program.get('compile') is True and program.get('link') is True
+                    and row.get('barrier') == 'GL_SHADER_STORAGE_BARRIER_BIT',
+                    'compute dispatch or consumer barrier missing')
+    if strategy == MIP:
+        stages = row.get('observations', [])
+        require(isinstance(stages, list) and len(stages) == 2
+                and all(isinstance(stage, dict) and stage.get('compile') is True and stage.get('link') is True
+                                        and type(stage.get('gl_error')) is int and stage['gl_error'] == 0
+                                        for stage in stages)
+                and stages[0]['pixels'] + stages[1]['pixels'] == row['pixels'],
+                'texture stage evidence contradicts observation')
+    if strategy == RING:
+        waits = row.get('wait_results', [])
+        require(len(waits) == (6 if row['variant'] == 'candidate' else 0)
+                and all(wait in {0x911A, 0x911C} for wait in waits),
+                'fence wait did not complete before slot reuse')
 
 
 def latest(db, case_id=None, scope=None):

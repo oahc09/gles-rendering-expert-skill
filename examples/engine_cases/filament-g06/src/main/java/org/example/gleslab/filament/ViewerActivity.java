@@ -77,7 +77,7 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         renderer = engine.createRenderer();
         Renderer.ClearOptions clear = new Renderer.ClearOptions();
         clear.clear = true;
-        clear.clearColor = new float[]{0.03f, 0.055f, 0.09f, 1.0f};
+        clear.setClearColor(0.03, 0.055, 0.09, 1.0);
         renderer.setClearOptions(clear);
         scene = engine.createScene();
         renderView = engine.createView();
@@ -240,6 +240,7 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         if (swapChain != null && renderer.beginFrame(swapChain, frameTimeNanos)) {
             renderer.render(renderView);
             renderer.endFrame();
+            if (!rendered) Log.i(TAG, "First frame | surfaceGeneration=" + surfaceGeneration);
             rendered = true;
         }
         Choreographer.getInstance().postFrameCallback(this);
@@ -248,6 +249,7 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
     @Override public void surfaceCreated(SurfaceHolder holder) {
         swapChain = engine.createSwapChain(holder.getSurface());
         surfaceGeneration++;
+        Log.i(TAG, "SwapChain created | surfaceGeneration=" + surfaceGeneration);
     }
 
     @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
@@ -274,6 +276,7 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         engine.destroySwapChain(swapChain);
         engine.flushAndWait();
         swapChain = null;
+        Log.i(TAG, "SwapChain destroyed | surfaceGeneration=" + surfaceGeneration);
     }
 
     @Override protected void onDestroy() {
@@ -284,7 +287,7 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         assets.destroy();
         materials.destroyMaterials();
         materials.destroy();
-        scene.removeEntity(sunEntity);
+        scene.removeEntities(new int[]{sunEntity});
         engine.destroyEntity(sunEntity);
         scene.setIndirectLight(null);
         engine.destroyIndirectLight(light);

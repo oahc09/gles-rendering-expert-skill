@@ -15,7 +15,7 @@ import sys
 import tempfile
 from time import perf_counter_ns
 
-from strategy_render import COLORS, Unsupported, may_reuse, render_ring, resolve_once, resolve_scope
+from strategy_render import COLORS, FenceWaitError, Unsupported, may_reuse, render_ring, resolve_once, resolve_scope
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -191,7 +191,21 @@ def native_session(config, strategy, case, as_of):
         rows = []
         for index, variant in enumerate(('baseline',) + SCHEDULE):
             start = perf_counter_ns()
-            observation = draw(variant)
+            try:
+                observation = draw(variant)
+            except FenceWaitError as error:
+                failure = {**error.details, 'variant': variant, 'completed_observations': len(rows)}
+                try:
+                    recovery = draw('baseline')
+                    failure['recovery'] = {**recovery, 'status': 'EXECUTED',
+                                           'harness_gl_error': host.error()}
+                except (ValueError, RuntimeError) as recovery_error:
+                    failure['recovery'] = {'status': 'FAILED', 'reason': str(recovery_error)}
+                controls['execution_failure'] = failure
+                return environment, rows, controls, str(error)
+            observation.setdefault('status', 'EXECUTED')
+            if 'harness_gl_error' not in observation:
+                observation['harness_gl_error'] = host.error()
             wall = perf_counter_ns() - start
             rows.append({**observation, 'variant': variant, 'warmup': index == 0,
                          'host_wall_ns_including_setup_and_readback': wall})
@@ -303,8 +317,16 @@ def run(config_path, strategy, case, output):
     negative = [row for row in rows if row['variant'] == 'negative']
     controls_ok = (bool(base) and all(row['quality_pass'] for row in base) and
                    all(not row['quality_pass'] for row in negative) and
+                   all(row.get('harness_gl_error', row.get('gl_error')) == 0 for row in rows) and
                    all(value for value in controls.values() if type(value) is bool))
-    if blocker:
+    failure = controls.get('execution_failure')
+    if failure:
+        recovery = failure['recovery']
+        recovery['quality_pass'] = (recovery['status'] == 'EXECUTED' and
+                                    recovery['harness_gl_error'] == 0 and
+                                    pixels_pass(recovery['pixels'], expected))
+        status = 'BLOCKED' if failure['kind'] == 'FENCE_TIMEOUT' and recovery['quality_pass'] else 'FAIL'
+    elif blocker:
         status = 'BLOCKED'
     elif not controls_ok or len(candidate) != 2 or initial['status'] != 'EXPERIMENT_REQUIRED':
         status = 'FAIL'

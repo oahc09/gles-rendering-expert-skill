@@ -92,7 +92,7 @@ python tools/check_v113_acceptance.py
 python tools/check_v113_acceptance.py --output /tmp/gles-local-check --software-gles
 ```
 
-第一条校验当前义务映射和历史台账。第二条要求新的仓库外目录，并执行雷达、决策和两个实际 Mesa GLES 阴影回归。仅运行 Python 回归时省略 `--software-gles`。决策 Schema 回归需要 `jsonschema`，CI 固定为 `4.23.0`。Mesa 路径需要 C++17 编译器、GLES 3 头文件和 llvmpipe。
+第一条校验当前义务映射和历史台账。第二条要求新的仓库外目录，并执行雷达、决策和实际 Mesa GLES 阴影回归，分别覆盖规则的 GLES 3.0、3.2 路径和功能卡片的 GLES 3.0 路径。仅运行 Python 回归时省略 `--software-gles`。决策 Schema 回归需要 `jsonschema`，CI 固定为 `4.23.0`。Mesa 路径需要 C++17 编译器、GLES 3 头文件和 llvmpipe。
 
 报告保留源码和日志哈希以及实际执行结果。工作树有变化时，`source_tree_scope: HEAD_ONLY` 表示 Git tree 只标识基线，具体受测输入见 `critical_inputs_manifest`。当前入口执行本地检查并报告缺口，仍待实现独立复核接入和有效关闭回执的验证。
 
