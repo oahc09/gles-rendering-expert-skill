@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "planning_base": {
+    "commit": "5021f77b6c2616739565d537f04e41a610bdf9b9",
+    "tree": "6b6ec1f8b91b4d1ae97e6ca36668bbeeb962a549"
+  },
+  "plan": {
+    "path": "docs/v1.1.4/development_plan.md",
+    "size": 32567,
+    "sha256": "7a46ca927ec3893cff422d625d3e8bc5ac9d2833ff10cb484eeaf1f9640a2fa9"
+  },
+  "inherited_ledgers": [
+    {
+      "path": "docs/v1.1.2/obligations.json",
+      "size": 43984,
+      "sha256": "011ff28d88917d4a7c0c0933ca6f4f2a93f4e4297a37c556710b6a05a5cfa9c8"
+    },
+    {
+      "path": "docs/v1.1.3/obligations.json",
+      "size": 17343,
+      "sha256": "746ec0858026e554ab2fc0169e7dc6e64384b5bedc545b7c39badd670392fc04"
+    }
+  ],
+  "work_packages": [
+    {
+      "id": "V114-W00",
+      "source_anchor": "V114-W00             P0                固定最新 commit/tree，映射                                  无丢失、无豁免、无重复计数"
+    },
+    {
+      "id": "V114-W01",
+      "source_anchor": "V114-W01 Fence       P0                修复 RR-01，覆盖创建、等待、清理、回退失败                  已完成观察全部保存；失败 receipt 和负控通过"
+    },
+    {
+      "id": "V114-W02",
+      "source_anchor": "V114-W02             P0                closure receipt、依赖哈希、原始产物、独立复核和撤回         有效证据能关闭；伪造/过期/错版本证据被拒"
+    },
+    {
+      "id": "V114-W03",
+      "source_anchor": "V114-W03 GPU         P0                GpuCapabilityProfile、计时能力、Perfetto/APA/AGI/厂商工具   真实设备可探测，未知值保留"
+    },
+    {
+      "id": "V114-W04",
+      "source_anchor": "V114-W04             P0                EnergyEvidence、PowerStats、GPU rail、整机电量、热状态      E0---E4 分级正确，性能/能效/质量不互相冒充"
+    },
+    {
+      "id": "V114-W05",
+      "source_anchor": "V114-W05             P0                六策略物理设备 A/A、A/B、组合、预算和回退                   每条适用策略有真实设备回执、质量 oracle 和经验反馈"
+    },
+    {
+      "id": "V114-W06",
+      "source_anchor": "V114-W06 Android     P0                G01/G04/G05：壁纸、资源切换、Camera2/MediaCodec             生命周期、PTS/EOS、背压、资源退休和回退有实际证据"
+    },
+    {
+      "id": "V114-W07",
+      "source_anchor": "V114-W07             P0                Cocos G02、Godot G03、Filament G06、Unity G07、G08          四引擎锁定版本、原生 GLES、业务 oracle 和负控齐备"
+    },
+    {
+      "id": "V114-W08",
+      "source_anchor": "V114-W08             P0                50/10 经验、20 复合情境、12 质量/性能权衡                   唯一案例计数合格，失效和撤回影响决策"
+    },
+    {
+      "id": "V114-W09",
+      "source_anchor": "V114-W09 Agent       P0/P1             100 冻结、40 旗舰、25 项目闭环；研究雷达采用/拒绝/撤回      真实响应和独立复核；跨批次状态连续"
+    },
+    {
+      "id": "V114-W10",
+      "source_anchor": "V114-W10             P0                最终 main CI、完整包、clean install、外部 receipt           所有适用义务关闭或明确 BLOCKED"
+    }
+  ]
+}

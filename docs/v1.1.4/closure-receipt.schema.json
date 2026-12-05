@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_id", "obligation_ids", "case_ids", "source_commit", "source_tree",
+    "critical_inputs_manifest", "environment_manifest", "validator_version", "execution_id",
+    "executor", "timestamps", "raw_artifact_manifest", "computed_result", "failure_reason",
+    "independent_review_ref"
+  ],
+  "properties": {
+    "receipt_id": {"$ref": "#/$defs/identifier"},
+    "obligation_ids": {"$ref": "#/$defs/identifiers"},
+    "case_ids": {"$ref": "#/$defs/identifiers"},
+    "execution_id": {"$ref": "#/$defs/identifier"},
+    "executor": {"$ref": "#/$defs/identifier"},
+    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "source_tree": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "critical_inputs_manifest": {"$ref": "#/$defs/manifest"},
+    "raw_artifact_manifest": {"$ref": "#/$defs/manifest"},
+    "environment_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hardware_kind", "backend", "renderer", "api", "abi", "os_build", "libraries"],
+      "properties": {
+        "hardware_kind": {"enum": ["software", "emulator", "physical", "unknown"]},
+        "backend": {"type": "string", "minLength": 1},
+        "renderer": {"type": "string", "minLength": 1},
+        "api": {"type": "string", "minLength": 1},
+        "abi": {"type": "string", "minLength": 1},
+        "os_build": {"type": "string", "minLength": 1},
+        "libraries": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/sha256"}}
+      }
+    },
+    "timestamps": {
+      "type": "object",
+      "required": ["started_at", "finished_at", "expires_at"],
+      "additionalProperties": false,
+      "properties": {
+        "started_at": {"type": "string", "format": "date-time"},
+        "finished_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "validator_version": {"type": "string", "minLength": 1},
+    "computed_result": {"enum": ["PASS", "FAIL", "BLOCKED"]},
+    "failure_reason": {"type": ["string", "null"]},
+    "independent_review_ref": {"enum": [null, "review.json"]}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "identifier": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"},
+    "identifiers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+    "manifest": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "size", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "size": {"type": "integer", "minimum": 1},
+          "sha256": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    }
+  }
+}

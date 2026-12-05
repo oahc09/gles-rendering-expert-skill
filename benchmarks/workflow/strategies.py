@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import platform
 import re
@@ -15,7 +16,7 @@ import sys
 import tempfile
 from time import perf_counter_ns
 
-from strategy_render import COLORS, FenceWaitError, Unsupported, may_reuse, render_ring, resolve_once, resolve_scope
+from strategy_render import COLORS, RingFailure, Unsupported, may_reuse, render_ring, resolve_once, resolve_scope
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -126,7 +127,7 @@ def texture_draw(host, module, case, variant):
     return {'pixels': near['pixels'] + far['pixels'], 'observations': [near, far]}
 
 
-def native_session(config, strategy, case, as_of):
+def native_session(config, strategy, case, as_of, checkpoint=None):
     if strategy == COMPUTE:
         module = load_module('benchmarks/shader_ab/advanced.py')
         host = module.AdvancedHost(config)
@@ -139,6 +140,7 @@ def native_session(config, strategy, case, as_of):
     else:
         module = load_module('benchmarks/differential/run.py')
         host = module.Host(config)
+    rows, controls = [], {}
     try:
         environment = observed_environment(host.metadata)
         environment['callable_entrypoints'] = sorted(
@@ -147,7 +149,6 @@ def native_session(config, strategy, case, as_of):
         request = decision_request(strategy, environment, case, as_of)
         if blocker := decision_blocker(strategy, request):
             return environment, [], {}, blocker
-        controls = {}
         if strategy == COMPUTE:
             controls['consumer_barrier_guard'] = host.draw('compute', barrier=False)
             if not host.supports_compute:
@@ -188,20 +189,28 @@ def native_session(config, strategy, case, as_of):
                 raise RuntimeError('compute render did not complete')
             return result
 
-        rows = []
         for index, variant in enumerate(('baseline',) + SCHEDULE):
             start = perf_counter_ns()
             try:
                 observation = draw(variant)
-            except FenceWaitError as error:
-                failure = {**error.details, 'variant': variant, 'completed_observations': len(rows)}
+            except RingFailure as error:
+                failure = {**error.details, 'variant': variant, 'observation_index': index,
+                           'completed_observations': len(rows)}
+                controls['execution_failure'] = failure
+                failure['recovery'] = {'status': 'NOT_ATTEMPTED'}
+                if checkpoint is not None:
+                    checkpoint(environment, rows, controls)
+                if error.details['cleanup_errors'] or error.details['gl_error'] == 0x0507:
+                    failure['recovery'] = {'status': 'UNSAFE_TO_RETRY', 'reason': 'cleanup failure or context lost'}
+                    return environment, rows, controls, str(error)
                 try:
                     recovery = draw('baseline')
                     failure['recovery'] = {**recovery, 'status': 'EXECUTED',
                                            'harness_gl_error': host.error()}
-                except (ValueError, RuntimeError) as recovery_error:
+                except (ValueError, RuntimeError, OSError) as recovery_error:
                     failure['recovery'] = {'status': 'FAILED', 'reason': str(recovery_error)}
-                controls['execution_failure'] = failure
+                    if isinstance(recovery_error, RingFailure):
+                        failure['recovery']['failure'] = recovery_error.details
                 return environment, rows, controls, str(error)
             observation.setdefault('status', 'EXECUTED')
             if 'harness_gl_error' not in observation:
@@ -213,7 +222,20 @@ def native_session(config, strategy, case, as_of):
     except Unsupported as error:
         return environment, [], controls, str(error)
     finally:
-        host.close()
+        try:
+            host.close()
+        except (RuntimeError, ValueError, OSError) as error:
+            if strategy != RING or not rows:
+                raise
+            failure = controls.setdefault('execution_failure', {
+                **RingFailure('RING_CLEANUP_FAILED', 'ring host cleanup failed').details,
+                'variant': rows[-1]['variant'], 'observation_index': len(rows) - 1,
+                'completed_observations': len(rows),
+                'recovery': {'status': 'UNSAFE_TO_RETRY', 'reason': 'host teardown failed'},
+            })
+            failure['cleanup_errors'].append({'operation': 'host.close', 'reason': str(error), 'gl_error': None})
+            if checkpoint is not None:
+                checkpoint(environment, rows, controls)
 
 
 def fetch_session(config_path, as_of):
@@ -300,8 +322,25 @@ def run(config_path, strategy, case, output):
     inputs = {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in DIGESTED}
     start = datetime.now(timezone.utc)
     as_of = date.today().isoformat()
+    checkpoint_path = output.with_name(output.name + '.checkpoint.json')
+    if output.exists() or (strategy == RING and checkpoint_path.exists()):
+        raise FileExistsError(output if output.exists() else checkpoint_path)
+
+    def checkpoint(environment, rows, controls):
+        # Persist the last completed observations before a retry can lose the context or process.
+        if checkpoint_path.exists():
+            return
+        with checkpoint_path.open('x', encoding='utf-8') as stream:
+            json.dump({'schema': 'gles.strategy-failure-checkpoint/v1', 'strategy': strategy,
+                       'case': case, 'inputs': inputs, 'environment': environment, 'started_at': start.isoformat(),
+                       'observations': rows, 'guards': controls}, stream, indent=2, allow_nan=False)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+
     environment, rows, controls, blocker = (fetch_session(config_path, as_of) if strategy == FETCH
-                                            else native_session(config, strategy, case, as_of))
+                                            else native_session(config, strategy, case, as_of,
+                                                                checkpoint if strategy == RING else None))
     request = decision_request(strategy, environment, case, as_of)
     initial = decide(request)
     if strategy == FETCH:
@@ -321,11 +360,15 @@ def run(config_path, strategy, case, output):
                    all(value for value in controls.values() if type(value) is bool))
     failure = controls.get('execution_failure')
     if failure:
+        blocker = failure['reason']
         recovery = failure['recovery']
         recovery['quality_pass'] = (recovery['status'] == 'EXECUTED' and
                                     recovery['harness_gl_error'] == 0 and
                                     pixels_pass(recovery['pixels'], expected))
-        status = 'BLOCKED' if failure['kind'] == 'FENCE_TIMEOUT' and recovery['quality_pass'] else 'FAIL'
+        recovery['outcome'] = ('FALLBACK_APPLIED' if recovery['quality_pass'] else
+                               'FALLBACK_UNSAFE' if recovery['status'] == 'UNSAFE_TO_RETRY' else 'FALLBACK_FAILED')
+        status = ('BLOCKED' if failure['kind'] == 'FENCE_TIMEOUT' and recovery['quality_pass']
+                  and not failure['cleanup_errors'] else 'FAIL')
     elif blocker:
         status = 'BLOCKED'
     elif not controls_ok or len(candidate) != 2 or initial['status'] != 'EXPERIMENT_REQUIRED':

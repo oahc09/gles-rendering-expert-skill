@@ -20,7 +20,7 @@ jobs:
       - name: Restore packed data and explicitly fetch pinned public XML dependency
         run: python3 tools/coverage/materialize.py --fetch-public
       - name: Install host-only validation toolchain
-        run: sudo apt-get update && sudo apt-get install -y g++ libegl-dev libgles-dev libegl-mesa0 glslang-tools libvulkan1
+        run: sudo apt-get update && sudo apt-get install -y g++ libegl-dev libgles-dev libegl-mesa0 glslang-tools libvulkan1 openjdk-17-jdk-headless openssh-client
       - name: Install JSON Schema validator
         run: python3 -m pip install jsonschema==4.23.0
       - name: Structured rule contracts (not source compilation)
@@ -184,6 +184,16 @@ jobs:
             python3 tools/experience_cases.py --store "$out/experience.sqlite3" --evidence-root "$out" import "$strategy.json" --actor ci-executor
           done
           python3 tools/experience_cases.py --store "$out/experience.sqlite3" --evidence-root "$out" validate
+      - name: v1.1.4 fence failure receipts and closure verifier
+        shell: bash
+        run: |
+          mkdir -p reports/v114-fence
+          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+            GLES_FENCE_TEST_CONFIG=/tmp/v109-mesa.json GLES_FENCE_TEST_ARTIFACTS=reports/v114-fence \
+            python3 -m unittest discover -s benchmarks/workflow -p check_fence_receipt.py
+          GLES_FENCE_TEST_ARTIFACTS=reports/v114-fence python3 -m unittest discover -s tools -p check_v114_closure_integration.py
+          python3 -m unittest discover -s benchmarks/device_lab -p test_measurements_v114.py
+          python3 tools/check_v114_acceptance.py > reports/v114-obligations.json
       - name: Provision pinned official KTX tools for v1.0.9
         run: |
           curl --fail --location --max-time 150 https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2 -o /tmp/v109-ktx.tar.bz2

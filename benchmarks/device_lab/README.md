@@ -2,6 +2,8 @@
 
 The existing EGL harness is reused for actual correctness. `probe.cpp` additionally queries GLSL, fragment precision ranges, UBO alignment, binary-format count, sample limits, exact extension tokens/function pointers and actual RGBA8/RGBA16F framebuffer completeness. Availability of a pointer alone **does not enable** an extension or AHardwareBuffer import. Import/display probes unavailable here remain null.
 
+[GLES profiler compatibility and capture](../../docs/v1.1.4/profiler-compatibility.md) covers native GLES, ANGLE and target-specific counters. Use the [measurement protocol](../../docs/v1.1.4/energy-measurement.md) for paired timing, energy attribution and power boundaries.
+
 ```sh
 GLES_SDK_ROOT=/path/to/extracted/usr python benchmarks/device_lab/lab.py --platform host --backend software --adapter '["python3","benchmarks/device_lab/host_adapter.py"]' --output /tmp/new-software-capture --repeat 2
 python benchmarks/device_lab/lab.py --platform Android --backend native --output /tmp/new-device-blocked

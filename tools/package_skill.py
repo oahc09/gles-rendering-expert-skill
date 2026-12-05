@@ -2,12 +2,14 @@
 """Build a reproducible local candidate archive and install it into a new directory."""
 
 import argparse
-from hashlib import sha256
+from hashlib import sha1, sha256
+from io import BytesIO
 import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+from tarfile import TarError, open as open_tar
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
 
@@ -84,9 +86,66 @@ def build(path):
         return {'archive': str(path), 'sha256': sha256_stream(stream), **identity(manifest)}
 
 
+def build_committed(path, candidate, commit):
+    if not re.fullmatch(r'[a-f0-9]{40}', commit):
+        raise ValueError('a full commit SHA is required')
+    if subprocess.check_output(['git', 'cat-file', '-t', commit], cwd=ROOT, text=True, timeout=20).strip() != 'commit':
+        raise ValueError('source SHA must identify a commit')
+    tree = subprocess.check_output(['git', 'rev-parse', f'{commit}^{{tree}}'],
+                                   cwd=ROOT, text=True, timeout=20).strip()
+    tracked = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', '-z', tree],
+                                      cwd=ROOT, timeout=20).decode('utf-8').rstrip('\0').split('\0')
+    required = (CANDIDATE_FILES if candidate == '1.1.3' else CANDIDATE_FILES | {
+        'docs/v1.1.4/development_plan.md', 'docs/v1.1.4/obligations.json', 'docs/v1.1.4/execution-status.md',
+        'docs/v1.1.4/closure-receipt.schema.json', 'tools/check_v114_acceptance.py',
+        'tools/validate_closure_receipt.py', 'benchmarks/device_lab/measurements_v114.py',
+    })
+    if INDEX in tracked or not required.issubset(tracked):
+        raise ValueError(f'commit is missing required v{candidate} package files')
+    if len({name.casefold() for name in tracked}) != len(tracked):
+        raise ValueError('duplicate package path')
+    raw = subprocess.check_output(['git', 'archive', '--format=tar', commit], cwd=ROOT, timeout=120)
+    with open_tar(fileobj=BytesIO(raw), mode='r:') as source:
+        members = {member.name: member for member in source if not member.isdir()}
+        if set(members) != set(tracked) or not all(member.isfile() for member in members.values()):
+            raise ValueError('Git archive paths differ from the committed regular files')
+        # export-subst would mutate tracked bytes and break source-tree binding.
+        for name in tracked:
+            path_for(ROOT, name)
+        paths = subprocess.check_output(['git', 'ls-tree', '-r', '-z', tree],
+                                        cwd=ROOT, timeout=20).decode('utf-8').rstrip('\0').split('\0')
+        blobs = {line.split('\t', 1)[1]: line.split('\t', 1)[0].split()[2] for line in paths}
+        payloads = {}
+        for name in sorted(tracked):
+            data = source.extractfile(members[name]).read()
+            blob_id = sha1(b'blob ' + str(len(data)).encode() + b'\0' + data, usedforsecurity=False).hexdigest()
+            if blob_id != blobs[name]:
+                raise ValueError(f'Git archive bytes differ from the blob: {name}')
+            payloads[name] = data
+    version = re.search(r'^  version: (\S+)$', payloads['SKILL.md'].decode(), re.M)
+    manifest = {'schema_version': 1, 'candidate': candidate, 'skill_version': version.group(1),
+                'files': {name: digest(data) for name, data in payloads.items()}}
+    if candidate == '1.1.4':
+        manifest.update(source_commit=commit, source_tree=tree)
+    with ZipFile(path, 'x') as archive:
+        for name, data in payloads.items():
+            write(archive, name, data)
+        write(archive, INDEX, (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode())
+    with path.open('rb') as stream:
+        return {'archive': str(path), 'sha256': sha256_stream(stream), 'source_commit': commit,
+                'source_tree': tree, **identity(manifest)}
+
+
 def identity(manifest):
-    return {'candidate': manifest['candidate'], 'skill_version': manifest['skill_version'],
-            'files': len(manifest['files'])}
+    result = {'candidate': manifest['candidate'], 'skill_version': manifest['skill_version'],
+              'files': len(manifest['files'])}
+    if manifest['candidate'] == '1.1.4':
+        for key in ('source_commit', 'source_tree'):
+            value = manifest[key]
+            if not re.fullmatch(r'[a-f0-9]{40}', value):
+                raise ValueError(f'invalid archive {key}')
+            result[key] = value
+    return result
 
 
 def sha256_stream(stream):
@@ -147,7 +206,10 @@ def check_installation(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest='command', required=True)
-    subcommands.add_parser('build').add_argument('archive', type=Path)
+    builder = subcommands.add_parser('build')
+    builder.add_argument('archive', type=Path)
+    builder.add_argument('--candidate', choices=['1.1.3', '1.1.4'], default=CANDIDATE_VERSION)
+    builder.add_argument('--commit')
     installer = subcommands.add_parser('install')
     installer.add_argument('archive', type=Path)
     installer.add_argument('new_directory', type=Path)
@@ -155,12 +217,15 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == 'build':
-            result = build(args.archive)
+            if args.candidate == '1.1.4' and args.commit is None:
+                raise ValueError('v1.1.4 requires --commit')
+            result = (build_committed(args.archive, args.candidate, args.commit)
+                      if args.commit is not None else build(args.archive))
         elif args.command == 'install':
             result = install(args.archive, args.new_directory)
         else:
             result = check_installation(args.installed_directory)
-    except (OSError, ValueError, KeyError, BadZipFile, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, TarError, BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(2, f'{error}\n')
     print(json.dumps(result, indent=2))
 

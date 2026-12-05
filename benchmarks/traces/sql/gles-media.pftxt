@@ -1,0 +1,28 @@
+buffers { size_kb: 16384 fill_policy: DISCARD }
+duration_ms: 9000
+data_sources {
+  config {
+    name: "linux.ftrace"
+    ftrace_config {
+      ftrace_events: "sched/sched_switch"
+      ftrace_events: "power/cpu_frequency"
+      ftrace_events: "power/gpu_frequency"
+      atrace_categories: "gfx"
+      atrace_apps: "org.example.gleslab.mediadual"
+    }
+  }
+}
+data_sources { config { name: "android.surfaceflinger.frametimeline" } }
+data_sources { config { name: "linux.process_stats" process_stats_config { scan_all_processes_on_start: true } } }
+data_sources {
+  config {
+    name: "android.power"
+    android_power_config {
+      battery_poll_ms: 250
+      battery_counters: BATTERY_COUNTER_CHARGE
+      battery_counters: BATTERY_COUNTER_CURRENT
+      battery_counters: BATTERY_COUNTER_VOLTAGE
+      collect_power_rails: true
+    }
+  }
+}
