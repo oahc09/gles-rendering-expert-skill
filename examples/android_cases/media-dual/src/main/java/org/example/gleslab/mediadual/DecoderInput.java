@@ -51,7 +51,7 @@ final class DecoderInput implements AutoCloseable {
             codec.configure(format, surface, null, 0);
             codec.start();
         } catch (IOException | RuntimeException failure) {
-            close();
+            Cleanup.preserving(failure, this::close);
             throw failure;
         }
     }
@@ -103,8 +103,10 @@ final class DecoderInput implements AutoCloseable {
     @Override public void close() {
         if (closed) return;
         closed = true;
-        owner.removeCallbacks(pump);
-        if (codec != null) codec.release();
-        extractor.release();
+        MediaCodec oldCodec = codec;
+        codec = null;
+        Cleanup.all(() -> owner.removeCallbacks(pump),
+                () -> { if (oldCodec != null) oldCodec.release(); },
+                extractor::release);
     }
 }

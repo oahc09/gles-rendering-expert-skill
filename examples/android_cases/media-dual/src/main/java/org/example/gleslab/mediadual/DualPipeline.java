@@ -25,6 +25,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import static android.opengl.GLES30.GL_RENDERER;
@@ -39,6 +40,7 @@ final class DualPipeline {
     private final Consumer<String> status;
     private final HandlerThread thread = new HandlerThread("g05-media-owner");
     private final Handler owner;
+    private final AtomicBoolean closing = new AtomicBoolean();
     private int width;
     private int height;
     private boolean preview = true;
@@ -119,6 +121,7 @@ final class DualPipeline {
     }
 
     private void begin(String mode) {
+        if (closing.get()) return;
         end("switch");
         if (output == null) return;
         try {
@@ -277,62 +280,92 @@ final class DualPipeline {
     }
 
     private void closeRecording(Session session) {
-        if (session.encoderWindow != null) {
-            output.destroyWindow(session.encoderWindow);
-            session.encoderWindow = null;
-        }
-        if (session.recorder != null) {
-            session.recorder.close();
-            session.recorder = null;
-        }
+        EGLSurface window = session.encoderWindow;
+        VideoRecorder recorder = session.recorder;
+        session.encoderWindow = null;
+        session.recorder = null;
+        Cleanup.all(
+                () -> { if (window != null) output.destroyWindow(window); },
+                () -> { if (recorder != null) recorder.close(); });
     }
 
     private void end(String reason) {
         Session session = current;
         if (session == null) return;
+        Exception failure = null;
         if (session.recorder != null) {
             try {
                 finishRecording(session, reason);
             } catch (IOException | RuntimeException error) {
-                Log.e(TAG, "event=recording_failed mode=" + session.mode, error);
-                status.accept("Recording failed");
+                failure = error;
             }
         }
-        release(session, reason);
+        if (failure != null) {
+            Cleanup.preserving(failure, () -> release(session, reason));
+            Log.e(TAG, "event=recording_failed mode=" + session.mode, failure);
+            status.accept("Recording failed");
+            return;
+        }
+        try {
+            release(session, reason);
+        } catch (RuntimeException error) {
+            Log.e(TAG, "event=pipeline_cleanup_failed mode=" + session.mode, error);
+            status.accept("Input cleanup failed");
+            return;
+        }
         if (session.readback() && reason.equals("decoder_eos")) status.accept("Readback complete " + session.mode);
     }
 
     private void fail(Session session, Exception error) {
         if (session != current) return;
+        if (session != null) Cleanup.preserving(error, () -> release(session, "failure"));
         Log.e(TAG, "event=pipeline_failed mode=" + (session == null ? "-" : session.mode), error);
-        if (session != null) release(session, "failure");
         status.accept("Failed " + (session == null ? "pipeline" : session.mode));
     }
 
     private void release(Session session, String reason) {
         current = null;
-        session.texture.setOnFrameAvailableListener(null);
-        if (session.cameraSession != null) session.cameraSession.close();
-        if (session.camera != null) session.camera.close();
-        if (session.decoder != null) session.decoder.close();
-        closeRecording(session);
-        session.input.release();
-        output.releaseInput(session.texture, session.textureName);
-        emit(session, "input_stopped", "reason=" + reason + " source_frames=" + session.sourceFrames
-                + " preview_frames=" + session.previewFrames);
+        CameraCaptureSession capture = session.cameraSession;
+        CameraDevice camera = session.camera;
+        DecoderInput decoder = session.decoder;
+        session.cameraSession = null;
+        session.camera = null;
+        session.decoder = null;
+        Cleanup.all(
+                () -> session.texture.setOnFrameAvailableListener(null),
+                () -> { if (capture != null) capture.close(); },
+                () -> { if (camera != null) camera.close(); },
+                () -> { if (decoder != null) decoder.close(); },
+                () -> closeRecording(session),
+                session.input::release,
+                () -> output.releaseInput(session.texture, session.textureName),
+                () -> emit(session, "input_stopped", "reason=" + reason + " source_frames=" + session.sourceFrames
+                        + " preview_frames=" + session.previewFrames));
     }
 
     void close() {
+        if (!closing.compareAndSet(false, true)) return;
         CountDownLatch done = new CountDownLatch(1);
-        owner.post(() -> {
+        if (!owner.post(() -> {
             try {
-                end("surface_destroyed");
+                Cleanup.all(
+                        () -> end("surface_destroyed"),
+                        () -> {
+                            FrameOutputs frames = output;
+                            output = null;
+                            if (frames != null) frames.close();
+                        },
+                        thread::quitSafely);
+            } catch (RuntimeException error) {
+                Log.e(TAG, "event=surface_cleanup_failed", error);
             } finally {
-                if (output != null) output.close();
                 done.countDown();
-                thread.quitSafely();
             }
-        });
+        })) {
+            Log.e(TAG, "event=surface_cleanup_failed owner already stopped");
+            thread.quitSafely();
+            return;
+        }
         try {
             if (!done.await(5, TimeUnit.SECONDS)) Log.e(TAG, "event=surface_release_timeout");
         } catch (InterruptedException error) {

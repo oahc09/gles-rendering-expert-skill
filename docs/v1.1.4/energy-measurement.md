@@ -21,3 +21,15 @@ python benchmarks/device_lab/measurements_v114.py compare energy-comparison.json
 ~~~
 
 输入使用 `gles.performance-observation/v1`、`gles.energy-observation/v1`、`gles.energy-comparison/v1`。可执行样例见 `benchmarks/device_lab/test_measurements_v114.py`。比较流程检查环境、窗口、来源及作用域一致，计算配对差值与 A/A 噪声范围。性能改善同时能耗上升时结果为 `INCONCLUSIVE`，保持 baseline。`PERFORMANCE_GAIN`、`ENERGY_GAIN` 和 `BALANCED_GAIN` 是测量分类。生产采用仍由既有 Advisor 决策，并需要目标原始证据及质量、内存和热约束核验。
+
+### 时间与呈现来源
+
+- 对可量化能耗，每个配对运行必须分别记录实际工作负载的
+  `start_timestamp_ns`、`end_timestamp_ns` 和 `clock_domain`。运行标记和累计读数
+  必须来自同一时钟域，且两个端点逐一相等；等长但错位的两个窗口不能配对。
+  无法对齐时使用 `sampling_method: unavailable` 和具体原因，能耗保持未知。
+- `present_latency_ns` 仅接收 `egl_display_present` 或
+  `surfaceflinger_actual_present`。声明目标窗口/图层 `target`、时钟域
+  `clock_domain` 和原始观测引用 `evidence_ref`；每个 `present_events` 条目
+  必须用相同的提交与呈现帧 ID 绑定到该目标及同一时钟，且提交时间与实际呈现时间的
+  差值必须等于对应样本。若无目标帧级证据，省略此指标；CPU 提交或交换返回时间不能代填。

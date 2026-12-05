@@ -11,6 +11,7 @@ from evidence_v112 import json_object
 
 ENERGY_UNITS = {'J': Fraction(1), 'uJ': Fraction(1, 1_000_000),
                 'uWs': Fraction(1, 1_000_000), 'uWh': Fraction(36, 10_000)}
+PRESENT_SOURCES = {'egl_display_present', 'surfaceflinger_actual_present'}
 FIELDS = ('cpu_submit_ns', 'gpu_execution_ns', 'present_latency_ns', 'frame_interval_ns',
           'gpu_frequency_hz', 'gpu_busy_percent', 'memory_bytes')
 
@@ -63,6 +64,7 @@ def energy(raw):
         result['limitations'].append('PHYSICAL_ENERGY_UNAVAILABLE')
         return result
     source = token(raw, 'source')
+    clock_domain = token(raw, 'clock_domain')
     source_kind = raw['source_kind']
     scope = raw['scope']
     unit = raw['unit']
@@ -121,9 +123,32 @@ def energy(raw):
     result.update(grade=method_grade, scope=scope, source=source, source_kind=source_kind, unit=unit,
                   energy_joules=float(delta * ENERGY_UNITS[unit]), sample_count=len(samples),
                   counter_id=raw['counter_id'], start_timestamp_ns=start, end_timestamp_ns=finish,
-                  attribution=attribution, conditions=conditions, limitations=limits,
+                  clock_domain=clock_domain, attribution=attribution, conditions=conditions, limitations=limits,
                   calibration_ref=raw.get('calibration_ref'), attribution_ref=raw.get('attribution_ref'))
     return result
+
+
+def check_present_samples(metric, source, values):
+    require(source in PRESENT_SOURCES, 'present latency requires an actual display present source')
+    target = token(metric, 'target')
+    clock = token(metric, 'clock_domain')
+    token(metric, 'evidence_ref')
+    samples = metric.get('present_events')
+    require(isinstance(samples, list) and len(samples) == len(values),
+            'one matched present event per latency sample required')
+    frames = set()
+    for event, value in zip(samples, values):
+        require(isinstance(event, dict), 'invalid present event')
+        submit_id = token(event, 'submitted_frame_id')
+        present_id = token(event, 'presented_frame_id')
+        require(submit_id == present_id and submit_id not in frames and
+                event.get('target') == target and event.get('clock_domain') == clock,
+                'present event does not match the target frame and clock')
+        frames.add(submit_id)
+        start, presented = event.get('submitted_timestamp_ns'), event.get('actual_present_timestamp_ns')
+        require(type(start) is int and type(presented) is int and 0 <= start <= presented
+                and type(value) is int and presented - start == value,
+                'present latency does not match the submitted and actual present timestamps')
 
 
 def performance(raw):
@@ -151,6 +176,8 @@ def performance(raw):
         values = metric['samples']
         require(isinstance(values, list) and values and all(number(value) for value in values), 'invalid samples')
         require(field != 'gpu_busy_percent' or max(values) <= 100, 'invalid busy percentage')
+        if field == 'present_latency_ns':
+            check_present_samples(metric, source, values)
         ordered = sorted(values)
         percentiles = {f'p{p}': ordered[(p * len(ordered) + 99) // 100 - 1] for p in (50, 95, 99)}
         result['metrics'][field] = {**metric, **percentiles, 'valid_samples': len(values)}
@@ -186,8 +213,12 @@ def compare(raw):
             require(number(run[field]), f'missing {field}')
         observation = energy(run['energy'])
         if observation['energy_joules'] is not None:
-            require(observation['end_timestamp_ns'] - observation['start_timestamp_ns'] == run['duration_ns'],
-                    'energy window differs from run duration')
+            start, finish = run.get('start_timestamp_ns'), run.get('end_timestamp_ns')
+            clock = token(run, 'clock_domain')
+            require(type(start) is int and type(finish) is int and start >= 0
+                    and finish - start == run['duration_ns'], 'invalid workload window endpoints')
+            require((observation['start_timestamp_ns'], observation['end_timestamp_ns'], observation['clock_domain'])
+                    == (start, finish, clock), 'energy window or clock differs from the workload window')
             energy_identity.add((observation['grade'], observation['scope'], observation['source'],
                                  observation['counter_id'], observation['sampling_method'], observation['unit'],
                                  observation['calibration_ref'], observation['attribution_ref'],

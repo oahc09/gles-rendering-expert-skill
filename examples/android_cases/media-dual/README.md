@@ -7,7 +7,13 @@ Camera2 和 MediaCodec 解码分别将帧送入 SurfaceTexture。一个 EGL owne
 使用 JDK 17、Android SDK 35、Gradle 8.11.1。从仓库根目录执行。
 
 ~~~powershell
-gradle -p examples/android_cases :media-dual:assembleDebug --offline
+# 独立的、已预热的 Gradle 缓存；不可包含 init 脚本或用户 gradle.properties。
+$evidence = Join-Path (Get-Location) 'g05-evidence'
+$commit = (git rev-parse HEAD).Trim()
+$gradle = (Get-Command gradle).Source
+python examples/android_cases/media-dual/g05_build_receipt.py $evidence --commit $commit `
+    --gradle $gradle --sdk $env:ANDROID_HOME --java-home $env:JAVA_HOME --gradle-home $env:GRADLE_USER_HOME
+if ($LASTEXITCODE -ne 0) { throw 'G05 build failed' }
 python -m unittest discover -s examples/android_cases -p 'test_*.py'
 ~~~
 
@@ -25,8 +31,8 @@ ffmpeg -i fixture.mp4 -map 0:v:0 -frames:v 1 -c:v copy -bsf:v trace_headers -f n
 ~~~powershell
 $serial = 'emulator-5554'
 $evidence = Join-Path (Get-Location) 'g05-evidence'
-New-Item -ItemType Directory -Force $evidence | Out-Null
-$apk = 'examples/android_cases/media-dual/build/outputs/apk/debug/media-dual-debug.apk'
+$apk = Join-Path $evidence 'media-dual-debug.apk'
+if (!(Test-Path (Join-Path $evidence 'g05-build.json'))) { throw 'Missing pinned build receipt' }
 adb -s $serial install -r $apk
 adb -s $serial shell am start -W -n org.example.gleslab.mediadual/.MediaDualActivity
 ~~~
@@ -50,19 +56,30 @@ adb -s $serial shell am start -W -n org.example.gleslab.mediadual/.MediaDualActi
 操作期间可用 `adb -s $serial logcat -d -T $stamp -s G05Media:I` 查看状态。每个模式只跑一次供校验器归档。用 PowerShell 7.4+ 执行以下命令，保留 `exec-out` 的二进制输出。
 
 ~~~powershell
-adb -s $serial logcat -d -T $stamp -s G05Media:V AndroidRuntime:E | Set-Content "$evidence/g05-logcat.txt"
+adb -s $serial logcat -v threadtime -d -T $stamp -s G05Media:V AndroidRuntime:E | Set-Content "$evidence/g05-logcat.txt"
 foreach ($mode in 'camera','video','seek','pressure') {
     adb -s $serial exec-out run-as org.example.gleslab.mediadual cat "files/$mode.mp4" > "$evidence/$mode.mp4"
     if ($LASTEXITCODE -ne 0) { throw "Missing $mode.mp4" }
 }
-Copy-Item $apk "$evidence/media-dual-debug.apk"
 $installed = (adb -s $serial shell pm path org.example.gleslab.mediadual).Trim().Substring(8)
 adb -s $serial shell sha256sum $installed | Set-Content "$evidence/installed-apk-sha256.txt"
 'ro.kernel.qemu','ro.build.version.sdk','ro.product.cpu.abi','ro.build.fingerprint','ro.product.model' |
     ForEach-Object { "$_=$(adb -s $serial shell getprop $_)" } | Set-Content "$evidence/device.txt"
 adb -s $serial emu avd name | Add-Content "$evidence/device.txt"
-git rev-parse HEAD | Set-Content "$evidence/source-base.txt"
 python examples/android_cases/media-dual/verify-g05.py $evidence
 ~~~
 
 主机校验器需要 FFmpeg 和 ffprobe。它检查已安装 APK 哈希、Android 读回、每个录制文件的 AVC/SDR 标签、帧 ID、颜色、PTS 顺序及其与输入时钟的一致性，生成 `g05-acceptance.json`。其中相机的旋转矩阵和 dataspace 期望与本轮虚拟设备绑定。Seek 路径验证新会话在同步帧起录。真机切换方向、运行中连续 seek、额外编解码组合和持续压力属于后续验收。
+
+### 构建与会话证据的边界
+
+构建脚本在全新的临时目录从完整 Git commit 的原始 blob 装配 Android 输入，离线强制构建
+本轮 APK。保存 `g05-build.json`、`g05-build.log` 和 APK 并一同归档。回执记录源码树、
+输入文件哈希、工具链及离线依赖文件的摘要；这些是可信构建宿主的本地回执，不是
+第三方签名证明。正常校验必须匹配当前 checkout；使用 `verify-g05.py EVIDENCE --historical`
+可显式检查另一个仍可读取的 Git commit，旧证据没有构建回执时须重新构建、安装和采集，
+不能事后将旧 APK 贴到新源码上。
+
+采集采用 `-v threadtime`，只保留一次启动中的六个模式。校验绑定 EGL owner 的 PID/TID
+及各模式的唯一 generation；Seek 以当前代的全部编码帧 `preview=false` 和停止日志的
+`preview_frames=0` 为准，而不是搜索整个日志中无所属关系的按钮事件。
