@@ -32,7 +32,7 @@ python3 tools/check_v114_acceptance.py
 
 正式 W01 bundle 使用 `closure-receipt.schema.json`。`receipt.json` 指向本轮 8 个策略回执、7 个回退前检查点，并列出策略回执中的所有关键输入 Git blobs，另加 `benchmarks/workflow/check_fence_receipt.py` 和 `tools/validate_closure_receipt.py`。执行者以 OpenSSH `ssh-keygen -Y sign -n gles-v114-closure` 签名，签名保存为 `executor.sig`。独立复核者对 `review.json` 签名为 `review.sig`，复核文件包含 `reviewer`、`receipt_sha256`、`reviewed_at` 和 `verdict`。单独管理的 trust 文件包含 `actors`（ID 到 `role` 和 Ed25519 `public_key` 的映射）及 `revoked_receipt_sha256`。在干净的证据对应 checkout 执行 `python3 tools/check_v114_acceptance.py --bundle /path/to/bundle --trust /path/to/trust.json`。
 
-最终 main SHA 确定后，用 `python3 tools/package_skill.py build /path/to/v1.1.4.zip --candidate 1.1.4 --commit FULL_SHA` 构建。用同一 SHA 重建并比较两份产物哈希，再执行 `install`、`check` 和首跑。打包器读取提交树，测试工作区改动不会进入归档。
+最终 main SHA 确定后，用 `python3 tools/package_skill.py build /path/to/v1.1.4.zip --candidate 1.1.4 --commit FULL_SHA` 构建。用同一 SHA 重建并比较两份产物哈希，再执行 `install`、`check` 和首跑。打包器读取提交树，测试工作区改动不会进入归档。 安装自检要求目录与包清单完全一致（不忽略额外文件或缓存），仅证明当前清单和内容相符。比对可信发布来源时，用独立保存的 ZIP SHA-256 和 Git 提交。为保持安装目录干净，运行示例时把输出写到包外，并使用 `PYTHONDONTWRITEBYTECODE=1` 避免生成 Python 缓存。
 
 ### G05 模拟器生命周期补验
 

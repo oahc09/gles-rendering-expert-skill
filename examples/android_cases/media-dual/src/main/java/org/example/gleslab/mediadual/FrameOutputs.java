@@ -92,7 +92,7 @@ final class FrameOutputs implements AutoCloseable {
             markerLocation = glGetUniformLocation(program, "marker");
             transformLocation = glGetUniformLocation(program, "textureTransform");
         } catch (RuntimeException error) {
-            close();
+            Cleanup.preserving(error, this::close);
             throw error;
         }
     }
@@ -118,9 +118,11 @@ final class FrameOutputs implements AutoCloseable {
     }
 
     void releaseInput(SurfaceTexture consumer, int texture) {
-        park();
-        consumer.release();
-        glDeleteTextures(1, new int[]{texture}, 0);
+        Cleanup.all(consumer::release, () -> {
+            // Never issue GL deletion on a context that could not be made current.
+            park();
+            glDeleteTextures(1, new int[]{texture}, 0);
+        });
     }
 
     EGLSurface window(Surface surface) {
@@ -130,8 +132,9 @@ final class FrameOutputs implements AutoCloseable {
     }
 
     void destroyWindow(EGLSurface surface) {
-        park();
-        require(eglDestroySurface(display, surface), "eglDestroySurface");
+        // Even if the context can't be parked, destroy the EGL window; a
+        // still-current surface may be marked for destruction by EGL.
+        Cleanup.all(this::park, () -> require(eglDestroySurface(display, surface), "eglDestroySurface"));
     }
 
     String preview(int texture, float[] transform, int marker, int width, int height,
@@ -191,14 +194,27 @@ final class FrameOutputs implements AutoCloseable {
 
     @Override public void close() {
         if (display == EGL_NO_DISPLAY) return;
-        if (parking != EGL_NO_SURFACE && context != EGL_NO_CONTEXT
-                && eglMakeCurrent(display, parking, parking, context) && program != 0) glDeleteProgram(program);
-        eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-        if (preview != EGL_NO_SURFACE) eglDestroySurface(display, preview);
-        if (parking != EGL_NO_SURFACE) eglDestroySurface(display, parking);
-        if (context != EGL_NO_CONTEXT) eglDestroyContext(display, context);
-        eglTerminate(display);
-        eglReleaseThread();
+        EGLDisplay oldDisplay = display;
+        EGLContext oldContext = context;
+        EGLSurface oldPreview = preview;
+        EGLSurface oldParking = parking;
+        int oldProgram = program;
         display = EGL_NO_DISPLAY;
+        context = EGL_NO_CONTEXT;
+        preview = EGL_NO_SURFACE;
+        parking = EGL_NO_SURFACE;
+        program = 0;
+        Cleanup.all(() -> {
+                    if (oldParking != EGL_NO_SURFACE && oldContext != EGL_NO_CONTEXT && oldProgram != 0) {
+                        require(eglMakeCurrent(oldDisplay, oldParking, oldParking, oldContext), "park for release");
+                        glDeleteProgram(oldProgram);
+                    }
+                },
+                () -> require(eglMakeCurrent(oldDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT), "unbind EGL"),
+                () -> { if (oldPreview != EGL_NO_SURFACE) require(eglDestroySurface(oldDisplay, oldPreview), "destroy preview"); },
+                () -> { if (oldParking != EGL_NO_SURFACE) require(eglDestroySurface(oldDisplay, oldParking), "destroy parking"); },
+                () -> { if (oldContext != EGL_NO_CONTEXT) require(eglDestroyContext(oldDisplay, oldContext), "destroy context"); },
+                () -> require(eglTerminate(oldDisplay), "terminate EGL"),
+                () -> require(eglReleaseThread(), "release EGL thread"));
     }
 }

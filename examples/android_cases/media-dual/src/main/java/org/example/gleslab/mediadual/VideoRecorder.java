@@ -47,7 +47,7 @@ final class VideoRecorder implements AutoCloseable {
             codec.start();
             muxer = new MediaMuxer(temporary.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
         } catch (IOException | RuntimeException error) {
-            close();
+            Cleanup.preserving(error, this::close);
             throw error;
         }
     }
@@ -72,8 +72,9 @@ final class VideoRecorder implements AutoCloseable {
             throw new IllegalStateException("incomplete encoder EOS submitted=" + submitted + " written=" + written);
         }
         muxer.stop();
-        muxer.release();
+        MediaMuxer finished = muxer;
         muxer = null;
+        finished.release();
         Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
         return eos;
     }
@@ -109,9 +110,16 @@ final class VideoRecorder implements AutoCloseable {
     }
 
     @Override public void close() {
-        if (codec != null) codec.release();
-        if (surface != null) surface.release();
-        if (muxer != null) muxer.release();
-        temporary.delete(); // Only this recorder's incomplete private file.
+        MediaCodec oldCodec = codec;
+        Surface oldSurface = surface;
+        MediaMuxer oldMuxer = muxer;
+        codec = null;
+        surface = null;
+        muxer = null;
+        Cleanup.all(
+                () -> { if (oldCodec != null) oldCodec.release(); },
+                () -> { if (oldSurface != null) oldSurface.release(); },
+                () -> { if (oldMuxer != null) oldMuxer.release(); },
+                () -> temporary.delete()); // Only this recorder's private partial file.
     }
 }

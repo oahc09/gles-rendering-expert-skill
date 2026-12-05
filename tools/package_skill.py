@@ -5,8 +5,10 @@ import argparse
 from hashlib import sha1, sha256
 from io import BytesIO
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
+import stat
 import subprocess
 import sys
 from tarfile import TarError, open as open_tar
@@ -183,14 +185,52 @@ def install(path, target):
     return {'installed': str(target), **identity(manifest)}
 
 
+def installed_inventory(root):
+    """Return actual regular files and directories; do not traverse links."""
+    files, directories = set(), set()
+    pending = [root]
+    while pending:
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                path = Path(entry.path)
+                name = path.relative_to(root).as_posix()
+                info = entry.stat(follow_symlinks=False)
+                if (stat.S_ISLNK(info.st_mode) or
+                        (getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+                    raise ValueError(f'installed path is a link or reparse point: {name}')
+                if stat.S_ISDIR(info.st_mode):
+                    directories.add(name)
+                    pending.append(path)
+                elif stat.S_ISREG(info.st_mode):
+                    files.add(name)
+                else:
+                    raise ValueError(f'installed path is not a regular file or directory: {name}')
+    return files, directories
+
+
 def check_installation(root):
     root = root.resolve(strict=True)
-    manifest = json.loads((root / INDEX).read_text(encoding='utf-8'))
+    manifest_path = root / INDEX
+    info = manifest_path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or
+            (getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+        raise ValueError('installed package manifest is not a regular file')
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     files = manifest['files']
-    if (manifest['schema_version'] != 1 or INDEX in files or
+    if (manifest['schema_version'] != 1 or not isinstance(files, dict) or INDEX in files or
             not {'SKILL.md', 'LICENSE'} <= files.keys() or
-            len({name.casefold() for name in files}) != len(files)):
+            len({name.casefold() for name in [*files, INDEX]}) != len(files) + 1):
         raise ValueError('invalid package manifest')
+    expected_dirs = set()
+    for name in files:
+        path_for(root, name)
+        expected_dirs.update(parent.as_posix() for parent in PurePosixPath(name).parents if parent.parts)
+    expected = set(files) | {INDEX}
+    actual, actual_dirs = installed_inventory(root)
+    if actual != expected or actual_dirs != expected_dirs:
+        missing = sorted((expected - actual) | (expected_dirs - actual_dirs))
+        extra = sorted((actual - expected) | (actual_dirs - expected_dirs))
+        raise ValueError(f'installed package contents differ from manifest: missing={missing[:8]!r}, extra={extra[:8]!r}')
     for name, fingerprint in files.items():
         path = path_for(root, name)
         if path.resolve(strict=True) != path or not path.is_file():

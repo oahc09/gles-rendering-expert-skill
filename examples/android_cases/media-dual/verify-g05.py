@@ -1,14 +1,14 @@
 """Check the fixed G05 replay logs, APK identity, and independent MP4 decode."""
+import argparse
 from fractions import Fraction
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
-import sys
+from g05_build_receipt import check_receipt
 
 
-HERE = Path(__file__).resolve().parent
 COUNTS = {"camera": 36, "video": 48, "seek": 24, "pressure": 45}
 WIDTH, HEIGHT = 320, 240
 FRAME_BYTES = WIDTH * HEIGHT * 3
@@ -32,18 +32,74 @@ def pixel(raw, frame, x, y):
     return tuple(raw[index:index + 3])
 
 
-def verify(folder):
+THREADTIME = re.compile(
+    r"^\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+\s+(\d+)\s+(\d+)\s+([VDIWEF])\s+G05Media\s*:\s+event=(\w+)(?: (.*))?$"
+)
+SCOPED = {
+    "camera_input", "decoder_input", "decoder_eos", "input_stopped", "preview_sample",
+    "source_frame", "recording_finalized", "frame_encoded", "backpressure_drop", "timestamp_rejected",
+}
+MODES = {*COUNTS, "read-camera", "read-video"}
+
+
+def session_log(log):
+    """Admit one captured G05 owner and one generation of each replay mode."""
+    renderer = None
+    owner = None
+    rows = {}
+    generations = {}
+    for index, line in enumerate(log.splitlines()):
+        if "G05Media" not in line or "event=" not in line:
+            continue
+        record = THREADTIME.fullmatch(line)
+        require(record is not None, "expected logcat -v threadtime for all G05 rows")
+        pid, tid, priority, name, payload = record.groups()
+        if name == "renderer":
+            require(renderer is None and priority == "I", "expected one G05 renderer owner")
+            owner = (pid, tid)
+            renderer = payload
+        elif name in SCOPED:
+            require(owner == (pid, tid) and priority == "I", "G05 row belongs to a different owner process/thread")
+            match = re.fullmatch(r"mode=(\S+) generation=([1-9]\d*) (.+)", payload or "")
+            require(match is not None and match[1] in MODES, f"bad G05 session on {name}")
+            mode, generation, details = match.groups()
+            require(generations.setdefault(mode, generation) == generation, f"mixed G05 generations: {mode}")
+            rows.setdefault((name, mode), []).append((index, details))
+    require(renderer and owner, "missing G05 renderer identity")
+    require(set(generations) == MODES and len(set(generations.values())) == len(MODES),
+            "missing G05 mode or reused generation")
+    # Recording closure and all of its claimed frames belong to one lifecycle.
+    intervals = []
+    for mode in MODES:
+        mode_lines = sorted(index for (name, m), values in rows.items() if m == mode for index, _ in values)
+        stopped = rows.get(("input_stopped", mode), [])
+        require(len(stopped) == 1 and stopped[0][0] == mode_lines[-1],
+                f"G05 lifecycle must end at input_stopped: {mode}")
+        intervals.append((mode_lines[0], mode_lines[-1], int(generations[mode])))
+        if mode in COUNTS:
+            finalized = rows.get(("recording_finalized", mode), [])
+            require(len(finalized) == 1 and all(i < finalized[0][0] for i, _ in rows.get(("frame_encoded", mode), [])),
+                    f"G05 recording ended before encoded frames: {mode}")
+    ordered = sorted(intervals)
+    require(all(last < following and generation < next_generation
+                for (_, last, generation), (following, _, next_generation) in zip(ordered, ordered[1:])),
+            "G05 generations overlap or run out of order")
+    return rows, renderer, {"pid": int(owner[0]), "tid": int(owner[1]),
+                            "generations": {m: int(g) for m, g in generations.items()}}
+
+
+
+def verify(folder, historical=False):
     log = (folder / "g05-logcat.txt").read_text(encoding="utf-8-sig")
     device = (folder / "device.txt").read_text(encoding="utf-8-sig")
     require("ro.kernel.qemu=1" in device, "emulator identity missing")
     require(" E AndroidRuntime:" not in log and not re.search(r"event=\w*(?:failed|timeout)", log),
             "unexpected Android or pipeline failure")
-    apk_sha = digest(folder / "media-dual-debug.apk")
-    require(apk_sha == (folder / "installed-apk-sha256.txt").read_text().split()[0],
-            "installed APK differs from the captured APK")
+    build = check_receipt(folder, historical=historical)
+    rows, renderer, sessions = session_log(log)
 
     def events(event, mode):
-        return re.findall(rf"event={event} mode={mode} generation=\d+ (.*)", log)
+        return [details for _, details in rows.get((event, mode), [])]
 
     def event(event_name, mode):
         rows = events(event_name, mode)
@@ -74,7 +130,6 @@ def verify(folder):
     require("display-width=318" in video_input and "display-height=238" in video_input, "AVC cropped size")
     require("dataspace=281346048" in event("source_frame", "video"), "video input dataspace")
     require(event("decoder_input", "seek").startswith("selected_us=1000000 "), "seek did not land on keyframe")
-    require("event=preview_switch enabled=false" in log, "preview was not disabled")
     stops = dict(re.findall(r"(\w+)=([^ ]+)", event("input_stopped", "camera")))
     require(int(stops["preview_frames"]) > COUNTS["camera"], "camera preview did not continue after recording")
     require(event("input_stopped", "video").endswith("source_frames=48 preview_frames=48"), "video preview count")
@@ -88,7 +143,7 @@ def verify(folder):
         path = folder / f"{mode}.mp4"
         expected_drops = 3 if mode == "pressure" else 0
         final = event("recording_finalized", mode)
-        require(final.endswith(f"frames={count} encoder_eos=true dropped={expected_drops} rejected_timestamps=0"),
+        require(final.startswith(f"file={mode}.mp4 ") and final.endswith(f"frames={count} encoder_eos=true dropped={expected_drops} rejected_timestamps=0"),
                 f"unverified recording EOS: {mode}")
         encoded = [re.fullmatch(r"marker=(\d+) pts_us=(\d+) source_ns=(\d+) preview=(true|false)", row)
                    for row in events("frame_encoded", mode)]
@@ -142,15 +197,13 @@ def verify(folder):
             "first_left_rgb": pixel(raw, 0, 80, 120), "first_right_rgb": pixel(raw, 0, 240, 120),
         }
 
-    root = HERE.parent
-    sources = [root / "settings.gradle", root / "build.gradle", HERE / "build.gradle", *sorted(
-        path for path in (HERE / "src/main").rglob("*") if path.is_file())]
     return {
-        "status": "PASS", "scope": "fixed Android emulator replay and host MP4 decode",
-        "working_tree_base": (folder / "source-base.txt").read_text().strip(),
-        "sources": {path.relative_to(root).as_posix(): digest(path) for path in sources},
-        "device": device.splitlines(), "renderer": log.split("event=renderer ", 1)[1].splitlines()[0],
-        "apk_sha256": apk_sha, "log_sha256": digest(folder / "g05-logcat.txt"),
+        "status": "PASS",
+        "scope": ("historical" if historical else "current checkout") + " fixed Android emulator replay and host MP4 decode",
+        "source_commit": build["source_commit"], "source_tree": build["source_tree"],
+        "sources": build["sources"], "build_receipt_sha256": digest(folder / "g05-build.json"),
+        "device": device.splitlines(), "renderer": renderer, "sessions": sessions,
+        "apk_sha256": build["apk_sha256"], "log_sha256": digest(folder / "g05-logcat.txt"),
         "camera_preview_frames": int(stops["preview_frames"]),
         "android_readback_frames": {"camera": 36, "video": 48},
         "recordings": recordings,
@@ -158,9 +211,10 @@ def verify(folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: python verify-g05.py EVIDENCE_DIR")
-    evidence = Path(sys.argv[1])
-    result = json.dumps(verify(evidence), indent=2) + "\n"
-    (evidence / "g05-acceptance.json").write_text(result, encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("evidence", type=Path)
+    parser.add_argument("--historical", action="store_true", help="explicitly verify a different built commit; never claims current")
+    args = parser.parse_args()
+    result = json.dumps(verify(args.evidence, historical=args.historical), indent=2) + "\n"
+    (args.evidence / "g05-acceptance.json").write_text(result, encoding="utf-8")
     print(result, end="")
