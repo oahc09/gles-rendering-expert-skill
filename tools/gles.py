@@ -30,10 +30,17 @@ def load_index():
 
 def route(index, mode, task='', *, api='unknown', backend='unknown'):
     task = task.casefold().replace('-', ' ')
-    case = next((key for key, row in index['scenarios'].items()
-                 if re.search(rf'\b{key}\b', task) or any(alias in task for alias in row['aliases'])), None)
+    orders = {key: value for key, value in index.get('work_orders', {}).items() if re.search(rf'\b{key}\b', task)}
+    explicit = [key for key in index['scenarios'] if re.search(rf'\b{key}\b', task)]
+    cases = list(dict.fromkeys([*explicit, *(key for order in orders.values() for key in order['scenarios'])]))
+    if not cases:
+        cases = [key for key, row in index['scenarios'].items() if any(
+            alias.casefold() in task for alias in row['aliases'])]
+    case = cases[0] if len(cases) == 1 else None
     scenario = index['scenarios'].get(case, {})
-    required = [*scenario.get('required_refs', []), *index['modes'][mode]]
+    required = [ref for key in cases for ref in index['scenarios'][key]['required_refs']]
+    required.extend(index['modes'][mode])
+    evidence = [note for key in cases for note in index['scenarios'][key]['evidence_needed']]
     rule_ids = ['GLES-BACKEND-SCOPE']
     if mode == 'check':
         rule_ids.insert(0, 'GLES-API-VERTEX-INPUT')
@@ -42,9 +49,10 @@ def route(index, mode, task='', *, api='unknown', backend='unknown'):
     if 'transform feedback' in task or '变换反馈' in task:
         rule_ids.append('GLES-TF-COMPUTE-CHOICE')
     required.extend(index['rules'][key]['reference'] for key in rule_ids)
-    return {'mode': mode, 'scenario': case, 'target': {'api': api, 'backend': backend},
+    return {'mode': mode, 'scenario': case, 'scenarios': cases,
+            'work_orders': orders, 'target': {'api': api, 'backend': backend},
             'required_refs': list(dict.fromkeys(required)), 'rule_ids': rule_ids,
-            'evidence_needed': scenario.get('evidence_needed', []),
+            'evidence_needed': list(dict.fromkeys(evidence)),
             'registered_verifier': scenario.get('verifier'),
             'registered_replayer': scenario.get('replayer'),
             'blocked_reason': ('Use the linked manual for verification' if mode == 'verify'

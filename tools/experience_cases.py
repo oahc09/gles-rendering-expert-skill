@@ -9,7 +9,9 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import subprocess
 import sys
+from zipfile import BadZipFile
 
 from gpu_decision_v111 import CASES, decide, read, require, token
 from optimization_advisor import advise
@@ -256,28 +258,63 @@ def import_receipt(db, root, relative, author, digest=None):
     ident, scope = f'{strategy}.{case}', report['environment_sha256']
     root_cause = ('mip-prefilter-removes-glyph-detail' if strategy == MIP and case == 'glyph'
                   else f'{strategy}-fixed-compatibility-control')
+    return persist_candidate(db, entry={
+        'case_id': ident, 'scope': scope, 'evidence': 'SOFTWARE_OBSERVATION', 'effect': effect,
+        'strategy': strategy, 'workload': report['workload'], 'root_cause': root_cause,
+        'api': report['environment']['api'], 'backend': report['environment']['implementation'],
+        'renderer': report['environment']['renderer'], 'driver': report['environment']['api'],
+        'profile': report['advisor_input']['decision_request']['target']['profile'],
+        'receipt': Path(relative).as_posix(), 'receipt_sha256': digest, 'importer': author,
+    })
+
+
+def persist_candidate(db, entry):
     with db:
         db.execute('BEGIN IMMEDIATE')
-        prior = latest(db, ident, scope)
+        prior = latest(db, entry['case_id'], entry['scope'])
         if prior:
             previous = prior[0]
-            if previous['receipt_sha256'] == digest:
+            if previous['receipt_sha256'] == entry['receipt_sha256']:
                 return previous
             require(previous['state'] not in TERMINAL, 'case scope is closed; retain a new case only for a distinct root cause')
-        entry = {'case_id': ident, 'scope': scope, 'revision': prior[0]['revision'] + 1 if prior else 1,
-                 'state': 'CANDIDATE', 'evidence': 'SOFTWARE_OBSERVATION', 'effect': effect,
-                 'strategy': strategy, 'workload': report['workload'], 'root_cause': root_cause,
-                 'api': report['environment']['api'], 'backend': report['environment']['implementation'],
-                 'renderer': report['environment']['renderer'], 'driver': report['environment']['api'],
-                 'profile': report['advisor_input']['decision_request']['target']['profile'],
-                 'receipt': Path(relative).as_posix(), 'receipt_sha256': digest, 'importer': author,
-                 'recorded_at': datetime.now(timezone.utc).isoformat()}
+        entry = dict(entry, revision=prior[0]['revision'] + 1 if prior else 1, state='CANDIDATE',
+                     recorded_at=datetime.now(timezone.utc).isoformat())
         add_revision(db, entry)
     return entry
 
 
+ENGINE_GRADES = {'ENGINE_HOST_SOFTWARE_OBSERVATION', 'ENGINE_EMULATOR_OBSERVATION'}
+
+
+def engine_binding(report):
+    return identity({key: report[key] for key in
+                     ('kind', 'version', 'adapter', 'api', 'backend', 'environment', 'source_sha256')})
+
+
+def import_engine(db, root, relative, author, digest=None):
+    from engine_evidence import verify
+    require(token(author), 'invalid importer')
+    report, digest = read_receipt(root, relative, digest)
+    verify((root / relative).parent, report)
+    return persist_candidate(db, {
+        'case_id': report['case_id'], 'scope': engine_binding(report), 'evidence': report['grade'],
+        'effect': report['effect'], 'strategy': None, 'workload': report['workload'], 'api': report['api'],
+        'root_cause': report['root_cause'], 'backend': report['backend'], 'renderer': report['adapter'],
+        'driver': report['version'], 'profile': report['kind'],
+        'receipt': Path(relative).as_posix(), 'receipt_sha256': digest, 'importer': author,
+    })
+
+
 def matching_receipt(entry, root):
     report, _ = read_receipt(root, entry['receipt'], entry['receipt_sha256'])
+    if entry['evidence'] in ENGINE_GRADES:
+        from engine_evidence import verify
+        verify((root / entry['receipt']).parent, report)
+        require(report['grade'] == entry['evidence'] and engine_binding(report) == entry['scope']
+                and report['case_id'] == entry['case_id'] and report['workload'] == entry['workload']
+                and report['effect'] == entry['effect'] and entry['strategy'] is None,
+                'engine case does not bind receipt')
+        return report
     effect = verify_receipt(report)
     require(effect is not None and report['environment_sha256'] == entry['scope']
             and f'{report["strategy"]}.{report["case"]}' == entry['case_id']
@@ -294,6 +331,8 @@ def transition(db, root, case_id, scope, *, state, actor, reason):
         rows = latest(db, case_id, scope)
         require(len(rows) == 1, 'unknown case scope')
         previous = rows[0]
+        require(previous['evidence'] == 'SOFTWARE_OBSERVATION' or state != 'REPRODUCED_SOFTWARE',
+                'engine observations require a separate review contract')
         if state == 'RETRACTED':
             require(previous['state'] in {'CANDIDATE', 'REPRODUCED_SOFTWARE'}, 'invalid retract transition')
         else:
@@ -313,7 +352,7 @@ def validate_history(db):
         key = row['case_id'], row['scope']
         identity_matches = all(entry[field] == row[field] for field in ('case_id', 'scope', 'revision', 'state'))
         require(identity_matches and SHA256.fullmatch(row['scope']) and token(entry['importer']) and
-                entry['evidence'] == 'SOFTWARE_OBSERVATION', 'inconsistent revision identity')
+                entry['evidence'] in {'SOFTWARE_OBSERVATION', *ENGINE_GRADES}, 'inconsistent revision identity')
         prior = previous.get(key)
         state = row['state']
         if prior is None:
@@ -321,6 +360,7 @@ def validate_history(db):
         else:
             require(prior['revision'] + 1 == entry['revision'] and prior['state'] not in TERMINAL,
                     'revision gap or transition after terminal state')
+            require(prior['evidence'] == entry['evidence'], 'evidence grade changed across revisions')
             if state != 'CANDIDATE':
                 require(state in {'REPRODUCED_SOFTWARE', 'REJECTED', 'RETRACTED'} and token(entry['actor'])
                         and type(entry['reason']) is str and bool(entry['reason'].strip())
@@ -328,6 +368,8 @@ def validate_history(db):
             if state in {'REPRODUCED_SOFTWARE', 'REJECTED'}:
                 require(prior['state'] == 'CANDIDATE' and entry['actor'] != prior['importer'],
                         'review must have a different actor')
+            require(state != 'REPRODUCED_SOFTWARE' or entry['evidence'] == 'SOFTWARE_OBSERVATION',
+                    'engine observation cannot use software strategy promotion')
         previous[key] = entry
 
 
@@ -342,7 +384,7 @@ def query(db, root, **selection):
         if state not in TERMINAL:
             try:
                 matching_receipt(entry, root)
-            except (OSError, KeyError, TypeError, ValueError) as error:
+            except (OSError, KeyError, TypeError, ValueError, ImportError, BadZipFile, subprocess.SubprocessError) as error:
                 state, reason = 'STALE', str(error)
         rows.append({**entry, 'effective_state': state, 'match': scope, 'invalid_reason': reason})
     return rows
@@ -352,6 +394,7 @@ def apply_to_request(db, root, request, workload, scope):
     request = deepcopy(request)
     rows = query(db, root, workload=workload, scope=scope)
     guarded = [entry for entry in rows if entry['match'] == 'EXACT'
+               and entry['evidence'] == 'SOFTWARE_OBSERVATION'
                and entry.get('profile') == request.get('target', {}).get('profile')
                and entry['effect'] == 'counterexample'
                and entry['effective_state'] in {'CANDIDATE', 'REPRODUCED_SOFTWARE'}]
@@ -384,12 +427,13 @@ def main():
     parser.add_argument('--evidence-root', type=Path, required=True)
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('validate')
-    importer = commands.add_parser('import')
-    importer.add_argument('receipt')
-    importer.add_argument('--actor', required=True)
-    importer.add_argument('--sha256')
+    for name in ('import', 'import-engine'):
+        importer = commands.add_parser(name)
+        importer.add_argument('receipt')
+        importer.add_argument('--actor', required=True)
+        importer.add_argument('--sha256')
     selector = commands.add_parser('query')
-    for option in ('strategy', 'workload', 'api', 'backend', 'driver', 'scope'):
+    for option in ('strategy', 'workload', 'api', 'backend', 'driver', 'scope', 'evidence'):
         selector.add_argument('--' + option)
     for name in ('review', 'retract'):
         action = commands.add_parser(name)
@@ -403,9 +447,10 @@ def main():
     args = parser.parse_args()
     try:
         db = open_store(args.store)
-        if args.command == 'import':
+        if args.command in ('import', 'import-engine'):
             require(args.sha256 is None or SHA256.fullmatch(args.sha256), 'invalid SHA-256')
-            result = import_receipt(db, args.evidence_root, args.receipt, args.actor, args.sha256)
+            ingest = import_engine if args.command == 'import-engine' else import_receipt
+            result = ingest(db, args.evidence_root, args.receipt, args.actor, args.sha256)
         elif args.command in ('review', 'retract'):
             state = ('RETRACTED' if args.command == 'retract' else
                      'REPRODUCED_SOFTWARE' if args.verdict == 'reproduce-software' else 'REJECTED')
@@ -415,7 +460,7 @@ def main():
             result = evaluate(db, args.evidence_root, args.receipt)
         elif args.command == 'query':
             result = query(db, args.evidence_root, **{key: getattr(args, key) for key in
-                           ('strategy', 'workload', 'api', 'backend', 'driver', 'scope')})
+                           ('strategy', 'workload', 'api', 'backend', 'driver', 'scope', 'evidence')})
         else:
             validate_history(db)
             rows = query(db, args.evidence_root)
@@ -427,9 +472,12 @@ def main():
                                                                    if row['effect'] == 'counterexample'}),
                               'reviewed_software_cases': len({row['case_id'] for row in active
                                                               if row['state'] == 'REPRODUCED_SOFTWARE'}),
+                              'active_cases_by_evidence': {grade: len({row['case_id'] for row in active
+                                                                      if row['evidence'] == grade})
+                                                           for grade in sorted({'SOFTWARE_OBSERVATION', *ENGINE_GRADES})},
                               'physical_device_cases': 0}, indent=2))
             return bool(stale)
-    except (OSError, KeyError, TypeError, ValueError, sqlite3.Error) as error:
+    except (OSError, KeyError, TypeError, ValueError, ImportError, BadZipFile, subprocess.SubprocessError, sqlite3.Error) as error:
         parser.exit(2, f'{error}\n')
     print(json.dumps(result, indent=2))
     return 0

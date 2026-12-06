@@ -1,4 +1,4 @@
-# v1.1.5 PR01–PR06 执行状态 · 2026-12-06
+# v1.1.5 PR01–PR07 执行状态 · 2026-12-06
 
 实施基线是 `main@9d7d6798149c702693bc66904eb25445600b8ec8`，Git tree `28d7ec60fd25678e8d2ad8e85f7e16df29585d5d`。本轮依据 2026-12-06 任务书，原文件 SHA-256 为 `2dbcc6c15676a3a6151fe79221bcc6db7846b4b3a7729c74e5a754425741364b`。历史来源和前版义务继续由 [v1.1.4 台账](../v1.1.4/obligations.json) 及原验证器核对。现有 v1.1.3 候选包绑定 `ced689b`。
 
@@ -11,6 +11,26 @@
 | PR04 三种分发包 | 同源重复构建、依赖、干净安装和首跑通过，产物标记为 DEVELOPMENT_PREVIEW。见 [PR04 验证记录](#pr04-三种分发包)。 |
 | PR05 Android 业务手册与首条回放 | G01、G04、G05 已有从症状到源码、回退、复验和证据的业务手册。G04 固定夹具的统一入口回放已通过。见 [PR05 回放记录](#pr05-android-业务手册与回放)。 |
 | PR06 六策略与能效接入 | 六条软件回执、实际回退、经验反馈及采用分支合成对照通过。真机采用保持 BLOCKED。见 [证据接口与复现](advisor-evidence.md)。 |
+| PR07 引擎手册、业务路由与经验 | 8 条主线、20 个工单完成路由映射。Godot G03 与 Filament G06 的固定回放补齐本轮证据，3 条观察归为 2 个逻辑案例。见 [引擎手册和入库复现](engine-business.md)。 |
+
+## PR07 引擎回放与经验
+
+本轮基线 `main@36fc85f2e9b93783937a1bba5164e8655284bfe4`，tree `4361cf3dfbfc5940c3e69b217a07b26643318bd8`。`tools/gles.py route B01` 至 `B20` 保留原计划的多主线关系，B20 同时保留 W02/W10。Cocos G02、Unity G07 与业务 Text3D 已有诊断与待验路径。
+
+| 范围 | 本轮实际结果 | 证据等级 |
+| --- | --- | --- |
+| Godot 4.5.1 G03 Linux | 从原始项目执行 Mesa llvmpipe GLES 3.2，固定四帧与拾取通过。桌面 GL 错误驱动控制退出码为 1。 | ENGINE_HOST_SOFTWARE_OBSERVATION |
+| Godot 4.5.1 G03 Android | 使用既有导出 APK，在 API 37 x86_64 AVD 的 NVIDIA GLES 3.1 转译后端复跑，比较了 APK 内嵌脚本和运行输入哈希。正向四帧通过，错误驱动预设返回 FAIL。SwiftShader 3.0 的早期运行出现 shader 编译错误及读回失败，保留原始日志。 | ENGINE_EMULATOR_OBSERVATION |
+| Filament 1.81.0 G06 Android | 使用 Android Studio JBR 25、Gradle 9.5.1、SDK 37 离线从本轮源码强制构建。API 37 AVD 上完成模型切换、required extension 拒载、拾取、光照切换、四张缩略图和 10 轮 SwapChain 重建。各轮恢复首帧，销毁后的 FD 样本均为 121。首帧后过早请求 PixelCopy 的失败记录保留，延后采集通过。 | ENGINE_EMULATOR_OBSERVATION |
+
+证据目录 `v1.1.5-pr07-20261206` 保留 Linux 的 `g03-linux`、Android 的 `g03-android-host`、Filament 的 `g06-final`、本轮回放脚本、`experience-final.sqlite3` 及 `experience-validation-final.json`。库中 2 个唯一逻辑案例均为 CANDIDATE，3 条分范围观察复核通过。修改证据等级及替换 G03 视口读回的两项负控均被拒绝。这些结果适用于固定夹具和上述后端。
+
+| 外部资源 | 对应待验 |
+| --- | --- |
+| 可采集日志的 Adreno 与 Mali 等目标真机 | G03 Android 真机、G06 1.81.0 真机窗口引用和长时资源曲线。 |
+| Cocos Editor／native Android 导出模板、授权商城源码和样本 | G02、B02、B11 等真实项目复验。 |
+| Unity Editor 与锁定 URP/Android SDK、获准的画面和插件工程 | G07、B12 等 RenderGraph、后处理、resize 与宿主状态复验。 |
+| Godot 蒙皮、LOD 与负缩放角色；Filament 真 glTF、纹理、透明、蒙皮与 IBL；授权字体及 Text3D 数据 | 完整 G03、G06、G08 业务范围，与固定夹具证据分开验收。 |
 
 ## PR06 软件闭环与采用对照
 

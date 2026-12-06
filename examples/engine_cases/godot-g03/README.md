@@ -29,3 +29,9 @@ adb -s emulator-5554 exec-out run-as org.example.gleslab.godotg03 cat files/g03-
 重跑前先归档应用内的旧回执。确认本轮日志和回执已经写入后再读取四张 `files/g03-receipt.json.frame-<帧>.png`。Android 上 Godot 的 Compatibility 驱动标识为 `opengl3`，GLES API 版本以同一轮的 Godot 运行日志为准。负控可在工程副本内将包名改为 `org.example.gleslab.godotg03.negative`，将预设期望驱动改为 `opengl3_es`。应用仍应出图，回执应因驱动标识不匹配返回 `FAIL`。
 
 当前覆盖 G03、B03、B09 和 B17 的基础子集，已验证 Linux 软件 GLES 与 Android 模拟器。后续仍需蒙皮、LOD、负缩放、完整裁剪和远距离回放，Android 真机和性能单独验收。 [Godot Compatibility 渲染器](https://docs.godotengine.org/en/4.5/tutorials/rendering/renderers.html)
+
+## 战斗片段诊断
+
+从 `python tools/gles.py diagnose B03` 或 `route B09` 进入。角色能拾取却不可见时，先对照 [回放代码](battle.gd) 的包围盒、实际容量、发布的 visible count 和固定帧截图。将 Raycast 命中、HUD 提示和渲染提交分别检查。旧回放里曾出现容量从零恢复后碰撞有效、角色像素缺失，修复包含显式覆盖动画范围的 AABB，以及写完 transform 后再发布 visible count。
+
+目标后端不符合预期时退出该回放的验收判定并收集实际驱动日志。不要把仍能出图视为通过了目标后端。业务回放另需压缩纹理、蒙皮角色、代表性 LOD 和负缩放资产，以及目标设备上的 GPU 时间与上传时间。当前脚本只记录 CPU transform 更新时间。

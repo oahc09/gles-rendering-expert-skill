@@ -1,4 +1,6 @@
 from dataclasses import replace
+from pathlib import Path
+import re
 import unittest
 
 from closure_criteria import Criterion, VerifiedEvidence, compose
@@ -6,6 +8,20 @@ from gles import check_symbol, load_index, route
 
 
 class RouteTest(unittest.TestCase):
+    def test_routes_preserve_source_work_orders(self):
+        index = load_index()
+        self.assertEqual(set(index['scenarios']), {f'g{i:02d}' for i in range(1, 9)})
+        plan = Path(__file__).resolve().parents[1] / 'docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md'
+        rows = re.findall(r'^\| (B\d\d) [^|]+ \| ([^|]+) \| ([^|]+?) \|$', plan.read_text(encoding='utf-8'), re.M)
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(set(index['work_orders']), {code.lower() for code, _, _ in rows})
+        for code, targets, acceptance in rows:
+            with self.subTest(code=code):
+                decision = route(index, 'route', code)
+                self.assertEqual(decision['scenarios'], [key.lower() for key in re.findall(r'G0[1-8]', targets)])
+                self.assertEqual(decision['work_orders'][code.lower()]['acceptance'], acceptance)
+        self.assertEqual(route(index, 'route', 'B20')['work_orders']['b20']['work_packages'], ['W02', 'W10'])
+
     def test_first_workflow_and_unknown_target(self):
         index = load_index()
         result = route(index, 'verify', '异步资源切换，迟到回调')

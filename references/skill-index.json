@@ -5,7 +5,7 @@
     "diagnose": ["docs/v1.1.3/README.md", "benchmarks/traces/README.md"],
     "design": ["references/cards/README.md"],
     "optimize": ["benchmarks/device_lab/README.md", "docs/v1.1.4/energy-measurement.md", "tools/advisor_evidence.py"],
-    "experience": ["docs/v1.1.3/README.md", "tools/experience_cases.py"],
+    "experience": ["docs/v1.1.3/README.md", "tools/experience_cases.py", "docs/v1.1.5/engine-business.md"],
     "verify": ["docs/v1.1.5/execution-status.md"],
     "doctor": ["benchmarks/device_lab/README.md"]
   },
@@ -41,6 +41,16 @@
       "required_refs": ["examples/android_cases/wallpaper/README.md"],
       "evidence_needed": ["per-Engine identity", "surface and context generations", "visibility and frame timeline", "FD and memory samples"]
     },
+    "g02": {
+      "aliases": ["商城", "cocos", "商品列表"],
+      "required_refs": ["docs/v1.1.5/engine-business.md"],
+      "evidence_needed": ["Cocos native build", "mask, picking and batching trace", "licensed storefront assets"]
+    },
+    "g03": {
+      "aliases": ["godot", "战斗", "multimesh"],
+      "required_refs": ["examples/engine_cases/godot-g03/README.md"],
+      "evidence_needed": ["engine identity", "fixed frame readbacks", "wrong-driver negative"]
+    },
     "g04": {
       "aliases": ["异步资源切换", "迟到回调", "resource switch"],
       "required_refs": ["examples/android_cases/resource-switch/README.md"],
@@ -52,6 +62,143 @@
       "aliases": ["相机双输出", "视频双输出", "camera2", "media dual"],
       "required_refs": ["examples/android_cases/media-dual/README.md"],
       "evidence_needed": ["build and installed APK identity", "Camera2 and decoder logs", "MP4 files", "Android and host readback"]
+    },
+    "g06": {
+      "aliases": ["filament", "pbr 展示", "模型查看"],
+      "required_refs": ["examples/engine_cases/filament-g06/README.md"],
+      "evidence_needed": ["pinned AAR and installed APK", "thumbnail readbacks", "fallback and SwapChain lifecycle"]
+    },
+    "g07": {
+      "aliases": ["unity urp", "rendererfeature", "玻璃水体"],
+      "required_refs": ["docs/v1.1.5/engine-business.md"],
+      "evidence_needed": ["Unity URP GLES build", "frame graph and resize captures", "host state restoration"]
+    },
+    "g08": {
+      "aliases": ["text3d", "动态字形", "glyph atlas"],
+      "required_refs": ["docs/v1.1.5/engine-business.md"],
+      "evidence_needed": ["licensed font", "atlas reuse, extrusion and degenerate geometry evidence"]
+    }
+  },
+  "work_orders": {
+    "b01": {
+      "name": "壁纸",
+      "scenarios": ["g01"],
+      "work_packages": [],
+      "acceptance": "多实例生命周期、预览/可见/resize、恢复、独立释放"
+    },
+    "b02": {
+      "name": "商城/UI+3D",
+      "scenarios": ["g02", "g08"],
+      "work_packages": [],
+      "acceptance": "遮罩、列表、头像、点击、文字与批次原因"
+    },
+    "b03": {
+      "name": "战斗",
+      "scenarios": ["g03"],
+      "work_packages": [],
+      "acceptance": "角色/粒子固定回放、更新/提交成本、玩法提示不退化"
+    },
+    "b04": {
+      "name": "启动/加载",
+      "scenarios": ["g04"],
+      "work_packages": [],
+      "acceptance": "冷暖首帧、shader 首用、A/B 切换、取消与坏资产"
+    },
+    "b05": {
+      "name": "相机/视频",
+      "scenarios": ["g05"],
+      "work_packages": [],
+      "acceptance": "两种输入、预览+编码、PTS/EOS、背压和输出回读"
+    },
+    "b06": {
+      "name": "PBR 展示",
+      "scenarios": ["g06"],
+      "work_packages": [],
+      "acceptance": "资产→材质/纹理语义、灯光、颜色、alpha、实例释放"
+    },
+    "b07": {
+      "name": "水体/玻璃",
+      "scenarios": ["g07"],
+      "work_packages": [],
+      "acceptance": "多 pass 依赖、首帧/resize、透明重叠与质量档"
+    },
+    "b08": {
+      "name": "字体/Text3D",
+      "scenarios": ["g08"],
+      "work_packages": [],
+      "acceptance": "动态字形、atlas 预算、孔洞/挤出/法线和异常控制"
+    },
+    "b09": {
+      "name": "实例绘制",
+      "scenarios": ["g03"],
+      "work_packages": [],
+      "acceptance": "零实例、扩容、bounds/裁剪、属性更新与合法 indirect 分支"
+    },
+    "b10": {
+      "name": "灯光/阴影",
+      "scenarios": ["g03", "g06"],
+      "work_packages": [],
+      "acceptance": "局部灯限制、mesh 分配、阴影边界、烘焙/分块候选"
+    },
+    "b11": {
+      "name": "嵌套遮罩/玻璃 UI",
+      "scenarios": ["g02", "g07", "g08"],
+      "work_packages": [],
+      "acceptance": "stencil/alpha/blur 输入、裁剪层级、可读性和点击"
+    },
+    "b12": {
+      "name": "URP 后处理",
+      "scenarios": ["g07"],
+      "work_packages": [],
+      "acceptance": "RendererFeature/RenderGraph 输入、相机、开关、resize 和 copy 用途"
+    },
+    "b13": {
+      "name": "透明/3DGS",
+      "scenarios": ["g07"],
+      "work_packages": [],
+      "acceptance": "已承诺透明/OIT/有限 Gaussian 路径的排序、读写与质量控制；不扩成通用重建系统"
+    },
+    "b14": {
+      "name": "长时/热状态",
+      "scenarios": ["g01", "g03", "g06"],
+      "work_packages": [],
+      "acceptance": "原定 10/30 分钟、帧节奏、切档频率、隐藏和恢复；功耗缺失明确"
+    },
+    "b15": {
+      "name": "大世界/LOD",
+      "scenarios": ["g03"],
+      "work_packages": [],
+      "acceptance": "固定长距离镜头、坐标/精度、可见性、LOD、picking 一致"
+    },
+    "b16": {
+      "name": "混合 UI/native texture",
+      "scenarios": ["g01", "g05", "g07"],
+      "work_packages": [],
+      "acceptance": "Android 宿主与 Unity 专属回调、线程、代际、状态恢复分别验收"
+    },
+    "b17": {
+      "name": "拾取/回读/缩略图",
+      "scenarios": ["g02", "g03", "g06", "g08"],
+      "work_packages": [],
+      "acceptance": "点击目标与画面一致；异步 readback、取消、尺寸/坐标和资源退休"
+    },
+    "b18": {
+      "name": "热更新/cache",
+      "scenarios": ["g04", "g06"],
+      "work_packages": [],
+      "acceptance": "最终生成来源与环境绑定、坏缓存/旧缓存、热切换及回退"
+    },
+    "b19": {
+      "name": "HDR/temporal/DRS",
+      "scenarios": ["g05", "g06", "g07"],
+      "work_packages": [],
+      "acceptance": "色彩/dataspace、历史失效、动态分辨率、质量门槛及独立降级"
+    },
+    "b20": {
+      "name": "跨平台",
+      "scenarios": ["g01", "g06"],
+      "work_packages": ["W02", "W10"],
+      "acceptance": "Windows ANGLE/WoA、Embedded Linux、Android 的真实 backend、窗口、恢复与差异包"
     }
   }
 }

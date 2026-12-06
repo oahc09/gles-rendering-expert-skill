@@ -12,4 +12,10 @@ gradle -p examples/engine_cases/filament-g06 assembleDebug
 
 固定操作为打开应用、切换两份模型、改变环境光强度、点击模型和空白处、保存缩略图、触发 required-extension 拒绝、退出重进。缩略图保存在应用私有目录的 `files/<资产>-thumbnail.png`。这是 G06 初始子集。后续仍需纹理色彩、蒙皮、透明材质、反射 IBL 与设备长时验收。
 
-保存初始 amber、切换后的 blue、required-extension 拒绝后的 blue 和低环境光下的 blue 截图为 `amber.png`、`blue.png`、`blue-after-fallback.png`、`blue-low-light.png`。使用带 Pillow 13 的 Python 执行 `python examples/engine_cases/filament-g06/check_readbacks.py <截图目录>`，比较模型区域颜色、版本切换和回退误差。
+对初始 amber、切换后的 blue、required-extension 拒绝后的 blue 和低光照下的 blue 各按一次 **Thumbnail**。每次等待 `Saved thumbnail`，立刻用 `adb -s <serial> exec-out run-as org.example.gleslab.filament cat files/<资产>-thumbnail.png` 以原始字节保存为 `amber.png`、`blue.png`、`blue-after-fallback.png`、`blue-low-light.png`。下一次同资产读回会覆盖应用内同名文件。使用 Pillow 13 执行 `python examples/engine_cases/filament-g06/check_readbacks.py <缩略图目录>`，比较模型区域的色彩、切换、拒载回退与光照差异。
+
+## 商品查看诊断
+
+从 `python tools/gles.py diagnose B06` 进入。颜色或透明异常时先确认 glTF 纹理语义和实际材质。当前程序化模型仅用于颜色、形状与直接光照对照。切换模型、Surface 或 drawable 后，按 [ViewerActivity](src/main/java/org/example/gleslab/filament/ViewerActivity.java) 的 model/surface generation 核对 picking 与缩略图回调。拒绝 required extension 后，应看到同代资产仍在且前后缩略图差异在阈值内。若黑屏在反复进出后台后出现，将 SwapChain 销毁和新 Surface 首帧与 FD 曲线对齐。APK 应记录实际 Filament 和 gltfio 版本；Android API 或 GPU 商标不能代替版本和后端记录。
+
+真机验收需目标驱动、带纹理的获准商品、透明与蒙皮样本、IBL 资源及长时资源曲线。APK 回放时留存实际安装哈希、日志、原始缩略图和设备身份。
