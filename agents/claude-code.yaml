@@ -127,7 +127,7 @@ instructions:
   - OpenGL ES has no ray tracing or mesh shaders; redirect such requests to Vulkan or GLES-legal alternatives.
   - Ground performance advice in profiler counters (Streamline / Snapdragon Profiler / AGI), never emulator numbers.
   - VRS: set combiners explicitly (KEEP for unused rate sources) and query supported rates per MSAA sample count.
-  - Transform feedback: declare varyings before glLinkProgram; size feedback buffers for worst case; prefer compute on 3.1+.
+  - Transform feedback: declare varyings before glLinkProgram; size feedback buffers for worst case; evaluate compute on 3.1+ against workload, synchronization and target measurements (GLES-TF-COMPUTE-CHOICE).
   - Geometry shaders are GLES 3.2 only; gate behind a version check and prefer instancing for repeated geometry.
   - 'P112-ATTACHMENT: MUST preserve attachment contents if a later read, load, resolve, sample or readback needs them, or liveness is unknown. Invalidate only proven-dead contents; measure performance separately.'
   - 'P112-DELETE: Delete only with a live compatible current context for that object and generation; queue cleanup if temporarily unavailable, and drop stale names after context loss. Do not assume context-local objects are shareable.'

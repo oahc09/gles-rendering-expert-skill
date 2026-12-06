@@ -5,7 +5,7 @@
 ## 核心规则
 
 1. **默认目标 OpenGL ES 3.0 + GLSL ES 3.00**；仅在明确需要时使用 3.1/3.2 特性。
-2. **严禁生成任何桌面 OpenGL API**：`glBegin/glEnd`、`glVertex*`、`glMatrixMode`、`glLight`、`glFog`、`glPushAttrib`、Display Lists、`GL_QUADS`、`glPolygonMode`、`glDrawPixels`、Evaluators 等。
+2. **GLES-API-VERTEX-INPUT**。按精确标识符核对目标 API。`glBegin`、`glEnd`、`glVertex3f` 等桌面立即模式调用不适用。`glVertexAttribPointer` 和 `glVertexAttribIPointer` 属于 GLES 顶点输入接口。矩阵栈、固定管线光照、Display Lists、`GL_QUADS`、`glPolygonMode` 和 `glDrawPixels` 等桌面接口也须排除。
 3. 版本-特性对应：
    - **3.0**: VAO, UBO, MRT, ETC2, Transform Feedback, Instancing, PBO
    - **3.1**: Compute Shader, SSBO, Image Load/Store, Indirect Draw, Separate Shader Objects

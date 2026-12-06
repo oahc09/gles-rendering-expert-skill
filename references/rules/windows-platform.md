@@ -5,12 +5,9 @@
 > Windows via **ANGLE**, Windows-on-ARM (Snapdragon / Adreno), and the
 > Visual Studio / CMake toolchain.
 
-Windows has **no native OpenGL ES driver** for most desktop GPUs. A plain WGL
-context gives you **desktop OpenGL**, whose semantics differ from GLES
-(no `precision` requirement, different extension set, relaxed rules). Shipping
-against desktop GL and *assuming* it behaves like GLES is the #1 source of
-"works on my PC, breaks on device" bugs. The supported path for real GLES on
-Windows is **ANGLE**.
+**GLES-WINDOWS-CONTEXT**. WGL supplies desktop OpenGL. Create GLES through EGL
+with a verified ANGLE or vendor EGL/GLES implementation. Record actual context
+version, renderer backend and driver before applying platform-specific rules.
 
 ---
 

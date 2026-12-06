@@ -28,3 +28,9 @@ adb -s emulator-5554 logcat -d -s G04Resource:I AndroidRuntime:E
 ```
 
 应用报告的是范围内的首帧正确性、缓存路径及所有权行为。可见帧通过实际 GLES 读回核对，旧纹理用 fence 监视，不以 CPU 取消当作 GPU 完成。取消会使结果失效。在此固定解码器已开始执行的工作允许自行完成。shader 缓存范围为当前进程的 program 复用，磁盘 program binary、重载期间的真实业务资产和物理 GPU 压力仍需对应验收。
+
+## 离线复核
+
+构建后把 APK 存为 `g04-resource-switch-debug.apk`，在仓库根目录执行 `python examples/android_cases/resource-switch/verify-g04.py --record-build . <目录>/g04-resource-switch-debug.apk > <目录>/build.json`。在 `device.json` 中记录 `qemu`、`api`（来自设备属性，字符串）与目标设备上 `sha256sum` 得到的 `apk_sha256`。保存测试输出 `g04-host-test.log`、本轮日志 `g04-emulator.log`，以及冷启动、竞争结束和取消后的 `cold.png`、`race.png`、`retained.png`。
+
+在仓库根目录执行 `python tools/gles.py verify G04 --evidence <目录>`。命令比对构建记录、Git blob 和安装哈希，从日志重算事件顺序、读回和回退，截图随回执附哈希供复查。

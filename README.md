@@ -4,6 +4,13 @@
 
 > **AI Expert Skill for OpenGL ES 3.x Mobile Rendering** — Inject precise GLES state-machine knowledge, TBDR bandwidth optimization rules, and production-grade C++17/GLSL ES code patterns into your AI coding assistant.
 
+## Current workflow
+
+Start with [SKILL.md](SKILL.md) or run `python tools/gles.py route G04`. The
+[v1.1.5 execution status](docs/v1.1.5/execution-status.md) tracks supported
+routes, replay evidence and open acceptance requirements. The validated v1.1.3
+candidate remains bound to `ced689b`.
+
 ## v1.0.7 shader/material/pipeline candidate
 
 See the [exact development plan](docs/v1.0.7-development-plan.md),

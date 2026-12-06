@@ -7,9 +7,10 @@
 Transform feedback captures **vertex-stage (or geometry-stage) outputs into
 buffer objects** on the GPU, so data can be transformed and reused without a
 CPU round-trip. Classic uses: GPU particle integration, boids/flocking,
-gravity/physics updates, geometry preprocessing. It is the GLES 3.0-era answer
-to "update buffers on GPU"; on GLES 3.1+ **prefer compute shaders** for the
-same tasks unless the output must feed the rasterizer directly.
+gravity/physics updates, geometry preprocessing. **GLES-TF-COMPUTE-CHOICE**.
+On GLES 3.1+, consider compute if the workload, consumers and barriers permit
+it. Compare correctness, resource cost and performance on the target backend
+before replacing transform feedback.
 
 ---
 

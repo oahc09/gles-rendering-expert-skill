@@ -16,14 +16,15 @@
 | **MobileGL** | desktop GL 4.2 core | Vulkan / GLES | incomplete / experimental |
 | **SwiftShader** | GLES | CPU software raster | CPU fallback, very slow |
 
-All three expose a GLES-conformant API surface; none reproduces the target
-mobile GPU's TBDR bandwidth/tiling behavior.
+ANGLE exposes GLES over the selected renderer, SwiftShader uses software
+rendering, and MobileGL targets translation of desktop GL. Their behavior is
+specific to the observed implementation and backend.
 
 ## 2. Rules
 
-1. **Functional testing on a translation layer is valid; performance testing
-   is not.** ANGLE/SwiftShader costs differ radically from Mali/Adreno/PowerVR.
-   Measure bandwidth / fill-rate on real hardware.
+1. **GLES-BACKEND-SCOPE**. Software and emulator runs can establish correctness.
+   Measure production ANGLE on the target hardware and report that backend and
+   driver. Use separate native GLES captures for native GLES claims.
 2. **Pin the ANGLE backend explicitly** (`EGL_ANGLE_platform_angle`) — default
    backend selection differs across machines and reproduces bugs differently.
 3. **ANGLE-specific behaviors to test around**:
@@ -31,10 +32,8 @@ mobile GPU's TBDR bandwidth/tiling behavior.
      VS `out` and FS `in` precision identical.
    - Some desktop-GL habits pass on ANGLE that fail on device (e.g. relaxed
      format-type pairing); do not treat "runs on ANGLE" as spec-correct.
-4. **Translation layers expose only the API they implement** — extension
-   strings differ (ANGLE exposes `GL_ANGLE_*`; vendor extensions like
-   `GL_QCOM_*` / `GL_EXT_shader_pixel_local_storage` are absent), so
-   runtime-extension-gate every vendor path and keep fallbacks.
+4. Check exact runtime extension tokens, callable entry points and functional
+   probes for each vendor path. Keep a fallback when any prerequisite is missing.
 5. **SwiftShader is for correctness-only headless runs** (CI smoke tests);
    never use it for perf, and expect very slow execution.
 6. **MobileGL is experimental** — useful for research on desktop-GL→GLES/Vulkan
