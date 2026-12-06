@@ -1,6 +1,6 @@
 # v1.1.5 PR08–PR10 验收记录 · 2026-12-06
 
-检查基线为 `main@7d107971e2020dbf531e38895dd48392584a2f2c`，tree `12f854ead3e97da38e49c0fabf2aff9dbd539a1e`。新实现保留在工作区。外部证据目录为 `v1.1.5-pr08-pr10-20261206`。v1.1.3 候选包保持 `ced689b`。
+PR08–PR10 的初始检查使用 `main@7d107971e2020dbf531e38895dd48392584a2f2c`，tree `12f854ead3e97da38e49c0fabf2aff9dbd539a1e`。该阶段外部证据保存在 `v1.1.5-pr08-pr10-20261206`。本次验证包和完整 CI 使用 `main@1532ab20ec07b629f636463668c9e9c4a40471e0`，tree `daaa9395bbe5b90464aa24243b63015218428c24`。v1.1.3 候选包保持 `ced689b`。
 
 ## PR08 关单与设备
 
@@ -33,16 +33,25 @@ python tools/check_v115_acceptance.py --bundle /path/to/linux --bundle /path/to/
 
 ## PR10 集成与分发
 
-对 `7d10797` 的 Core、Engineering、Lab 各构建两次，ZIP 哈希一致，干净安装、doctor、首跑及安装目录完整性通过。`profiles/verification.json` 保存源码身份、安装记录及软件 GLES 首跑。新增 CI 步骤把三种 profile 构建绑定到 Actions 实际 checkout，同时保存冻结评测与关单状态。该步骤在 WSL 执行通过，输出在 `ci-step-local/reports/v115`。本轮核对了 `7d10797` 的 workflow_dispatch、push 和 pull_request 运行列表，三类均无记录。最终 main 的完整 CI 仍需针对授权集成后的提交执行。
+在 `1532ab2` 推送后，[完整 CI #53](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/47656003057) 成功，`host-contracts` 的主机单元回归为 **1,513 项通过、0 项跳过**。Core、Engineering、Lab 均通过两次构建、干净安装、doctor、首跑及安装后校验。CI 回执的 `technical_ready` 仍为 `false`。[GitHub Actions 产物 #15990362371](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/47656003057/artifacts/15990362371)
 
-本地主机单元回归在 WSL 原生文件系统执行，使用 JDK 17 及锁定 Khronos 数据，共 1,513 项通过，0 项跳过。见 `host-unit-manifest.json`。这一回归覆盖当前验证器和路由代码。发布授权独立，技术验收仍为 false。
+从同一提交的 Git blob 各构建两次，三个本地 ZIP 的 SHA-256 分别与 CI #53 的构建回执一致。本地复跑干净安装和首跑，报告保存于外部目录 `v1.1.5-1532ab2-ci53/profiles/verification.json`，与 CI 的逐包比对见 `v1.1.5-1532ab2-ci53/ci-profile-match.json`。
 
-## 外部条件
+| 验证包 | 文件数 | 未压缩源码字节数 | 本地首跑 |
+| --- | ---: | ---: | --- |
+| `v1.1.5-core-1532ab2.zip` | 138 | 958,350 | 离线文档路由及 API 查询通过 |
+| `v1.1.5-engineering-1532ab2.zip` | 231 | 1,488,733 | CLI 和 Mesa 软件 GLES 实验通过 |
+| `v1.1.5-lab-1532ab2.zip` | 2,061 | 24,539,164 | Mesa 软件 GLES 首跑和冻结题集完整性检查通过 |
 
-| 所需输入 | 关闭范围 |
-| --- | --- |
-| v1.1.2 增强任务书原文及独立复核签名 | 核对全部继承条款，签发正式回执。 |
-| Adreno、Mali 及适用 PowerVR、Windows ANGLE/WoA、Embedded Linux；实体 HDR 显示和仪器 | 原生后端、物理 GPU 测量、10/30 分钟与面板校准。 |
-| Cocos、Unity 可用 SDK 和获准工程；Godot、Filament 的代表性业务资产及授权字库 | 真实四引擎、8 主线与 20 工单，补齐完整质量／回退与经验指标。 |
-| 真实 provider、预算、旗舰和项目输入、独立评分 | 按冻结合同运行 100/40/25 与成本比较。 |
-| 最终 main 集成和 CI 授权 | 绑定最终代码树执行完整 CI、包与干净安装，随后核对正式验收。 |
+三个 ZIP 都标记为 `DEVELOPMENT_PREVIEW`。此前 `7d10797` 的分发验证和本地主机回归仍存放在 `v1.1.5-pr08-pr10-20261206`。v1.1.3 候选包仍为 `ced689b`，原 ZIP 的 SHA-256 为 `fe46f7cf285724cf907e355cb1611c2877d6216a0378765d07a7308f6b7a8d57`。
+
+## 剩余正式验收
+
+| 验收项 | 尚需完成 | 所需资源 |
+| --- | --- | --- |
+| 继承义务、规则与关闭回执 | 逐项核实旧条款，补齐活跃规范片段的编译与实际运行验证。注册余下正式 oracle，并复核可关闭回执。G03 窄范围签名控制已验证测试流程。 | v1.1.2 增强任务书原文、原始产物、独立复核者和受信公钥 |
+| 物理 GPU、平台与显示 | 实测至少两类物理 GPU 的六策略、10/30 分钟与热状态、真实功耗与实体 HDR，覆盖适用的 Windows ANGLE/WoA 和 Embedded Linux 场景。 | Adreno、Mali 及历史义务适用的 PowerVR，目标系统和厂商计数器工具，可归因的电源轨或功耗仪，HDR 面板、可信信号源及校准仪 |
+| 四引擎、8 条主线、20 工单 | 完成 Cocos/Unity 的原生 GLES 业务和 G03/G06 完整资产，补齐 G01/G04/G05 的业务及真机范围、G08 字形和 Text3D。逐工单核验质量、运行与至少两条完整失败／降级回退。 | Cocos 与 Unity SDK、获准工程或最小业务输入，代表性 Godot、glTF、IBL、壁纸、媒体、字库和轮廓资产，目标真机 |
+| 决策、A/B 与经验治理 | 维持 ≥20 决策场景、≥20 正负复合情境、≥12 质量／性能权衡，补齐 ≥30 可重放 A/B 协议及 ≥10 负控，累计 ≥50 个经过证据分级的唯一案例及 ≥10 个冲突或反例。 | 真实工作负载、可复现采集和质量 oracle、目标驱动、独立复核 |
+| 真实 Agent 评测 | 冻结 100、旗舰 ≥40、项目闭环 ≥25，记录真实模型响应、首次运行、误报及输入成本，按原门槛独立评分。 | 真实 provider 与预算、项目输入、独立预审和评分人 |
+| 雷达与最终放行 | 两轮历史雷达连续性已核实。补齐候选采用／拒绝／撤回的审阅与运行证据，正式发布前重新对齐最终接受的 commit/tree、完整 CI、分发包及独立复核。 | 审阅者及候选对应的运行环境，最终集成与发布授权 |
