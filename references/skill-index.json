@@ -4,7 +4,7 @@
     "check": ["references/coverage/source-manifest.json", "references/cards/01-api-version-constraints.md"],
     "diagnose": ["docs/v1.1.3/README.md", "benchmarks/traces/README.md"],
     "design": ["references/cards/README.md"],
-    "optimize": ["benchmarks/device_lab/README.md", "docs/v1.1.4/energy-measurement.md"],
+    "optimize": ["benchmarks/device_lab/README.md", "docs/v1.1.4/energy-measurement.md", "tools/advisor_evidence.py"],
     "experience": ["docs/v1.1.3/README.md", "tools/experience_cases.py"],
     "verify": ["docs/v1.1.5/execution-status.md"],
     "doctor": ["benchmarks/device_lab/README.md"]

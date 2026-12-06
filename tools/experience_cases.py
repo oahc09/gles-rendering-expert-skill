@@ -81,7 +81,60 @@ def verify_receipt(report):
             and len(advisor_input['candidates']) == 1
             and advisor_input['candidates'][0]['experiment'] == experiment,
             'advisor input does not bind registered experiment')
+    if 'execution_failure' in report.get('guards', {}):
+        verify_execution_failure(report)
+        return None
     return verified_quality(report, strategy, case)
+
+
+def verify_execution_failure(report):
+    """Recompute fence recovery independently of the recorded outcome label."""
+    strategy, case = report['strategy'], report['case']
+    failure = report['guards']['execution_failure']
+    rows = report['observations']
+    order = ['baseline', *SCHEDULE]
+    expected = golden(strategy, case)
+    require(strategy == RING and report['order'] == list(SCHEDULE)
+            and report['expected_rgba8'] == expected and 0 <= len(rows) <= len(order)
+            and report['blocker'] == failure['reason'] and bool(report['blocker'])
+            and failure['completed_observations'] == len(rows),
+            'invalid partial execution receipt')
+    for index, row in enumerate(rows):
+        passed = order[index] != 'negative'
+        verify_observation(row, strategy, passed)
+        pixels = row['pixels']
+        require(row['variant'] == order[index] and row['warmup'] is (index == 0)
+                and row['quality_pass'] is passed and type(pixels) is list and len(pixels) == len(expected)
+                and all(type(value) is int and 0 <= value <= 255 for value in pixels)
+                and pixels_pass(pixels, expected) is passed, 'invalid completed observation before fault')
+    kind = failure['kind']
+    require(kind in {'FENCE_TIMEOUT', 'FENCE_WAIT_FAILED', 'FENCE_CREATE_FAILED',
+                     'RING_RENDER_FAILED', 'RING_CLEANUP_FAILED'}, 'unknown ring fault')
+    if kind in {'FENCE_TIMEOUT', 'FENCE_WAIT_FAILED', 'FENCE_CREATE_FAILED'}:
+        require(len(rows) < len(order) and failure['observation_index'] == len(rows)
+                and failure['variant'] == order[len(rows)] == 'candidate'
+                and type(failure['frame']) is int and 0 <= failure['frame'] < 8
+                and failure['slot'] == failure['frame'] % 2, 'invalid fence fault location')
+    if kind in {'FENCE_TIMEOUT', 'FENCE_WAIT_FAILED'}:
+        wait_results = failure['wait_results']
+        require(wait_results and wait_results[-1] == failure['result']
+                and (failure['result'] == 0x911B if kind == 'FENCE_TIMEOUT' else
+                     failure['result'] not in {0x911A, 0x911B, 0x911C}), 'invalid fence wait result')
+    recovery = failure['recovery']
+    succeeded = (recovery['status'] == 'EXECUTED' and type(recovery['harness_gl_error']) is int
+                 and recovery['harness_gl_error'] == 0 and pixels_pass(recovery['pixels'], expected))
+    require(recovery['status'] in {'EXECUTED', 'FAILED', 'UNSAFE_TO_RETRY'}
+            and recovery['quality_pass'] is succeeded, 'invalid recovery execution')
+    unsafe = bool(failure['cleanup_errors']) or failure['gl_error'] == 0x0507
+    # Failure during host teardown can follow an already completed recovery.
+    teardown = any(row.get('operation') == 'host.close' for row in failure['cleanup_errors'])
+    require(not unsafe or teardown or recovery['status'] == 'UNSAFE_TO_RETRY', 'unsafe retry reported as executed')
+    outcome = ('FALLBACK_APPLIED' if succeeded else 'FALLBACK_UNSAFE'
+               if recovery['status'] == 'UNSAFE_TO_RETRY' else 'FALLBACK_FAILED')
+    require(recovery['outcome'] == outcome and report['status'] ==
+            ('BLOCKED' if kind == 'FENCE_TIMEOUT' and succeeded and not unsafe else 'FAIL'),
+            'recovery label or execution status contradicts raw observations')
+    return outcome
 
 
 def verified_quality(report, strategy, case):
@@ -197,7 +250,8 @@ def import_receipt(db, root, relative, author, digest=None):
     report, digest = read_receipt(root, relative, digest)
     effect = verify_receipt(report)
     if effect is None:
-        return {'status': 'BLOCKED_RUN_RETAINED', 'receipt': str(relative), 'sha256': digest}
+        return {'status': 'FAILED_RUN_RETAINED' if report['status'] == 'FAIL' else 'BLOCKED_RUN_RETAINED',
+                'receipt': str(relative), 'sha256': digest}
     strategy, case = report['strategy'], report['case']
     ident, scope = f'{strategy}.{case}', report['environment_sha256']
     root_cause = ('mip-prefilter-removes-glyph-detail' if strategy == MIP and case == 'glyph'

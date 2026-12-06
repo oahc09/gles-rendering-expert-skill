@@ -121,6 +121,9 @@ def dependency_contract(profile, payloads):
     selected = documents | set(CORE_DATA) | {path for path in linked if path.endswith(('.md', '.json', '.yaml'))}
     if profile == 'engineering':
         selected.update(route_refs)
+        if 'tools/advisor_evidence.py' in route_refs:
+            selected.update(f'benchmarks/device_lab/{name}.py' for name in
+                            ('measurements_v114', 'evidence_v112', 'lab'))
         tree = ast.parse(payloads[STRATEGIES])
         assignment = next(node for node in tree.body if isinstance(node, ast.Assign)
                           and any(isinstance(var, ast.Name) and var.id == 'DIGESTED' for var in node.targets))

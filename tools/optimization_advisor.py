@@ -182,6 +182,36 @@ def advise(data, root=Path('.')):
     return result
 
 
+def evidence_recommendation(*, effect, alignment, fallback=None, guards=(),
+                            measurement=None, objective='frame_time', energy_scope=None):
+    """PR06 policy over verified software evidence or a separately labeled decision control."""
+    report = {'recommendation': 'KEEP_BASELINE', 'production_selection': 'baseline', 'auto_accept': False,
+              'automatic_renderer_mutation': False, 'fallback_outcome': fallback,
+              'experience_guards': list(guards), 'control_decision': None}
+    if fallback:
+        status = fallback
+        if fallback in {'FALLBACK_UNSAFE', 'FALLBACK_FAILED'}:
+            report['recommendation'] = 'STOP_AND_RECOVER'
+    elif effect == 'counterexample' or guards:
+        status = 'REJECTED_BY_QUALITY'
+    elif alignment != 'EXPERIMENT_REQUIRED' or effect is None:
+        status = 'BLOCKED'
+    elif measurement is None:
+        status = 'PHYSICAL_EVIDENCE_REQUIRED'
+    else:
+        # All comparative observations in this interface are synthetic controls.
+        # Production evidence requires a registered native strategy/measurement oracle.
+        outcome = measurement['decision_outcome']
+        matched = (objective == 'frame_time' or measurement.get('energy_scope') == energy_scope)
+        accepted = {'frame_time': {'PERFORMANCE_GAIN', 'BALANCED_GAIN'},
+                    'energy': {'ENERGY_GAIN', 'BALANCED_GAIN'},
+                    'balanced': {'BALANCED_GAIN'}}
+        report['control_decision'] = ('ADOPT_CANDIDATE' if matched and outcome in accepted[objective]
+                                      else 'KEEP_BASELINE')
+        status = 'SYNTHETIC_CONTROL_ONLY'
+    return dict(report, status=status)
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('--output',type=Path);a=p.parse_args()
     try:result=advise(json.loads(a.input.read_text()),a.input.parent);code=0
