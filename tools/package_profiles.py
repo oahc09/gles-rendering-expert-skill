@@ -1,0 +1,140 @@
+"""File selection and dependency contract for v1.1.5 distribution profiles."""
+import ast
+import json
+import posixpath
+import re
+from urllib.parse import unquote, urlsplit
+
+
+PROFILES = ('core', 'engineering', 'lab')
+BUDGETS = {'core': 2 * 1024**2, 'engineering': 6 * 1024**2, 'lab': None}
+DOC_ROOTS = (
+    'SKILL.md', 'docs/v1.1.5/execution-status.md', 'docs/v1.1.4/energy-measurement.md',
+    'benchmarks/device_lab/README.md', 'benchmarks/traces/README.md',
+    'examples/android_cases/resource-switch/README.md',
+)
+CORE_DATA = (
+    'LICENSE', 'references/skill-index.json', 'references/coverage/source-manifest.json',
+    'references/coverage/gles-api-catalog.json.gz', 'references/coverage/registry/Apache-2.0.txt',
+    'references/coverage/registry/egl.xml.gz', 'references/coverage/packed-artifacts.json',
+)
+ENGINEERING_FILES = (
+    'tools/gles.py', 'tools/closure_criteria.py', 'tools/experience_cases.py',
+    'tools/gpu_session.py', 'tools/project_context.py', 'tools/estimate_gpu_cost.py',
+    'tools/workload_fingerprint.py', 'tools/rendergraph_replay.py', 'tools/rendergraph_optimizer.py',
+    'tools/test_v115_routes.py', 'tools/shader_fuzz.py', 'tools/validate_shaders.py',
+    'benchmarks/device_portability/scene_collector.py', 'benchmarks/pipeline/candidate_replay.py',
+    'benchmarks/pipeline/rendergraph.py', 'benchmarks/pipeline/runtime.py',
+    'benchmarks/reducer/reduce.py', 'benchmarks/state_machine/host.py',
+    'benchmarks/visual_quality/compare.py', 'benchmarks/shader_ab/build_cases.py',
+    'benchmarks/shader_ab/counterexamples.py', 'benchmarks/shader_ab/variant_trace.py',
+    'benchmarks/scenes/run.py', 'benchmarks/pipeline/variants.py', 'benchmarks/traces/analyze.py',
+    'docs/v1.1.3/mesa-linux.json', 'docs/v1.1.3/discard-workload.json',
+    'examples/android_cases/resource-switch/verify-g04.py',
+    'examples/android_cases/settings.gradle', 'examples/android_cases/build.gradle',
+    'examples/android_cases/resource-switch/build.gradle',
+    'examples/android_cases/host-tests/ResourceAssetTest.java', 'examples/android_cases/test_resource_asset.py',
+)
+ENTRYPOINTS = {
+    'core': {'route': 'references/skill-index.json', 'first_run': 'SKILL.md'},
+    'engineering': {'route': 'tools/gles.py', 'doctor': 'tools/gles.py',
+                    'first_run': 'benchmarks/workflow/run.py', 'experience': 'tools/experience_cases.py'},
+    'lab': {'route': 'tools/gles.py', 'doctor': 'tools/gles.py',
+            'first_run': 'benchmarks/workflow/run.py', 'frozen_corpus': 'benchmarks/agent/final-eval/evaluate.py'},
+}
+EXTERNAL = {
+    'engineering': {
+        'cli': ['Python 3.10+'],
+        'software_first_run': ['Linux', 'Mesa EGL and GLES shared libraries'],
+        'g04': ['JDK 17', 'Gradle 8.11.1', 'Android SDK 35', 'ADB', 'API 37 AVD',
+                'original Git checkout and captured evidence for Git source verification'],
+    },
+    'lab': {
+        'cli': ['Python 3.10+'],
+        'software_first_run': ['Linux', 'Mesa EGL and GLES shared libraries'],
+        'full_validation': ['Git checkout', 'pinned Khronos gl.xml', 'platform SDKs',
+                            'physical devices', 'provider configuration and independent review'],
+    },
+}
+LINK = re.compile(r'\]\((?:<([^>]+)>|([^\s)]+))')
+STRATEGIES = 'benchmarks/workflow/strategies.py'
+
+
+def document_targets(name, data):
+    for match in LINK.finditer(data.decode('utf-8-sig')):
+        ref = urlsplit(match[1] or match[2])
+        if ref.scheme or ref.netloc or not ref.path:
+            continue
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(ref.path)))
+        if path == '..' or path.startswith(('../', '/')) or '\\' in path:
+            raise ValueError(f'doc reference leaves the source tree: {name} -> {path}')
+        yield path
+
+
+def index_targets(data):
+    index = json.loads(data)
+    for paths in index['modes'].values():
+        yield from paths
+    for rule in index['rules'].values():
+        yield rule['reference']
+        yield from rule['checks']
+    for scenario in index['scenarios'].values():
+        yield from scenario['required_refs']
+        yield scenario['verifier']
+
+
+def dependency_contract(profile, payloads):
+    """Compute the required documentation closure and declared runtime dependencies."""
+    names = payloads.keys()
+    documents = set()
+    pending = list(DOC_ROOTS)
+    pending.extend(name for name in names if name.startswith(('references/cards/', 'references/rules/'))
+                   and name.endswith('.md'))
+    linked = set()
+    while pending:
+        name = pending.pop()
+        if name in documents:
+            continue
+        documents.add(name)
+        for ref in document_targets(name, payloads[name]):
+            if ref in names and ref.endswith('.md'):
+                pending.append(ref)
+            elif ref + '/README.md' in names:
+                pending.append(ref + '/README.md')
+            elif ref == 'references/matrices':
+                linked.update(path for path in names if path.startswith(ref + '/'))
+            elif ref == 'docs/v1.0.7/evidence' and any(path.startswith(ref + '/') for path in names):
+                linked.add(ref)
+            elif ref in names:
+                linked.add(ref)
+            else:
+                raise ValueError(f'missing source reference: {name} -> {ref}')
+
+    linked.update(index_targets(payloads['references/skill-index.json']))
+    unknown = linked - names - {'docs/v1.0.7/evidence'}
+    if unknown:
+        raise ValueError(f'invalid index reference: {sorted(unknown)}')
+    selected = documents | set(CORE_DATA) | {path for path in linked if path.endswith(('.md', '.json', '.yaml'))}
+    if profile == 'engineering':
+        tree = ast.parse(payloads[STRATEGIES])
+        assignment = next(node for node in tree.body if isinstance(node, ast.Assign)
+                          and any(isinstance(var, ast.Name) and var.id == 'DIGESTED' for var in node.targets))
+        selected.update(ast.literal_eval(assignment.value))
+        selected.update(ENGINEERING_FILES)
+        selected.update(path for path in names if path.startswith('examples/android_cases/')
+                        and (path.endswith('/build.gradle') or '/src/' in path))
+    elif profile == 'lab':
+        selected = set(names)
+    selected.update(ENTRYPOINTS[profile].values())
+    if missing := selected - names:
+        raise ValueError(f'profile inputs missing: {sorted(missing)}')
+
+    deferred = {path for path in linked - selected if not any(name.startswith(path + '/') for name in selected)}
+    contents = {name: payloads[name] for name in sorted(selected)}
+    return contents, {
+        'profile': profile, 'version': '1.1.5', 'status': 'DEVELOPMENT_PREVIEW',
+        'license': 'MIT', 'entrypoints': ENTRYPOINTS[profile],
+        'doc_sources': sorted(documents), 'lab_or_other_profile_refs': sorted(deferred),
+        'external_dependencies': EXTERNAL.get(profile, {}),
+        'source_bytes': sum(map(len, contents.values())), 'source_bytes_budget': BUDGETS[profile],
+    }

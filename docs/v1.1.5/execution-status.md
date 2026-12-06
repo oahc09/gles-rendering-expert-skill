@@ -1,4 +1,4 @@
-# v1.1.5 PR01–PR03 最小范围 · 2026-12-06
+# v1.1.5 PR01–PR04 执行状态 · 2026-12-06
 
 实施基线是 `main@9d7d6798149c702693bc66904eb25445600b8ec8`，Git tree `28d7ec60fd25678e8d2ad8e85f7e16df29585d5d`。本轮依据 2026-12-06 任务书，原文件 SHA-256 为 `2dbcc6c15676a3a6151fe79221bcc6db7846b4b3a7729c74e5a754425741364b`。历史来源和前版义务继续由 [v1.1.4 台账](../v1.1.4/obligations.json) 及原验证器核对。现有 v1.1.3 候选包绑定 `ced689b`。
 
@@ -8,6 +8,32 @@
 | PR02 高风险规则 | 登记顶点输入、后端证据、Windows 上下文、变换反馈与 compute 四条规则。冻结 Registry 可精确检查命令或枚举。主机使用 GLES 3.0 头文件编译通过通用顶点输入对照，拒绝桌面 `glVertex3f`。完整 31 卡和挂接片段审计待推进。 |
 | PR03 任务路由 | 八类意图有入口，G04 首条路径从任务路由到实际证据复核。纯文档模式走相同索引，保留未知 API 和后端。 |
 | 多证据关单合同 | 组合器验证多个可信 oracle 结果、AND/OR、重复 run、证据范围和失效重开。当前用于合同测试，v1.1.4 W01 正式验证器继续独立运行。 |
+| PR04 三种分发包 | 同源重复构建、依赖、干净安装和首跑通过，产物标记为 DEVELOPMENT_PREVIEW。见 [PR04 验证记录](#pr04-三种分发包)。 |
+
+## PR04 三种分发包
+
+本轮固定源码为 `main@6f69b2c39bfa2deae2bfeba1204415d5a5972fd4`，tree `d1cede8bd583e2bd4dad280442680d4681512bf4`。三份 ZIP 从同一提交读取文件并逐一核对 Git blob。本轮打包器和 profile 规则作为构建输入单独保留并记录哈希。字节数为入包源码内容总和，归档大小和 ZIP 哈希另存于外部回执。
+
+| 包 | 文件数 | 源码字节数 | 干净安装首跑 |
+| --- | ---: | ---: | --- |
+| Core | 131 | 871,722 | 从 SKILL、任务索引到 G04 手册的离线路径通过，31 张卡齐全。离线 Registry 能查询 `glVertexAttribPointer`；运行时检查记为 NOT_RUN。 |
+| Engineering | 219 | 1,341,417 | 安装目录内的路由、API 查询、doctor、经验 CLI 启动通过，Mesa discard 实验返回 HOST_PASS。 |
+| Lab | 2,047 | 24,422,994 | 全部跟踪文件入包，Mesa discard 首跑通过，冻结题集完整性验证通过。模型执行状态仍为 NOT_PROVIDER_EVALUATED。 |
+
+Core 和 Engineering 满足规划中的 2 / 6 MiB 预算。依赖核验覆盖活跃文档图、任务索引及相应包内入口。清单标记转到其他 profile 的工具或历史归档链接，Engineering 的 Mesa 首跑在 WSL 执行，Windows 上的 doctor 将该运行依赖报告为 BLOCKED。Engineering 包内另通过 G04 主机解码测试和六条软件策略，回执见 `engineering-strategies` 和 `engineering-g04-host.stdout`。完整 Lab 验收另需锁定的 Khronos XML、SDK 和相应设备或 provider。
+
+~~~sh
+python tools/package_skill.py build /path/to/core.zip --profile core --commit 6f69b2c39bfa2deae2bfeba1204415d5a5972fd4
+python tools/package_skill.py install /path/to/core.zip /path/to/new-core --dry-run
+python tools/package_skill.py install /path/to/core.zip /path/to/new-core --expected-sha256 SHA256_FROM_BUILD
+python tools/package_skill.py doctor /path/to/new-core
+~~~
+
+用 `engineering` 或 `lab` 代替 `core` 即可构建其余两种包。`--dry-run` 校验整包后预览安装操作。相同包再次安装返回 `ALREADY_INSTALLED`。本地修改或不同包身份会阻止原地覆盖。升级使用另一空目录，切回此前校验通过的目录即可回退。
+
+从安装目录执行 Python 工具时，用 `PYTHONDONTWRITEBYTECODE=1` 将子进程也纳入禁止写入字节码的设置，并将实验输出放在安装目录之外。这样首跑后的严格清单校验仍可通过。
+
+外部目录 `v1.1.5-pr04-20261206` 提供 `verify-pr04.py`。在应用本轮打包器的工作树执行 `python verify-pr04.py <仓库根目录> <新证据目录>`。`verified-final/verification.json` 记录两次构建哈希、安装、doctor 与首跑，配套目录保存构建工具副本、原始输出和实验回执。初次检查发现的 Engineering 缺依赖失败保留在早期验证目录。用兼容入口重建的历史 `ced689b` ZIP 与原候选包哈希一致。上述三份开发验证包各有自己的源码身份。
 
 ## G04 路径
 

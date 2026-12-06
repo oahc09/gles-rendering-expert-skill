@@ -2,6 +2,7 @@
 """Build a reproducible local candidate archive and install it into a new directory."""
 
 import argparse
+from ctypes.util import find_library
 from hashlib import sha1, sha256
 from io import BytesIO
 import json
@@ -88,7 +89,7 @@ def build(path):
         return {'archive': str(path), 'sha256': sha256_stream(stream), **identity(manifest)}
 
 
-def build_committed(path, candidate, commit):
+def committed_payloads(commit):
     if not re.fullmatch(r'[a-f0-9]{40}', commit):
         raise ValueError('a full commit SHA is required')
     if subprocess.check_output(['git', 'cat-file', '-t', commit], cwd=ROOT, text=True, timeout=20).strip() != 'commit':
@@ -97,14 +98,7 @@ def build_committed(path, candidate, commit):
                                    cwd=ROOT, text=True, timeout=20).strip()
     tracked = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', '-z', tree],
                                       cwd=ROOT, timeout=20).decode('utf-8').rstrip('\0').split('\0')
-    required = (CANDIDATE_FILES if candidate == '1.1.3' else CANDIDATE_FILES | {
-        'docs/v1.1.4/development_plan.md', 'docs/v1.1.4/obligations.json', 'docs/v1.1.4/execution-status.md',
-        'docs/v1.1.4/closure-receipt.schema.json', 'tools/check_v114_acceptance.py',
-        'tools/validate_closure_receipt.py', 'benchmarks/device_lab/measurements_v114.py',
-    })
-    if INDEX in tracked or not required.issubset(tracked):
-        raise ValueError(f'commit is missing required v{candidate} package files')
-    if len({name.casefold() for name in tracked}) != len(tracked):
+    if INDEX in tracked or len({name.casefold() for name in tracked}) != len(tracked):
         raise ValueError('duplicate package path')
     raw = subprocess.check_output(['git', 'archive', '--format=tar', commit], cwd=ROOT, timeout=120)
     with open_tar(fileobj=BytesIO(raw), mode='r:') as source:
@@ -124,11 +118,30 @@ def build_committed(path, candidate, commit):
             if blob_id != blobs[name]:
                 raise ValueError(f'Git archive bytes differ from the blob: {name}')
             payloads[name] = data
+    return tree, payloads
+
+
+def build_committed(path, candidate, commit, *, profile=None):
+    tree, payloads = committed_payloads(commit)
+    required = (CANDIDATE_FILES if candidate == '1.1.3' else CANDIDATE_FILES | {
+        'docs/v1.1.4/development_plan.md', 'docs/v1.1.4/obligations.json', 'docs/v1.1.4/execution-status.md',
+        'docs/v1.1.4/closure-receipt.schema.json', 'tools/check_v114_acceptance.py',
+        'tools/validate_closure_receipt.py', 'benchmarks/device_lab/measurements_v114.py',
+    })
+    if profile is None and not required.issubset(payloads):
+        raise ValueError(f'commit is missing required v{candidate} package files')
+    distribution = None
+    if profile is not None:
+        import package_profiles
+        payloads, distribution = package_profiles.dependency_contract(profile, payloads)
+        distribution['policy_sha256'] = digest(Path(package_profiles.__file__).read_bytes())['sha256']
     version = re.search(r'^  version: (\S+)$', payloads['SKILL.md'].decode(), re.M)
     manifest = {'schema_version': 1, 'candidate': candidate, 'skill_version': version.group(1),
                 'files': {name: digest(data) for name, data in payloads.items()}}
-    if candidate == '1.1.4':
+    if candidate in {'1.1.4', '1.1.5'}:
         manifest.update(source_commit=commit, source_tree=tree)
+    if distribution is not None:
+        manifest['distribution'] = distribution
     with ZipFile(path, 'x') as archive:
         for name, data in payloads.items():
             write(archive, name, data)
@@ -141,12 +154,23 @@ def build_committed(path, candidate, commit):
 def identity(manifest):
     result = {'candidate': manifest['candidate'], 'skill_version': manifest['skill_version'],
               'files': len(manifest['files'])}
-    if manifest['candidate'] == '1.1.4':
+    if manifest['candidate'] in {'1.1.4', '1.1.5'}:
         for key in ('source_commit', 'source_tree'):
             value = manifest[key]
             if not re.fullmatch(r'[a-f0-9]{40}', value):
                 raise ValueError(f'invalid archive {key}')
             result[key] = value
+    if manifest['candidate'] == '1.1.5':
+        profile = manifest['distribution']
+        if (profile['profile'] not in {'core', 'engineering', 'lab'} or profile['version'] != '1.1.5'
+                or profile['status'] != 'DEVELOPMENT_PREVIEW'):
+            raise ValueError('invalid distribution identity')
+        if not set(profile['entrypoints'].values()).issubset(manifest['files']):
+            raise ValueError('distribution entrypoint missing')
+        if profile['source_bytes'] != sum(row['size'] for row in manifest['files'].values()):
+            raise ValueError('distribution size differs from manifest')
+        result.update(profile=profile['profile'], source_bytes=profile['source_bytes'],
+                      source_bytes_budget=profile['source_bytes_budget'])
     return result
 
 
@@ -157,7 +181,11 @@ def sha256_stream(stream):
     return hash_value.hexdigest()
 
 
-def install(path, target):
+def install(path, target, *, dry_run=False, expected_sha256=None):
+    if expected_sha256 is not None:
+        with path.open('rb') as stream:
+            if sha256_stream(stream) != expected_sha256:
+                raise ValueError('archive SHA-256 differs from expected receipt')
     with ZipFile(path) as archive:
         manifest_bytes = archive.read(INDEX)
         manifest = json.loads(manifest_bytes)
@@ -168,13 +196,32 @@ def install(path, target):
                 not {'SKILL.md', 'LICENSE'} <= expected or set(listed) != expected or
                 len({name.casefold() for name in listed}) != len(listed)):
             raise ValueError('package contents differ from manifest')
+        result = identity(manifest)
+        folded = {name.casefold() for name in expected}
+        directories = {}
         for name, fingerprint in files.items():
             path_for(target, name)
+            for parent in PurePosixPath(name).parents:
+                if not parent.parts:
+                    continue
+                directory = parent.as_posix()
+                key = directory.casefold()
+                if key in folded or directories.setdefault(key, directory) != directory:
+                    raise ValueError(f'archive directory conflict: {directory}')
             if archive.getinfo(name).file_size != fingerprint['size']:
                 raise ValueError(f'package size mismatch: {name}')
             with archive.open(name) as data:
                 if sha256_stream(data) != fingerprint['sha256']:
                     raise ValueError(f'package hash mismatch: {name}')
+        if target.exists() or target.is_symlink():
+            if manifest['candidate'] != '1.1.5' or target.is_symlink():
+                raise FileExistsError(target)
+            check_installation(target)
+            if (target / INDEX).read_bytes() != manifest_bytes:
+                raise ValueError('install target already contains a different package; use a new directory')
+            return {'installed': str(target), 'status': 'ALREADY_INSTALLED', **result}
+        if dry_run:
+            return {'target': str(target), 'status': 'READY_TO_INSTALL', **result}
         target.mkdir()
         for name in sorted(expected):
             output = path_for(target, name)
@@ -182,7 +229,7 @@ def install(path, target):
             with archive.open(name) as source, output.open('xb') as stream:
                 for block in iter(lambda: source.read(1024 * 1024), b''):
                     stream.write(block)
-    return {'installed': str(target), **identity(manifest)}
+    return {'installed': str(target), **result}
 
 
 def installed_inventory(root):
@@ -209,6 +256,10 @@ def installed_inventory(root):
 
 
 def check_installation(root):
+    entry = root.lstat()
+    if (not stat.S_ISDIR(entry.st_mode) or
+            (getattr(entry, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+        raise ValueError('installed root is not a regular directory')
     root = root.resolve(strict=True)
     manifest_path = root / INDEX
     info = manifest_path.lstat()
@@ -243,6 +294,37 @@ def check_installation(root):
     return {'status': 'PACKAGE_VERIFIED', **identity(manifest)}
 
 
+def doctor(root):
+    from package_profiles import document_targets, index_targets
+
+    verified = check_installation(root)
+    root = root.resolve(strict=True)
+    manifest = json.loads((root / INDEX).read_text(encoding='utf-8'))
+    profile = manifest.get('distribution')
+    if not profile:
+        return verified
+    files = manifest['files']
+    deferred = set(profile['lab_or_other_profile_refs'])
+    for name in profile['doc_sources']:
+        if name not in files:
+            raise ValueError(f'profile documentation missing: {name}')
+        for ref in document_targets(name, (root / name).read_bytes()):
+            if not (ref in files or ref in deferred or (root / ref).is_dir()):
+                raise ValueError(f'unresolved installed reference: {name} -> {ref}')
+    refs = set(index_targets((root / 'references/skill-index.json').read_bytes()))
+    if missing := refs - files.keys() - (deferred if profile['profile'] == 'core' else set()):
+        raise ValueError(f'unresolved installed route: {sorted(missing)}')
+    prerequisites = profile['external_dependencies']
+    software = None
+    if 'software_first_run' in prerequisites:
+        software = ('AVAILABLE' if sys.platform.startswith('linux') and find_library('EGL')
+                    and find_library('GLESv2') else 'BLOCKED')
+    return {**verified, 'status': 'PROFILE_CHECKED', 'entrypoints': profile['entrypoints'],
+            'external_dependencies': prerequisites, 'software_first_run': software,
+            'deferred_refs': sorted(deferred), 'checked_documents': len(profile['doc_sources']),
+            'checked_route_refs': len(refs)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subcommands = parser.add_subparsers(dest='command', required=True)
@@ -250,19 +332,29 @@ def main():
     builder.add_argument('archive', type=Path)
     builder.add_argument('--candidate', choices=['1.1.3', '1.1.4'], default=CANDIDATE_VERSION)
     builder.add_argument('--commit')
+    builder.add_argument('--profile', choices=['core', 'engineering', 'lab'])
     installer = subcommands.add_parser('install')
     installer.add_argument('archive', type=Path)
     installer.add_argument('new_directory', type=Path)
+    installer.add_argument('--dry-run', action='store_true')
+    installer.add_argument('--expected-sha256')
     subcommands.add_parser('check').add_argument('installed_directory', type=Path)
+    subcommands.add_parser('doctor').add_argument('installed_directory', type=Path)
     args = parser.parse_args()
     try:
         if args.command == 'build':
-            if args.candidate == '1.1.4' and args.commit is None:
-                raise ValueError('v1.1.4 requires --commit')
-            result = (build_committed(args.archive, args.candidate, args.commit)
+            if (args.candidate == '1.1.4' or args.profile) and args.commit is None:
+                raise ValueError('this package requires --commit')
+            if args.profile and args.candidate != CANDIDATE_VERSION:
+                raise ValueError('--profile selects the v1.1.5 distribution version')
+            result = (build_committed(args.archive, '1.1.5' if args.profile else args.candidate,
+                                      args.commit, profile=args.profile)
                       if args.commit is not None else build(args.archive))
         elif args.command == 'install':
-            result = install(args.archive, args.new_directory)
+            result = install(args.archive, args.new_directory, dry_run=args.dry_run,
+                             expected_sha256=args.expected_sha256)
+        elif args.command == 'doctor':
+            result = doctor(args.installed_directory)
         else:
             result = check_installation(args.installed_directory)
     except (OSError, ValueError, KeyError, TarError, BadZipFile, subprocess.SubprocessError) as error:
