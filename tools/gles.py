@@ -40,6 +40,10 @@ def route(index, mode, task='', *, api='unknown', backend='unknown'):
     scenario = index['scenarios'].get(case, {})
     required = [ref for key in cases for ref in index['scenarios'][key]['required_refs']]
     required.extend(index['modes'][mode])
+    strategies = [key for key in index.get('strategy_ids', ())
+                  if re.search(rf'\b{re.escape(key.replace("-", " "))}\b', task)]
+    if strategies:
+        required.append('docs/v1.1.5/advisor-evidence.md')
     evidence = [note for key in cases for note in index['scenarios'][key]['evidence_needed']]
     rule_ids = ['GLES-BACKEND-SCOPE']
     if mode == 'check':
@@ -49,7 +53,7 @@ def route(index, mode, task='', *, api='unknown', backend='unknown'):
     if 'transform feedback' in task or '变换反馈' in task:
         rule_ids.append('GLES-TF-COMPUTE-CHOICE')
     required.extend(index['rules'][key]['reference'] for key in rule_ids)
-    return {'mode': mode, 'scenario': case, 'scenarios': cases,
+    return {'mode': mode, 'scenario': case, 'scenarios': cases, 'strategies': strategies,
             'work_orders': orders, 'target': {'api': api, 'backend': backend},
             'required_refs': list(dict.fromkeys(required)), 'rule_ids': rule_ids,
             'evidence_needed': list(dict.fromkeys(evidence)),

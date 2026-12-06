@@ -1,4 +1,5 @@
 {
+  "strategy_ids": ["discard-dead-attachment", "fence-ring-reuse", "texture-mip-selection", "resolve-msaa-once", "compute-to-fragment", "coherent-framebuffer-fetch"],
   "modes": {
     "route": ["references/cards/README.md"],
     "check": ["references/coverage/source-manifest.json", "references/cards/01-api-version-constraints.md"],
