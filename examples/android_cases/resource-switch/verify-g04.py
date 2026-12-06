@@ -16,7 +16,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_identity(repo, apk, commit='HEAD'):
+def source_identity(repo, commit='HEAD'):
     module = repo / 'examples/android_cases'
     included = [module / name for name in ('settings.gradle', 'build.gradle',
                 'host-tests/ResourceAssetTest.java', 'test_resource_asset.py', 'resource-switch/build.gradle')]
@@ -28,7 +28,11 @@ def build_identity(repo, apk, commit='HEAD'):
     for path, digest in sources.items():
         blob = subprocess.check_output(['git', 'show', f'{head}:{path}'], cwd=repo)
         need(hashlib.sha256(blob).hexdigest() == digest, f'changed G04 input: {path}')
-    return {'source_head': head, 'source_tree': tree, 'source_sha256': sources, 'apk_sha256': sha(apk)}
+    return {'source_head': head, 'source_tree': tree, 'source_sha256': sources}
+
+
+def build_identity(repo, apk, commit='HEAD'):
+    return {**source_identity(repo, commit), 'apk_sha256': sha(apk)}
 
 
 def verify(repo, evidence):
@@ -52,14 +56,23 @@ def verify(repo, evidence):
         need(all(a['ns'] < b['ns'] for a, b in zip(rows, rows[1:])),
              f'event order: {[row["event"] for row in rows]}')
 
+    def same_epoch(*rows):
+        need(len({(row['session'], row['context'], row['drawable']) for row in rows}) == 1,
+             'observations belong to different G04 generations')
+
     cold = exact('visible', 'cold-A', rgba='227,52,75,255', error='0', **{'pass': 'true'})
     ordered(*(exact(event, 'cold-A') for event in
               ('read', 'parse', 'decode', 'upload', 'compile', 'link', 'visible', 'interactive')))
     stale = exact('discard_stale', 'A-race')
     blue = exact('visible', 'B', req=stale['current_req'], rgba='36,120,230,255', error='0', **{'pass': 'true'})
-    ordered(exact('held', 'A-race'), blue, stale)
+    held = exact('held', 'A-race', req=stale['req'])
+    same_epoch(held, blue, stale)
+    need(held['req'] != blue['req'] and (stale['current_context'], stale['current_drawable'])
+         == (blue['context'], blue['drawable']), 'late request or current epoch was not identified')
+    ordered(held, blue, stale)
     retired = exact('retired', 'cold-A', texture=cold['texture'], error='0')
     queued = exact('retire_queued', 'cold-A', texture=cold['texture'])
+    same_epoch(cold, queued, retired, blue)
     ordered(queued, retired)
     need(retired['wait'] in ('37146', '37148') and blue['texture'] != cold['texture'], 'unsafe texture retirement')
 
@@ -68,13 +81,23 @@ def verify(repo, evidence):
             exact('visible', 'B', req=warm['req'], texture=blue['texture']))
     ordered(exact('shared_texture_reused', 'shared-B', texture=blue['texture']),
             exact('visible', 'shared-B', texture=blue['texture']))
-    ordered(exact('shader_cache_rejected', 'stale-shader'),
-            exact('link', 'stale-shader', source_fallback='true', **{'pass': 'true'}),
-            exact('visible', 'stale-shader', texture=blue['texture'], rgba='36,120,230,255'))
-    need('reason=invalid RGBA run retained=stale-shader' in exact('reject', 'bad')['details'], 'bad asset fallback')
-    need('reason=decoded byte budget retained=stale-shader' in exact('reject', 'large')['details'], 'budget fallback')
-    ordered(exact('held', 'A-cancel'), exact('cancel', reason='user-cancel'), exact('discard_stale', 'A-cancel'))
-    ordered(exact('held', 'A-exit'), exact('invalidate_session'), exact('discard_session', 'A-exit'))
+    reject_shader = exact('shader_cache_rejected', 'stale-shader')
+    linked = exact('link', 'stale-shader', req=reject_shader['req'], source_fallback='true', **{'pass': 'true'})
+    retained = exact('visible', 'stale-shader', req=linked['req'], texture=blue['texture'], rgba='36,120,230,255')
+    bad, budget = exact('reject', 'bad'), exact('reject', 'large')
+    need('reason=invalid RGBA run retained=stale-shader' in bad['details'], 'bad asset fallback')
+    need('reason=decoded byte budget retained=stale-shader' in budget['details'], 'budget fallback')
+    same_epoch(blue, reject_shader, linked, retained, bad, budget)
+    ordered(reject_shader, linked, retained, bad, budget)
+    canceled = exact('discard_stale', 'A-cancel')
+    cancel = exact('cancel', reason='user-cancel', new_req=canceled['current_req'])
+    held_cancel = exact('held', 'A-cancel', req=canceled['req'])
+    need(canceled['req'] != canceled['current_req'], 'cancel did not advance request')
+    ordered(budget, held_cancel, cancel, canceled)
+    exited = exact('discard_session', 'A-exit')
+    invalidated = exact('invalidate_session', session=exited['current_session'])
+    need(exited['session'] != exited['current_session'], 'exit did not invalidate session')
+    ordered(canceled, exact('held', 'A-exit', req=exited['req']), invalidated, exited)
     need(not any(row['event'] in ('upload', 'visible') and row.get('scene') in
                  {'A-race', 'A-cancel', 'A-exit', 'bad', 'large'} for row in events),
          'stale or rejected input reached GLES')
@@ -88,13 +111,18 @@ def verify(repo, evidence):
     build = json.loads((evidence / 'build.json').read_bytes())
     need(build == build_identity(repo, evidence / 'g04-resource-switch-debug.apk', build['source_head']),
          'build identity does not match checked-out G04 sources and archived APK')
+    archived = ['g04-host-test.log', 'g04-emulator.log', 'g04-resource-switch-debug.apk', 'build.json',
+                'device.json', 'cold.png', 'race.png', 'retained.png']
+    archived.extend(name for name in ('g04-build.log', 'install.log', 'ui-dump.log') if (evidence / name).is_file())
     return {
         'status': 'PASS', 'scope': 'G04_HOST_AND_API37_EMULATOR_FIXED_ASSETS',
         **build,
-        'artifacts': {name: sha(evidence / name) for name in ('g04-host-test.log', 'g04-emulator.log',
-                      'g04-resource-switch-debug.apk', 'build.json', 'device.json', 'cold.png', 'race.png', 'retained.png')},
+        'artifacts': {name: sha(evidence / name) for name in archived},
         'device': device, 'renderer': exact('context_created')['details'], 'fence_wait': retired['wait'],
         'cases': ['cold', 'race', 'retirement', 'warm', 'shared', 'stale-shader', 'bad', 'budget', 'cancel', 'exit'],
+        'fallbacks': {'late_request': 'DISCARDED', 'shader_cache': 'RECOMPILED',
+                      'bad_asset': 'PREVIOUS_FRAME_RETAINED', 'decoded_budget': 'PREVIOUS_FRAME_RETAINED',
+                      'cancel': 'DISCARDED', 'exit': 'SESSION_INVALIDATED'},
         'physical_device_claim': False,
     }
 

@@ -36,11 +36,22 @@
     }
   },
   "scenarios": {
+    "g01": {
+      "aliases": ["壁纸", "live wallpaper", "wallpaperservice"],
+      "required_refs": ["examples/android_cases/wallpaper/README.md"],
+      "evidence_needed": ["per-Engine identity", "surface and context generations", "visibility and frame timeline", "FD and memory samples"]
+    },
     "g04": {
       "aliases": ["异步资源切换", "迟到回调", "resource switch"],
       "required_refs": ["examples/android_cases/resource-switch/README.md"],
       "verifier": "examples/android_cases/resource-switch/verify-g04.py",
+      "replayer": "examples/android_cases/resource-switch/replay-g04.py",
       "evidence_needed": ["host decoder test", "installed APK hash", "G04Resource trace", "API 37 AVD identity", "preview screenshots"]
+    },
+    "g05": {
+      "aliases": ["相机双输出", "视频双输出", "camera2", "media dual"],
+      "required_refs": ["examples/android_cases/media-dual/README.md"],
+      "evidence_needed": ["build and installed APK identity", "Camera2 and decoder logs", "MP4 files", "Android and host readback"]
     }
   }
 }

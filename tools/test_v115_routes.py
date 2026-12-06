@@ -12,7 +12,16 @@ class RouteTest(unittest.TestCase):
         self.assertEqual(result['scenario'], 'g04')
         self.assertEqual(result['target'], {'api': 'unknown', 'backend': 'unknown'})
         self.assertIn('examples/android_cases/resource-switch/README.md', result['required_refs'])
+        self.assertTrue(result['registered_replayer'].endswith('replay-g04.py'))
         self.assertIsNone(route(index, 'diagnose', 'Mali 黑屏')['registered_verifier'])
+
+    def test_other_android_business_manuals(self):
+        index = load_index()
+        for task, expected, guide in (('壁纸黑屏', 'g01', 'wallpaper'), ('Camera2 双输出', 'g05', 'media-dual')):
+            result = route(index, 'diagnose', task)
+            self.assertEqual(result['scenario'], expected)
+            self.assertIn(f'examples/android_cases/{guide}/README.md', result['required_refs'])
+            self.assertIsNone(result['registered_replayer'])
 
     def test_exact_core_membership(self):
         for symbol in ('glVertexAttribPointer', 'glVertexAttribIPointer'):

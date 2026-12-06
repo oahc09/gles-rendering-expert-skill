@@ -49,6 +49,10 @@ class SourceContracts(unittest.TestCase):
     def test_pause_stops_producer_before_consumer(self):
         s=self.source('surfacevideo');self.assertLess(s.index('renderer.stopProducer(); view.queueEvent'),s.index('view.onPause();'))
     def test_sdr_not_hdr_claim(self):self.assertIn('chosenOutput=SDR_RGBA8',self.source('surfacevideo'))
-    def test_target_unrun_documented(self):self.assertIn('NOT been run on Android hardware',(ROOT/'README.md').read_text())
+    def test_business_manuals_linked(self):
+        hub = (ROOT/'README.md').read_text(encoding='utf-8')
+        for guide in ('wallpaper/README.md', 'resource-switch/README.md', 'media-dual/README.md'):
+            self.assertIn(f']({guide})', hub)
+            self.assertTrue((ROOT/guide).is_file())
 
 if __name__=='__main__':unittest.main()

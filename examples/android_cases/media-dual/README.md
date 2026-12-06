@@ -2,6 +2,19 @@
 
 Camera2 和 MediaCodec 解码分别将帧送入 SurfaceTexture。一个 EGL owner 使用同一张 OES 纹理和生产者提供的变换矩阵，向预览窗口、AVC 编码窗口绘制 BGR 换位效果及帧 ID。MediaMuxer 将编码写成 MP4。回读模式用 MediaCodec 打开实际录制文件，直接预览解码结果。
 
+## 双输出故障诊断
+
+从 `python tools/gles.py diagnose G05` 进入。以 [DualPipeline](src/main/java/org/example/gleslab/mediadual/DualPipeline.java) 的 owner 和每个输入 generation 为边界。源的纹理变换和 dataspace 先核对，再检查每条输出及其时钟。
+
+| 症状 | 优先检查 | 回退或通过条件 |
+| --- | --- | --- |
+| 旋转、裁切或色彩不对 | 对照 Camera2 方向、解码显示尺寸、SurfaceTexture transform、dataspace 和输出色彩标签 | 用已知色块与标记验证预览和 MP4。dataspace 未指定时据实记录。 |
+| 预览正常而 MP4 卡顿或变速 | 核对源时间戳、输入时钟映射、编码队列、丢帧和 MP4 PTS | 背压时预览继续，编码保留时间缺口。回读时验证 PTS 与顺序。 |
+| Home 后录制中断或返回黑屏 | 核对输入、会话代次、EGL 重建、编码 drain 和 EOS | 停止后只认正常收尾的文件。返回后新会话应恢复预览，重新录制并完成回读。 |
+| 文件存在但内容错误 | Android 再解码，两路文件都保留原始输出；主机逐帧读回，检查帧 ID、色块、PTS 和 EOS | 只把已解码并通过像素与时序检查的录制计入证据。 |
+
+最小范围为 Camera2 虚拟摄像头和固定 SDR AVC，分别验证预览、编码及回读。历史台账还记录了 MediaCodec 视频后台中断、同进程 EGL 重建和重录。正式业务需真机、实际媒体与目标编解码参数，HDR 另需校准显示和信号源。[历史生命周期记录](../../../docs/v1.1.4/execution-status.md#g05-模拟器生命周期补验) · [SurfaceTexture](https://developer.android.com/reference/android/graphics/SurfaceTexture)
+
 ## 构建与主机检查
 
 使用 JDK 17、Android SDK 35、Gradle 8.11.1。从仓库根目录执行。

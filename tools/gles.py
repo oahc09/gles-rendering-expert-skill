@@ -19,7 +19,8 @@ def load_index():
     for rule in index['rules'].values():
         refs.extend([rule['reference'], *rule['checks']])
     for scenario in index['scenarios'].values():
-        refs.extend([*scenario['required_refs'], scenario['verifier']])
+        refs.extend(scenario['required_refs'])
+        refs.extend(scenario[key] for key in ('verifier', 'replayer') if key in scenario)
     for ref in refs:
         path = (ROOT / ref).resolve()
         if not path.is_relative_to(ROOT) or not path.is_file():
@@ -45,7 +46,9 @@ def route(index, mode, task='', *, api='unknown', backend='unknown'):
             'required_refs': list(dict.fromkeys(required)), 'rule_ids': rule_ids,
             'evidence_needed': scenario.get('evidence_needed', []),
             'registered_verifier': scenario.get('verifier'),
-            'blocked_reason': 'No registered replay for this scenario' if mode == 'verify' and not case else None,
+            'registered_replayer': scenario.get('replayer'),
+            'blocked_reason': ('Use the linked manual for verification' if mode == 'verify'
+                               and not scenario.get('verifier') else None),
             'fallback': 'Read required references and report dynamic checks as NOT_RUN when evidence is missing.'}
 
 
@@ -77,8 +80,19 @@ def main():
     parser.add_argument('--backend', choices=['unknown', 'native', 'angle', 'software', 'emulator'], default='unknown')
     parser.add_argument('--evidence', type=Path)
     parser.add_argument('--symbol')
+    parser.add_argument('--replay-out', type=Path)
+    parser.add_argument('--serial')
+    parser.add_argument('--gradle', default='gradle')
     args = parser.parse_args()
     result = route(index, args.mode, args.task, api=args.api, backend=args.backend)
+    if args.replay_out:
+        if args.mode != 'verify' or not result['registered_replayer'] or args.evidence or not args.serial:
+            parser.error('--replay-out requires a registered verify scenario and --serial, separately from --evidence')
+        gradle = shutil.which(args.gradle)
+        if not gradle:
+            parser.error('Gradle not found; pass --gradle with an installed executable')
+        return subprocess.run([sys.executable, str(ROOT / result['registered_replayer']), str(ROOT),
+                               str(args.replay_out.resolve()), args.serial, gradle], check=False).returncode
     if args.evidence:
         if args.mode != 'verify' or not result['registered_verifier']:
             parser.error('--evidence requires a registered verify scenario')

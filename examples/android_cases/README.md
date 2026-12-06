@@ -1,13 +1,11 @@
-# Android end-to-end source cases — target NOT_RUN
+# Android lifecycle examples
 
-Two separate, pinned Gradle app modules exercise Android lifecycle APIs.
-The follow-up adds an explicit native AHardwareBuffer import and a capability-gated
-BT.2020/PQ surface path. Java and Android-target native compilation are recorded
-separately in `../../docs/v1.0.4/evidence/android-followup/`; neither proves device
-execution. **These apps have NOT been run on Android hardware.** Source contracts,
-shader compilation, Java bytecode and ELF linking are different validation levels.
-No physical HDR, gralloc compatibility, native/ANGLE comparison or GPU performance
-acceptance is claimed.
+Use the current business manuals for the [G01 wallpaper](wallpaper/README.md),
+[G04 resource switch](resource-switch/README.md), and [G05 media dual output](media-dual/README.md).
+Each manual identifies its device evidence and remaining acceptance work.
+The source-validation notes below cover the original wallpaper and surfacevideo modules.
+Java and Android-target native compilation from that stage are archived in
+`../../docs/v1.0.4/evidence/android-followup/`.
 
 ## Build on an authorized Android development environment
 

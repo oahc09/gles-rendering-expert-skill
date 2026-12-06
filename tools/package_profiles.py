@@ -80,14 +80,18 @@ def index_targets(data):
         yield from rule['checks']
     for scenario in index['scenarios'].values():
         yield from scenario['required_refs']
-        yield scenario['verifier']
+        yield from (scenario[key] for key in ('verifier', 'replayer') if key in scenario)
 
 
 def dependency_contract(profile, payloads):
     """Compute the required documentation closure and declared runtime dependencies."""
     names = payloads.keys()
+    route_refs = set(index_targets(payloads['references/skill-index.json']))
+    if missing := route_refs - names:
+        raise ValueError(f'invalid index reference: {sorted(missing)}')
     documents = set()
     pending = list(DOC_ROOTS)
+    pending.extend(ref for ref in route_refs if ref.endswith('.md'))
     pending.extend(name for name in names if name.startswith(('references/cards/', 'references/rules/'))
                    and name.endswith('.md'))
     linked = set()
@@ -110,12 +114,13 @@ def dependency_contract(profile, payloads):
             else:
                 raise ValueError(f'missing source reference: {name} -> {ref}')
 
-    linked.update(index_targets(payloads['references/skill-index.json']))
+    linked.update(route_refs)
     unknown = linked - names - {'docs/v1.0.7/evidence'}
     if unknown:
         raise ValueError(f'invalid index reference: {sorted(unknown)}')
     selected = documents | set(CORE_DATA) | {path for path in linked if path.endswith(('.md', '.json', '.yaml'))}
     if profile == 'engineering':
+        selected.update(route_refs)
         tree = ast.parse(payloads[STRATEGIES])
         assignment = next(node for node in tree.body if isinstance(node, ast.Assign)
                           and any(isinstance(var, ast.Name) and var.id == 'DIGESTED' for var in node.targets))

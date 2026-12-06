@@ -1,4 +1,4 @@
-# v1.1.5 PR01–PR04 执行状态 · 2026-12-06
+# v1.1.5 PR01–PR05 执行状态 · 2026-12-06
 
 实施基线是 `main@9d7d6798149c702693bc66904eb25445600b8ec8`，Git tree `28d7ec60fd25678e8d2ad8e85f7e16df29585d5d`。本轮依据 2026-12-06 任务书，原文件 SHA-256 为 `2dbcc6c15676a3a6151fe79221bcc6db7846b4b3a7729c74e5a754425741364b`。历史来源和前版义务继续由 [v1.1.4 台账](../v1.1.4/obligations.json) 及原验证器核对。现有 v1.1.3 候选包绑定 `ced689b`。
 
@@ -9,6 +9,7 @@
 | PR03 任务路由 | 八类意图有入口，G04 首条路径从任务路由到实际证据复核。纯文档模式走相同索引，保留未知 API 和后端。 |
 | 多证据关单合同 | 组合器验证多个可信 oracle 结果、AND/OR、重复 run、证据范围和失效重开。当前用于合同测试，v1.1.4 W01 正式验证器继续独立运行。 |
 | PR04 三种分发包 | 同源重复构建、依赖、干净安装和首跑通过，产物标记为 DEVELOPMENT_PREVIEW。见 [PR04 验证记录](#pr04-三种分发包)。 |
+| PR05 Android 业务手册与首条回放 | G01、G04、G05 已有从症状到源码、回退、复验和证据的业务手册。G04 固定夹具的统一入口回放已通过。见 [PR05 回放记录](#pr05-android-业务手册与回放)。 |
 
 ## PR04 三种分发包
 
@@ -35,13 +36,22 @@ python tools/package_skill.py doctor /path/to/new-core
 
 外部目录 `v1.1.5-pr04-20261206` 提供 `verify-pr04.py`。在应用本轮打包器的工作树执行 `python verify-pr04.py <仓库根目录> <新证据目录>`。`verified-final/verification.json` 记录两次构建哈希、安装、doctor 与首跑，配套目录保存构建工具副本、原始输出和实验回执。初次检查发现的 Engineering 缺依赖失败保留在早期验证目录。用兼容入口重建的历史 `ced689b` ZIP 与原候选包哈希一致。上述三份开发验证包各有自己的源码身份。
 
+## PR05 Android 业务手册与回放
+
+本轮基线 `main@7b8a7f951fdb626231f208381155f1e042431f46`，tree `839271befca21c13b6df30f8eda37d015be40746`。入口分别为 [G01 系统壁纸](../../examples/android_cases/wallpaper/README.md)、[G04 异步资源切换](../../examples/android_cases/resource-switch/README.md)和 [G05 相机／视频双输出](../../examples/android_cases/media-dual/README.md)。G01、G05 手册引用已有设备证据，本轮重新运行 Android 主机测试共 31 项。
+
+G04 在 API 37 x86_64 AVD 的 SwiftShader GLES 3.0 上通过 10 项固定夹具。晚到的 A 按同一会话、context 和 drawable 重新核对后被丢弃，B 保持可见。shader 缓存身份不符时实际执行源码链接，坏资产和预算拒载保留蓝帧。取消推进请求号，退出推进会话号。旧纹理的 fence 返回 `GL_ALREADY_SIGNALED` 后退休。独立截图核对得到冷帧 RGB `227,52,75`，切换后和取消后 RGB `36,120,230`。两项负控分别修改当前 drawable 代次及关闭 shader 回退标志，离线校验均拒绝。
+
+外部目录 `v1.1.5-pr05-20261206` 保留路由输出、`g04-final/g04-acceptance.json`、逐字节一致的 `g04-reverified.json`、安装哈希、APK、构建与主机日志、截图及负控结果。工作树的 profile 依赖核对结果单独记录。候选包继续使用 `ced689b`；此前 PR04 的三个开发包仍对应 `6f69b2c`。
+
 ## G04 路径
 
 ~~~sh
 python tools/gles.py route G04
 python tools/gles.py diagnose "异步资源切换，迟到回调"
 python tools/gles.py check --api 3.0 --symbol glVertexAttribPointer
-python tools/gles.py verify G04 --evidence /path/to/replay-evidence
+python tools/gles.py verify G04 --serial emulator-5554 --replay-out /path/to/new-evidence
+python tools/gles.py verify G04 --evidence /path/to/new-evidence
 ~~~
 
 无工具时，从 [G04 业务手册](../../examples/android_cases/resource-switch/README.md) 定位症状、回退及复验条件。确认冷首帧、A 慢 B 快、旧纹理 fence 退休、warm/shared、过期 shader 缓存回退、坏资产、超预算、取消与退出。2026-12-06 使用相同提交源码构建调试 APK，在 API 37 x86_64 AVD 的 SwiftShader GLES 3.0 执行全部步骤。主机解码测试通过，实际 B 帧读回成功，旧纹理 wait 返回 `GL_ALREADY_SIGNALED`。外部目录 `v1.1.5-pr01-pr03-20261206` 保存 APK、装机哈希、原始日志、截图、运行脚本及 `g04-acceptance.json`。这一回放的资产和后端条件为固定夹具。
@@ -59,6 +69,8 @@ G04 可以先定义「主机解码负控」和「模拟器时序、画面与退�
 | 资源 | 对应验收 |
 | --- | --- |
 | v1.1.2 增强任务书原文、独立复核者与受信公钥 | 逐项核对原验收条件，复核正式 closure。 |
-| 获准的 G04 业务项目、代表性资产和旧 shader binary 样本 | 业务转码、持久缓存、热切换与压力验证。 |
-| 可安装调试 APK 并采集数据的 Adreno/Mali 真机、其他适用平台和测量设备 | 原生驱动、GPU 功耗、HDR 与长时、第二类物理 GPU。 |
+| G01 可采日志的真机、代表性壁纸资产、显示校准设备 | 真机桌面与预览多实例、10/30 分钟 FD/内存/帧及热状态、实体 HDR。 |
+| G04 获准的业务项目、代表性资产、旧 shader binary 样本及目标真机 | 业务解码或转码、持久缓存、热切换、资源压力及目标首帧预算。 |
+| G05 代表性业务媒体及目标真机相机、硬编解码与显示能力 | 真机两路输入、编码负载、背压、方向／色彩及复杂生命周期。 |
+| Adreno/Mali 真机、其他适用平台和测量设备 | 原生驱动、GPU 功耗及第二类物理 GPU。 |
 | Cocos/Unity 工具链、获准引擎或 MAGE 业务输入、模型 provider 与预算 | 后续引擎和真实 Agent 验收。 |

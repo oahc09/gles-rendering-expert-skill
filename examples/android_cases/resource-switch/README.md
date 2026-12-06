@@ -2,6 +2,28 @@
 
 此 Android 工程使用有限的 RGBA 资产走实际读取、解析、解码、纹理上传、shader 编译和链接、画面读回与交互就绪。只在 GLSurfaceView 渲染线程创建、切换和退休 GL 对象。工作线程池有两个 worker 和两个排队位置，单次解码上限为 4096 字节。 [GLSurfaceView API](https://developer.android.com/reference/android/opengl/GLSurfaceView)
 
+## 症状到回退
+
+从 `python tools/gles.py diagnose G04` 进入。以 [ResourceSwitchActivity](src/main/java/org/example/gleslab/resourceswitch/ResourceSwitchActivity.java) 的 `req/session/context/drawable`、纹理 ID 和单调时钟为线索。
+
+| 症状 | 核对与处理 | 判断成功 |
+| --- | --- | --- |
+| 首帧慢或黑屏 | 拆开读、解析、解码、上传、编译、链接、可见与可交互时点。在首帧未通过前保留原可用内容。 | 用实际像素读回核验提交帧，以各阶段单调时钟做定位。 |
+| 快速切换后旧图覆盖 | 在解码返回后检查请求序号、会话、context 和 drawable。作废结果不进入 GL 上传。 | 挂住旧 A，等待 B 可见，再放行 A。A 被丢弃，B 稳定。 |
+| 缓存或共享资源出错 | 校验 program 身份与代次，失配则走源码编译。相同 context 中共享纹理按活跃所有权借用。 | 缓存拒绝后实际重新链接，纹理 ID 和像素符合预期。 |
+| 超预算、取消或退出 | 预算和格式不合格时保持最后一帧。取消作废 CPU 请求。旧纹理在 fence 完成后退休。 | 拒载、取消和退出均有对应事件。旧纹理删除有已完成 fence 证据。 |
+
+## 一条命令采集与复核
+
+在 JDK 17、已预热 Gradle 缓存和 API 37 AVD 环境，从仓库根目录运行。命令强制离线构建 APK、运行主机解码测试、在指定模拟器安装并执行表中的操作，然后调用离线 oracle。证据目录须为新目录。脚本优先从 UI 树定位按钮，已核对的 1080×2400 竖屏 AVD 支持坐标回退。
+
+~~~sh
+python tools/gles.py verify G04 --serial emulator-5554 --replay-out /path/to/new-evidence
+python tools/gles.py verify G04 --evidence /path/to/new-evidence
+~~~
+
+Gradle 不在 PATH 时用 `--gradle <已安装的 Gradle 可执行文件>`。运行证据包含构建日志、实际安装哈希、主机测试、G04Resource 原始日志和截图。正式业务验收需要授权的真实资产、目标设备与帧预算。持久 shader binary 热切换及真实设备压力仍待验证。
+
 ## 本地与模拟器复现
 
 ```sh
