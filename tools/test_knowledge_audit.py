@@ -260,6 +260,18 @@ class TestKnowledgeAudit(unittest.TestCase):
                     offenders.append(str(path.relative_to(ROOT)))
         self.assertEqual(offenders, [])
 
+    def test_card_rule_snippet_sync(self):
+        # CI product_smoke asserts card 28 and rules/gpu-culling GLSL snippets
+        # are identical; lock it locally so edits cannot drift between copies.
+        import re
+        def snip(path):
+            m = re.findall(r"```glsl\n(.*?)\n```",
+                           (ROOT / path).read_text(encoding="utf-8"), re.S)
+            self.assertEqual(len(m), 1, path)
+            return m[0]
+        self.assertEqual(snip("references/cards/28-gpu-culling.md"),
+                         snip("references/rules/gpu-culling.md"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
