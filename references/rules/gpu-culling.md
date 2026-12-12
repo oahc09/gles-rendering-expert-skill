@@ -74,7 +74,7 @@
 layout(local_size_x = 64) in;
 
 struct Batch { vec4 sphere;        // xyz = center, w = radius
-               uvec2 range; };     // first, count in the shared static VB
+               uvec2 range; };     // first, count; std430 stride = 32 B, host 布局须一致
 
 layout(std140, binding = 0) uniform Frustum { vec4 planes[6]; };
 layout(std430, binding = 1) readonly buffer Batches { Batch items[]; } u_Batch;
