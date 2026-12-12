@@ -6,7 +6,7 @@
 
 ## Current workflow
 
-Start with [SKILL.md](SKILL.md) or run `python tools/gles.py route G04`. The
+Start with [SKILL.md](SKILL.md) or run `python tools/gles.py route G04` from the repository root. The
 [v1.1.5 execution status](docs/v1.1.5/execution-status.md) tracks supported
 routes, replay evidence and open acceptance requirements. The validated v1.1.3
 candidate remains bound to `ced689b`.
@@ -76,6 +76,7 @@ This skill aims to reduce these failure modes by guiding AI output toward **mobi
 ### Cursor IDE
 ```bash
 # Copy the skill file to your project's cursor rules
+mkdir -p .cursor/rules
 cp SKILL.md .cursor/rules/gles-rendering-expert.mdc
 ```
 

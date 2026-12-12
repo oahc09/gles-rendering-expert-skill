@@ -139,10 +139,14 @@ def dependency_contract(profile, payloads):
 
     deferred = {path for path in linked - selected if not any(name.startswith(path + '/') for name in selected)}
     contents = {name: payloads[name] for name in sorted(selected)}
+    source_bytes = sum(map(len, contents.values()))
+    if BUDGETS[profile] is not None and source_bytes > BUDGETS[profile]:
+        raise ValueError(f'{profile} profile is {source_bytes} source bytes, '
+                         f'over the {BUDGETS[profile]} byte budget')
     return contents, {
         'profile': profile, 'version': '1.1.5', 'status': 'DEVELOPMENT_PREVIEW',
         'license': 'MIT', 'entrypoints': ENTRYPOINTS[profile],
         'doc_sources': sorted(documents), 'lab_or_other_profile_refs': sorted(deferred),
         'external_dependencies': EXTERNAL.get(profile, {}),
-        'source_bytes': sum(map(len, contents.values())), 'source_bytes_budget': BUDGETS[profile],
+        'source_bytes': source_bytes, 'source_bytes_budget': BUDGETS[profile],
     }

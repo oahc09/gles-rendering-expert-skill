@@ -4,7 +4,7 @@
 
 ## 核心规则
 
-1. **始终使用 VAO**（GLES 3.0+ 默认 VAO name 0 已废弃）；先绑 VAO 再设顶点属性。
+1. **SHOULD 使用显式 VAO** 封装顶点状态；先绑 VAO 再设顶点属性。注意 GLES 与桌面 core profile 不同：默认 VAO（name 0）是可用的，属性可设在默认 VAO 上——显式 VAO 是工程纪律，不是规范强制。
 2. VBO usage hint 如实设置：`GL_STATIC_DRAW`（一次上传多次绘制）、`GL_DYNAMIC_DRAW`（每帧更新）、`GL_STREAM_DRAW`（每帧更新且只绘一次）。
 3. 全量更新用 `glMapBufferRange` + `GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT`（orphan 旧存储，避免同步阻塞）。
 4. **UBO** 用 `std140` 布局，按更新频率分组（per-frame vs per-material），绑定到显式 binding point。
@@ -27,9 +27,9 @@ glBindVertexArray(0);
 // ✅ UBO std140 (binding set from host via glUniformBlockBinding in ES 3.00;
 //    layout(binding=N) requires ES 3.10+)
 layout(std140) uniform Matrices {
-    highp mat4 u_Model;   // offset 0
-    highp mat4 u_View;    // offset 16
-    highp mat4 u_Proj;    // offset 32
+    highp mat4 u_Model;   // byte offset 0
+    highp mat4 u_View;    // byte offset 64 (std140 mat4 = 4 x vec4)
+    highp mat4 u_Proj;    // byte offset 128
 };
 
 // ✅ SSBO std430 (requires GLES 3.1 / #version 310 es)
@@ -42,7 +42,7 @@ layout(std430, binding = 1) buffer Particles {
 
 | 陷阱 | 后果 | 修正 |
 |:-----|:-----|:-----|
-| 不绑 VAO 直接设 attrib | INVALID_OPERATION (GLES 3.0+) | 先 `glBindVertexArray` |
+| 以为 GLES 无默认 VAO（桌面 core 思维） | 误判合法代码；或状态串扰 | GLES 默认 VAO 0 可用；仍 SHOULD 显式 VAO 隔离状态 |
 | 每帧 `glBufferData` 更新 UBO | 重新分配存储，驱动 stall | `glBufferSubData` 或 `glMapBufferRange` |
 | SSBO 用 `std140` | 标量数组 4× 内存浪费 | 改用 `std430` |
 | 映射指针跨帧不 unmap | 未定义行为 / 内存泄漏 | 每帧结束前 `glUnmapBuffer` |

@@ -45,6 +45,8 @@
 
 本轮固定源码为 `main@6f69b2c39bfa2deae2bfeba1204415d5a5972fd4`，tree `d1cede8bd583e2bd4dad280442680d4681512bf4`。三份 ZIP 从同一提交读取文件并逐一核对 Git blob。本轮打包器和 profile 规则作为构建输入单独保留并记录哈希。字节数为入包源码内容总和，归档大小和 ZIP 哈希另存于外部回执。
 
+下例 `/path/to/...` 与 `SHA256_FROM_BUILD` 为占位符，替换为实际的新 ZIP／安装目录路径与构建输出的 SHA-256；安装目录须为空或不存在。
+
 | 包 | 文件数 | 源码字节数 | 干净安装首跑 |
 | --- | ---: | ---: | --- |
 | Core | 131 | 871,722 | 从 SKILL、任务索引到 G04 手册的离线路径通过，31 张卡齐全。离线 Registry 能查询 `glVertexAttribPointer`；运行时检查记为 NOT_RUN。 |
@@ -75,6 +77,8 @@ G04 在 API 37 x86_64 AVD 的 SwiftShader GLES 3.0 上通过 10 项固定夹具�
 外部目录 `v1.1.5-pr05-20261206` 保留路由输出、`g04-final/g04-acceptance.json`、逐字节一致的 `g04-reverified.json`、安装哈希、APK、构建与主机日志、截图及负控结果。工作树的 profile 依赖核对结果单独记录。候选包继续使用 `ced689b`；此前 PR04 的三个开发包仍对应 `6f69b2c`。
 
 ## G04 路径
+
+从仓库根目录运行。前三条为离线路由／查询；`verify --serial` 需要已连接的 API 37 AVD（或目标设备）、JDK 17 与已预热的 Gradle 缓存，将 `emulator-5554` 替换为实际序列号、`/path/to/new-evidence` 替换为尚不存在的新证据目录。`--evidence` 一条只复核该目录中的已有证据。
 
 ~~~sh
 python tools/gles.py route G04

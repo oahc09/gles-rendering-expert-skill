@@ -5,11 +5,11 @@
 ## 核心规则
 
 1. TBDR GPU 在 **Tile Memory 内完成 MSAA resolve**——远比桌面 GPU 便宜。
-2. **默认使用 4x MSAA**：Mali 上 on-tile resolve 开销很低（G7x+ 通常为低个位数百分比，因代际/分辨率/着色器复杂度而异）；Adreno 类似。
-3. **避免 8x/16x**：16x 可耗费 >50% 性能，收益递减。
-4. **使用 `EXT_multisampled_render_to_texture`** 做 on-tile resolve（`glFramebufferTexture2DMultisampleEXT`）——**禁止**手动 blit resolve。
+2. **SHOULD 以 4x MSAA 为起点实测**：Mali 上 on-tile resolve 开销通常较低（因代际/分辨率/着色器复杂度而异）；Adreno 类似。不是所有场景的普适默认。
+3. **SHOULD 避免盲目 8x/16x**：高采样数成本随设备与场景陡增（个别场景可达数十个百分点），收益递减，须实测。
+4. **P112-MSAA：格式/采样/区域合法的核心 blit resolve 是基线**；`EXT_multisampled_render_to_texture`（`glFramebufferTexture2DMultisampleEXT`）在扩展与入口点确认可用时 CONDITIONAL 比较 on-tile resolve。手动 blit 不是禁令。
 5. Resolve 后立即 `glInvalidateFramebuffer` 多采样 attachment——transient MSAA buffer 不写回 DRAM。
-6. 查询最大采样数：`glGetIntegerv(GL_MAX_SAMPLES, &maxSamples)`。
+6. 查询最大采样数：`glGetIntegerv(GL_MAX_SAMPLES, &maxSamples)`，并按格式核对 `GL_MAX_COLOR_TEXTURE_SAMPLES`/`GL_MAX_DEPTH_TEXTURE_SAMPLES` 等上限。
 
 ## 代码模式
 
@@ -40,7 +40,7 @@ glInvalidateFramebuffer(GL_FRAMEBUFFER, 1, discards);
 | 陷阱 | 后果 | 修正 |
 |:-----|:-----|:-----|
 | 渲染到 multisample FBO 再 `glBlitFramebuffer` resolve | 额外 DRAM 往返（Store+Load） | `EXT_multisampled_render_to_texture` |
-| 使用 16x MSAA | >50% 性能损失 | 4x 即可 |
+| 盲目使用 16x MSAA | 成本随设备陡增 | 4x 起点实测 |
 | Resolve 后不 invalidate multisample depth | 无谓 DRAM 写 | `glInvalidateFramebuffer` |
 | 加载 multisample 纹理从 DRAM | 巨量带宽 | 渲染+resolve in-place，不 load |
 

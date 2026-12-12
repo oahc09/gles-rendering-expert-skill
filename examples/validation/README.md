@@ -60,6 +60,8 @@ These are source references, not statements that CTS or Android device tests ran
 
 ## Existing example compile/link coverage
 
+This needs a C++17 compiler on PATH (`CXX` overrides the default `c++`).
+
 ```sh
 python3 examples/validation/compile-legacy.py > legacy-host-compile.json
 ```

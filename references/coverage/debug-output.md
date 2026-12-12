@@ -36,6 +36,8 @@ Both normal CLIs exit0 `HOST_PASS`; both forced-off CLIs exit0 `SAFE_FALLBACK_PA
 
 Contexts are not requested as debug contexts. Automatic driver diagnostics are not guaranteed there and are **not** acceptance requirements. This experiment tests explicitly inserted application messages and group/label API semantics, not driver log completeness. No full log retrieval, driver strings, shader compilation diagnostics, OS fingerprints or callback addresses are published. Multi-thread asynchronous callbacks, concurrent contexts, driver-generated errors, robust-reset lifetime and physical-device behavior remain NOT_RUN.
 
+`DRIVER_CONFIG.json` and `REPORT.json` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
 ```sh
 python3 benchmarks/coverage/debug-output/run.py --config DRIVER_CONFIG.json --output REPORT.json
 python3 benchmarks/coverage/debug-output/run.py --config DRIVER_CONFIG.json --output DISABLED_REPORT.json --disable-debug

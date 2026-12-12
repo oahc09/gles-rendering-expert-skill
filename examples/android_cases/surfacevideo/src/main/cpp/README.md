@@ -1,6 +1,6 @@
 # Native AHardwareBuffer import (Android API26+)
 
-This module adds an actual NDK/JNI path to the `surfacevideo` case, selected by:
+This module adds an actual NDK/JNI path to the `surfacevideo` case. With the app installed on an authorized connected device or emulator (add `-s <serial>` if several targets are attached), select it by:
 
 ```sh
 adb shell am start -n org.example.gleslab.surfacevideo/org.example.gleslab.ExternalSurfaceActivity --ez ahb true
@@ -49,6 +49,8 @@ The app pins NDK27.0.12077973, CMake3.22.1 and c++_shared. CMake requests strict
 warnings, no unresolved symbols and 16KiB max-page-size alignment. AGP packages the
 shared STL when building the actual APK; do not copy the standalone .so without its
 runtime dependency.
+
+Replace `/path/to/android-ndk-r27` with your installed official NDK r27 path (placeholder; no toolchain is shipped).
 
 ```sh
 python3 examples/android_cases/surfacevideo/src/main/cpp/cross_compile.py \

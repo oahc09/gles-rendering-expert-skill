@@ -7,11 +7,11 @@
 1. **初始化顺序**：`eglGetDisplay` → `eglInitialize` → `eglChooseConfig` → `eglCreateContext` → `eglCreateWindowSurface` → `eglMakeCurrent`。
 2. **销毁顺序**：`eglMakeCurrent(NO_SURFACE/NO_CONTEXT)` → `eglDestroySurface` → `eglDestroyContext` → `eglTerminate`。
 3. **每线程最多一个 current context**；`eglMakeCurrent` 是 per-thread 的。
-4. **共享上下文**：共享对象 = Textures, Buffers, Shaders, Programs, Samplers, Sync；**不共享** = VAO, FBO, Query（per-context）。
+4. **共享上下文**：共享对象 = Textures, Buffers, Shaders, Programs, Samplers, Sync；**不共享** = VAO, FBO, Renderbuffer, Query, Transform Feedback（per-context，P112-DELETE：勿假设 context-local 对象可共享）。
 5. **跨线程 GPU 资源交接必须用 `glFenceSync`**：worker 上传后插 fence + `glFlush` → CPU 同步队列发布 → render 线程 `glWaitSync` 后重新绑定使用；对象存活至消费者完成。
-6. **Android Context Lost**：`eglSwapBuffers` 返回 `EGL_FALSE` + `EGL_CONTEXT_LOST` → 销毁旧 EGL 对象 → 重建 context/surface → 从 CPU 缓存重建所有 GPU 资源。
+6. **Android Context Lost**：`eglSwapBuffers`（或 `eglMakeCurrent` 等）返回失败 + `eglGetError() == EGL_CONTEXT_LOST` → 丢弃旧代次 GL name 与排队删除、按所有权释放旧 EGL 对象 → 重建 context/surface → 从 CPU 缓存重建所有 GPU 资源。Surface 销毁（`APP_CMD_TERM_WINDOW`）是独立事件，不必然等于 context lost。
 7. **从第一天就设计 context loss 恢复**——所有 GPU 资源必须可从 CPU 数据重建。
-8. Worker 线程优先用 `EGL_KHR_surfaceless_context` 或 1×1 Pbuffer。
+8. Worker 线程 CONDITIONAL 优先用 `EGL_KHR_surfaceless_context`（先查 EGL 扩展）或 1×1 Pbuffer。
 
 ## 代码模式
 

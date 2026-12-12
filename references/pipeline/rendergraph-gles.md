@@ -6,7 +6,7 @@ subpasses, layouts or synchronization primitives. Run a raw graph through
 is `benchmarks/pipeline/schemas/rendergraph.schema.json`. Fixture files wrap a raw
 graph in `input` and include expected outcomes; run them using:
 
-```
+```sh
 python -m unittest discover -s benchmarks/pipeline -p 'test_rendergraph.py' -v
 ```
 

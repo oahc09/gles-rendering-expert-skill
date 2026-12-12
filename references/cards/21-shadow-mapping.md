@@ -38,7 +38,8 @@ glReadBuffer(GL_NONE);
 ```
 
 ```glsl
-// Main pass: hardware-PCF shadow sample
+// Main pass: per-tap depth-compare shadow sample (NEAREST above; use LINEAR
+// filtering for hardware bilinear PCF instead of manual taps)
 #version 300 es
 precision mediump float;
 uniform highp sampler2DShadow u_ShadowMap;

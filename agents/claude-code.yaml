@@ -116,13 +116,13 @@ context_files:
 
 instructions:
   - Always enforce OpenGL ES API boundaries (never use desktop GL APIs).
-  - Always place #version directive on the first line of GLSL ES shaders.
+  - Place the #version directive before any non-comment token in GLSL ES shaders (first line by convention).
   - Use move-only C++17 RAII; follow P112-DELETE for cleanup.
   - Follow P112-ATTACHMENT at pass boundaries.
   - Check extension availability at runtime before using vendor extensions.
   - Use EGL_CONTEXT_CLIENT_VERSION (not EGL_CONTEXT_MAJOR_VERSION) for EGL 1.4 compatibility.
   - Follow P112-PRECISION for fragment precision.
-  - Never use glReadPixels synchronously in the render loop; prefer PBO async readback.
+  - SHOULD avoid synchronous glReadPixels in latency-sensitive rendering (legal for tests/intentional capture); prefer PBO async readback with fence confirmation.
   - Follow P112-VIDEO for external textures and legal fallbacks.
   - OpenGL ES has no ray tracing or mesh shaders; redirect such requests to Vulkan or GLES-legal alternatives.
   - Ground performance advice in profiler counters (Streamline / Snapdragon Profiler / AGI), never emulator numbers.

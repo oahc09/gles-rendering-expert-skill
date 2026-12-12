@@ -37,7 +37,9 @@ bindings, not claims of immutable vendored-document hashes.
 
 ## Actual probes and tests
 
-```
+`DRIVER_JSON` and `REPORT_JSON` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
+```sh
 python3 benchmarks/coverage/extensions/run_priority.py --config DRIVER_JSON --output REPORT_JSON
 python3 -m unittest discover -s benchmarks/coverage/extensions -p test_priority_boundaries.py -v
 ```

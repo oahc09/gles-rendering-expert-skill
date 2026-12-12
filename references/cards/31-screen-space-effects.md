@@ -11,17 +11,17 @@
 5. **半球采样随机化用 hash 不用噪声贴图**：`hash3(gl_FragCoord)` 约 10 ALU，比占一个采样器槽的 RG8 旋转图更适合 tile GPU；采样数 4–8，时域累积仅在已有 jitter/运动矢量时启用。
 6. **软粒子用视空间深度差**：`fade = clamp((sceneDist - particleDist) * softness, 0, 1)`；比较窗口 Z 会因远平面精度堆积产生硬缝。
 7. **运动模糊要速度信号**：逐物 = opaque FS 写 `RG16F` 屏幕空间速度附件（或上帧 viewProj 重投影）；纯相机运动 = 免缓冲，逆 view-proj delta 直接算。4–8 步采样，**零速度像素先早退**再采样。
-8. **MSAA 深度不可直接采样**：先 resolve（`GL_EXT_multisampled_render_to_texture` 留在 GMEM）或直接用规则 2 的颜色深度旁路。
+8. **MSAA 深度不可按普通纹理采样**：GLES 3.1+ 可用 `sampler2DMS`+`texelFetch` 逐采样读取（成本高）；否则先 resolve（P112-MSAA 基线/扩展比较）或直接用规则 2 的颜色深度旁路。
 9. **TBDR 混合链融合**：AO×粒子×模糊等串联全屏混合 = 每级一次 store+load；合并进单个 composite pass 读多附件，别用 blit 串。
-10. **格式表**：线性深度 `R16F`（配缩放因子），速度 `RG16F`，AO 结果 `R8`；GLES 3.0 半浮点线性过滤是 core，`R32F` 过滤需 `OES_texture_float_linear`——避开。
+10. **格式表**：线性深度 `R16F`（配缩放因子），速度 `RG16F`，AO 结果 `R8`；GLES 3.0 半浮点线性过滤是 core，但 `R16F`/`RG16F` 作为颜色附件可渲染需 `GL_EXT_color_buffer_half_float`/`GL_EXT_color_buffer_float`（CONDITIONAL，先查扩展）；`R32F` 过滤需 `OES_texture_float_linear`——避开。
 
 ## 代码模式
 
 ```glsl
 // opaque.frag 末尾 —— 2 字节旁路存线性视深
-layout(location = 2) out mediump vec2 outLinearDepth;   // R16F 附件
+layout(location = 2) out mediump float outLinearDepth;  // R16F 附件（单通道用 float 输出）
 highp float viewZ = -(u_View * vec4(v_WorldPos, 1.0)).z;
-outLinearDepth = vec2(viewZ * u_DepthScale, 0.0);       // 缩放使值域适配 R16F
+outLinearDepth = viewZ * u_DepthScale;                  // 缩放使值域适配 R16F
 
 // particle.frag —— 对非绑定的线性深度纹理做软衰减
 highp float sceneDist = texture(u_LinearDepth, uv).r * u_DepthInvScale;
@@ -38,7 +38,7 @@ if (fade <= 0.001) discard;   // 场景表面在粒子前方：早退
 | `mediump` 重建深度 | ~10 m 外带状跳变 | highp 做 Z 数学（规则 3） |
 | 全分辨率 SSAO+全分辨率模糊 | 双倍全帧缓冲流量 | 1/2–1/4 + 双边上采样（规则 4） |
 | 静止像素也走速度采样 | 全屏幕白付模糊开销 | 零速度早退（规则 7） |
-| 直接采样 MSAA 深度 | `INVALID_OPERATION`/垃圾值 | resolve 或颜色深度（规则 8） |
+| 把 MSAA 深度当普通纹理采样 | 编译/链接失败或垃圾值 | `sampler2DMS`（3.1+）/ resolve / 颜色深度（规则 8） |
 
 ## 关联卡片
 
