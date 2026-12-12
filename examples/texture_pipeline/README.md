@@ -24,7 +24,7 @@ Supply explicit matrix coefficients and range from the source metadata. This
 path does not accept external OES images, protected buffers, P010, or HDR.
 
 Run the separate [software product case](../../benchmarks/product_smoke/odd_video.py)
-with the existing trusted software EGL environment:
+with the existing trusted software EGL environment (replace the `/path/to/trusted-angle-software-libs` placeholder with your provisioned ANGLE library directory):
 
 ```sh
 GALLIUM_DRIVER=llvmpipe python3 benchmarks/product_smoke/odd_video.py \

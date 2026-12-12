@@ -34,6 +34,8 @@ increments or monthly inclusive 90-day review. The added `filament-commits` and
 `spirv-tools` sources share its source/ID deduplication and completeness policy.
 Keep candidate metadata separate from `validate_v107_evidence` decisions.
 
+The collector needs network access to fetch upstream metadata.
+
 ```sh
 python3 references/research/update_radar.py --start 2026-08-05 --end 2026-11-02 \
   --archive references/research/2026-11-02-v107

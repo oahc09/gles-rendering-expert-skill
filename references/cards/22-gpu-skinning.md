@@ -16,9 +16,18 @@
 ## 代码模式
 
 ```glsl
-// VS：UBO 调色板 + 4 影响（binding= 需 3.10；3.00 用 glUniformBlockBinding）
+// VS：UBO 调色板 + 4 影响（layout(binding=) 需 310 es；300 es 去掉 binding
+// 并用 glUniformBlockBinding 从 host 侧绑定）
+#version 310 es
+precision highp float;
 #define MAX_BONES 96
 layout(std140, binding = 2) uniform SkinningBlock { mat4 u_Bones[MAX_BONES]; };
+uniform mat4 u_ViewProj;
+layout(location = 0) in vec3 a_Position;
+layout(location = 1) in vec3 a_Normal;
+layout(location = 2) in ivec4 a_BoneIndex;
+layout(location = 3) in vec4 a_BoneWeight;
+out vec3 v_Normal;
 
 void main() {
     mediump vec4 w = a_BoneWeight / max(dot(a_BoneWeight, vec4(1.0)), 1e-5);

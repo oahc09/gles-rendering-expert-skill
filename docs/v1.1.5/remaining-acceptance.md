@@ -10,6 +10,8 @@ G03 固定回放现有两个原子条件，分别要求主机软件和 API 37 �
 
 窄范围的签名证据目录包含原始 `observation.json` 及其清单中的文件。`closure.json` 包含 schema `gles.v115-g03-signed-replay/v1`、`receipt_id`、`executor`、`source_commit`、`source_tree`、带时区的 `created_at`／`expires_at`、`observation_sha256`。执行者签名保存为 `executor.sig`。复核签署的 `review.json` 包含 `reviewer`、`receipt_sha256`、`reviewed_at`、`verdict`，签名保存为 `review.sig`。两种签名共用现有 OpenSSH `gles-v114-closure` namespace。信任文件沿用 v1.1.4 的 `actors` 和 `revoked_receipt_sha256`。
 
+下例 `/path/to/...` 为占位符，替换为实际的签名证据 bundle 与另行维护的信任文件路径；无正式签名回执时该命令保持 OPEN（见上）。
+
 ~~~sh
 python tools/check_v115_acceptance.py --bundle /path/to/linux --bundle /path/to/android --trust /path/to/trust.json
 ~~~

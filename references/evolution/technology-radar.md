@@ -2,7 +2,7 @@
 
 Initial inclusive UTC window: **2026-10-02 through 2026-11-01**. See [discovery](../research/2026-11-01/discovery.md) and the evidence ledger.
 
-Run from repo root:
+Run from repo root (the first command needs network access to fetch public GitHub/ANGLE metadata; the tests run offline):
 
 ```sh
 python3 references/research/update_radar.py --start 2026-10-02 --end 2026-11-01

@@ -19,7 +19,7 @@
 ### LRZ (Low Resolution Z)
 7. Adreno 的 early coarse depth rejection——**不要破坏它**：
    - 不透明 front-to-back；depth test+write on
-   - **禁止 `discard`、`gl_FragDepth`**（禁用 LRZ）
+   - **SHOULD 避免 `discard`、`gl_FragDepth`**（可能禁用 LRZ，程度随代际与 pass 状态）
    - 透明最后画，depth write off
 8. 用 `GL_DEPTH24_STENCIL8` 合并 depth+stencil；pass 结束 invalidate。
 
@@ -27,9 +27,9 @@
 9. 驱动自动选 binning(tiled) 或 direct 模式。保持 render pass 自包含（clear start / invalidate end）让驱动最优选择。
 
 ### Frame Extrapolation & Upscaling
-10. `QCOM_frame_extrapolation`（AFME）：隔帧渲染 + GPU 外推，省 ~50% CPU/GPU。UI/HUD 排除在外。
+10. `QCOM_frame_extrapolation`（AFME，CONDITIONAL）：隔帧渲染 + GPU 外推，厂商宣称可省约半数渲染工作，实际收益与伪影须在目标设备实测。UI/HUD 排除在外。
 11. `QCOM_motion_estimation`：硬件生成 motion vector texture。
-12. **SGSR2**：低分辨率渲染 + temporal upscale 到原生——GPU bound 时首选。
+12. **SGSR2**（CONDITIONAL）：低分辨率渲染 + temporal upscale 到原生——GPU bound 时的候选，须与动态分辨率等方案同画质实测比较。
 
 ## 代码模式
 
@@ -58,7 +58,7 @@ drawHero();
 | Opaque 用 `discard` | LRZ 失效，overdraw 全执行 | alpha blend 或隔离 pass |
 | VRS 全局 4x4 | 画面模糊 | per-drawcall，hero 恢复 1x1 |
 | 不检查 QCOM 扩展 | 崩溃 | 运行时查询 + fallback |
-| VRS 与 PLS / framebuffer fetch 同 pass | 扩展互斥（MediaTek 文档明确） | 每个 pass 二选一 |
+| VRS 与 PLS / framebuffer fetch 同 pass | 互斥关系随扩展与实现变化（有厂商文档记载互斥） | 查目标扩展交互说明，必要时每 pass 二选一 |
 
 ## 关联卡片
 

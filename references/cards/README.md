@@ -4,6 +4,7 @@
 > 包含：核心规则、代码模式、常见陷阱、关联卡片。
 >
 > 数据来源：`references/rules/` 目录下的完整规则文档（本卡片为精炼摘要，详细上下文请查阅原始规则文件）。
+> 规则 ID（GLES-*/P112-*/R001–R030）统一索引见 `references/rule-index.json`；审计记录见 `docs/v1.1.5/knowledge-audit.md`。
 
 ## 卡片目录
 

@@ -31,7 +31,7 @@ B10、B11、B14、B16–B20 会跨多个主线，不能用单条主线的合格�
 
 ## 复核与经验入库
 
-使用 Lab 或源码工作区，安装 Pillow 13。按对应业务手册采集，并使用归档附带的 G03、G06 回放脚本保存原始文件。G03 Android 的收集目录保留正负两份运行 JSON、日志、APK、装机哈希和每组四张实际视口图。Linux 运行保留两组 JSON、日志、四帧及进程退出码。G06 保留构建日志、APK、装机哈希、模型与 SwapChain 日志、四张缩略图及 FD 采样。
+使用 Lab 或源码工作区，安装 Pillow 13。下例 `/path/to/...` 均为占位符，替换为实际的证据目录与经验库路径；证据目录须已按对应手册采集完成。按对应业务手册采集，并使用归档附带的 G03、G06 回放脚本保存原始文件。G03 Android 的收集目录保留正负两份运行 JSON、日志、APK、装机哈希和每组四张实际视口图。Linux 运行保留两组 JSON、日志、四帧及进程退出码。G06 保留构建日志、APK、装机哈希、模型与 SwapChain 日志、四张缩略图及 FD 采样。
 
 ~~~sh
 python tools/engine_evidence.py g03-linux /path/to/evidence/g03-linux > /path/to/evidence/g03-linux/observation.json

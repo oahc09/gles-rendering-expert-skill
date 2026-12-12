@@ -39,6 +39,12 @@ class RouteTest(unittest.TestCase):
             self.assertIn(f'examples/android_cases/{guide}/README.md', result['required_refs'])
             self.assertIsNone(result['registered_replayer'])
 
+    def test_explicit_id_and_alias_both_match(self):
+        # F02: an explicit scenario ID must not suppress alias matches.
+        result = route(load_index(), 'route', 'G04 壁纸')
+        self.assertEqual(result['scenarios'], ['g04', 'g01'])
+        self.assertEqual(result['status'], 'ROUTE_OK')
+
     def test_exact_core_membership(self):
         for symbol in ('glVertexAttribPointer', 'glVertexAttribIPointer'):
             self.assertEqual(check_symbol(symbol, '3.0')['status'], 'CORE')

@@ -58,7 +58,7 @@ outside this small diagnostic.
 ```sh
 python3 examples/android_cases/wallpaper/tests/run_policy_tests.py
 python3 -m unittest discover -s examples/android_cases/wallpaper/tests -p 'test_*.py' -v
-python3 examples/android_cases/validate_shaders.py
+python3 examples/android_cases/validate_shaders.py  # requires glslangValidator on PATH; without it this check is NOT_RUN
 ```
 
 The plain Java helper test executes 18 assertions: missing display/HDR support,

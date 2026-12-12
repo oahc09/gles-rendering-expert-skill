@@ -3,7 +3,7 @@
 Sources are frozen by full upstream commit and SHA256 in `source-manifest.json`.
 Regenerate without network:
 
-```
+```sh
 python3 tools/coverage/build_gles_catalog.py
 python3 tools/coverage/build_egl_catalog.py
 python3 tools/coverage/check_coverage.py --root . --output /tmp/coverage-report.json

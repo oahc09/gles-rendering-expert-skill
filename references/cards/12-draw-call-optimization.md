@@ -8,7 +8,7 @@
 2. **Instancing**（GLES 3.0）：相同网格不同 transform → `glDrawArraysInstanced` / `glDrawElementsInstanced` + per-instance 属性或 UBO 数组。
 3. **Indirect Draw**（GLES 3.1）：GPU 生成 draw 参数 → `glDrawArraysIndirect` / `glDrawElementsIndirect`；配合 compute culling 实现 GPU-driven rendering。
 4. **Texture Array + Instancing** 渲染大量重复/平铺内容（地形 clipmap、植被）——少量 draw call 覆盖大量几何。
-5. **Transform Feedback**（GLES 3.0）：捕获 vertex 阶段输出到 buffer——compute 不可用时的 GPU 粒子/boids 方案。
+5. **Transform Feedback**（GLES 3.0）：捕获 vertex 阶段输出到 buffer——compute 不可用时的 GPU 粒子/boids 方案（GLES-TF-COMPUTE-CHOICE：3.1+ 按工作负载与同步合同评估 compute，TF 路径可保留）。
 6. **PBO 异步流式上传**：大型/频繁更新数据（地形高度图）用 PBO + fence 避免 stall render thread。
 7. **状态排序**：按 shader → texture → material 分组 draw call，减少状态切换。
 

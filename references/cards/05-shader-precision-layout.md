@@ -4,15 +4,15 @@
 
 ## 核心规则
 
-1. **每个 shader 第一行必须是 `#version 300 es`（或 `310 es` / `320 es`）**，之前不得有空行或注释。
-2. **Fragment shader 必须显式声明精度**：`precision mediump float;`（无默认值，缺失则编译失败）。
+1. **`#version 300 es`（或 `310 es` / `320 es`）之前只能有注释和空白**，不得有其他 token（GLSL ES 规范）；工程上 SHOULD 放第一行以免工具链差异。
+2. **P112-PRECISION：Fragment shader 的浮点声明 MUST 有精度**——用默认精度语句（如 `precision mediump float;`，fragment 无浮点默认精度）或逐声明限定；sampler 类型有默认精度。选 mediump/highp 按值域与误差预算，无普适 mediump 默认。
 3. 精度选择：
    - `highp`：顶点位置、深度、MVP 矩阵、时间累加器
    - `mediump`：纹理坐标、颜色、法线、光照方向
    - `lowp`：仅 8-bit 颜色输出（极少使用）
-4. **始终使用 `layout(location = N)`** 绑定 attribute 和 fragment output；禁止依赖 `glGetAttribLocation`。
+4. **SHOULD 使用 `layout(location = N)`** 绑定 attribute 和 fragment output；`glGetAttribLocation`/`glBindAttribLocation` 仍是合法回退。
 5. 使用 `in`/`out`（GLES 3.0+）；**禁止** `attribute`/`varying`/`gl_FragColor`/`texture2D()`。
-6. Fragment 优化：避免 divergent branch（用 `mix`/`step`/`smoothstep`）；循环用常量上界；尽量用内置函数。
+6. Fragment 优化（CONDITIONAL）：divergent branch 与 `mix`/`step`/`smoothstep` 无分支写法须在目标 GPU 实测比较——无分支可能两路都算，一致分支可跳过昂贵路径；循环用常量上界；尽量用内置函数。
 7. 可移到 vertex shader 或 CPU 的计算不要留在 fragment shader（per-pixel 成本最高）。
 
 ## 代码模式

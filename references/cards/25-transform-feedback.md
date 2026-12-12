@@ -10,7 +10,7 @@
 4. 纯计算用途开 `GL_RASTERIZER_DISCARD`；需要边更新边渲染则不开。
 5. 可变输出（GS 放大）用 `GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN` 查询写入的图元数（注意：图元数 ≠ 顶点数）。
 6. **Ping-pong 双缓冲**做迭代模拟；同一次 feedback 会话禁止读写同一段缓冲。缓冲尺寸按最坏情况（`max_vertices` 放大）分配。
-7. **GLES 3.1+ 优先评估 compute shader**（随机访问/原子/共享内存）；TF 保留给 3.0 兼容或输出直接进 draw 的零拷贝场景（ARM SDK Boids 模式）。
+7. **GLES-TF-COMPUTE-CHOICE：GLES 3.1+ 按工作负载与同步合同评估 compute shader**（随机访问/原子/共享内存）；TF 保留给 3.0 兼容或输出直接进 draw 的零拷贝场景（ARM SDK Boids 模式）。
 8. ES 没有 `glGetBufferSubData`——CPU 回读用 fence + `glMapBufferRange(..., GL_MAP_READ_BIT)`。
 9. TBDR 上 TF 只消耗顶点处理 + 缓冲写带宽，**无 tile 流量**。
 
@@ -38,7 +38,7 @@ std::swap(vaoA, vaoB); std::swap(bufA, bufB);  // 下一帧反向
 | 陷阱 | 后果 | 修正 |
 |:-----|:-----|:-----|
 | 链接后才调 `glTransformFeedbackVaryings` | varyings 不被捕获 | 链接前声明，重新链接 |
-| feedback 缓冲按当前粒子数分配 | GS 放大时 `INVALID_OPERATION` | 按最坏情况分配 |
+| feedback 缓冲按当前粒子数分配 | GS 放大时超出部分被丢弃/结果未定义 | 按最坏情况分配并用 primitives-written 查询核对 |
 | `glBeginTransformFeedback` mode 与 GS 输出不符 | 报错 | 匹配 `triangle_strip` → `GL_TRIANGLES` 等 |
 | 同缓冲读写同会话 | 未定义结果 | ping-pong 双缓冲 |
 | 用 `glGetBufferSubData` 回读 | ES 无此函数，编译失败 | `glMapBufferRange` + fence |
