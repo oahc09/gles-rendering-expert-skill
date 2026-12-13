@@ -35,6 +35,8 @@ Each collector exited0; each integrated default-suite CLI exited0 with `HOST_ROU
 
 Only fixed full-coverage4×4 analytic planes, independent straight RGBA, transparent-black background and supported software GLES paths are covered. Complete depths come from this trusted fixture definition, not arbitrary scene capture. No claim of universal mesh/provenance verification, mobile bandwidth win, dynamic-scene correctness, device/provider acceptance or complete W7/W8 closure. Existing sorted fallback remains unavailable for ties/crossings unless the separately validated peel path and actual budget meet the request.
 
+`DRIVER_CONFIG.json` and `NEW_RESULT_DIRECTORY` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
 ```sh
 python3 benchmarks/coverage/transparency-routing/run.py --config DRIVER_CONFIG.json --output NEW_RESULT_DIRECTORY
 # Optional --requests JSON must contain only supported registered request objects.

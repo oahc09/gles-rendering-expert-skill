@@ -53,7 +53,7 @@ if (p) {
 |:-----|:-----|:-----|
 | 渲染循环中 `glFinish()` | CPU/GPU 完全串行 | `glFenceSync` + timeout |
 | Compute dispatch 后直接 draw | 读旧数据 | `glMemoryBarrier` 匹配读取方式 |
-| `glMemoryBarrier(GL_ALL_BARRIER_BITS)` 滥用 | 过度同步，TBDR tile flush | 精确指定 bit；同像素用 ByRegion |
+| `glMemoryBarrier(GL_ALL_BARRIER_BITS)` 滥用 | 过度同步，可能 tile flush | 精确指定 bit；ByRegion 仅 CONDITIONAL（见规则 6） |
 | 每帧 `glBufferData` 更新同一 buffer 不 orphan | CPU 等 GPU 用完旧数据 | orphan 或 triple-buffer |
 | `glReadPixels` 到 CPU 指针 | 全管线 stall | PBO 异步 |
 

@@ -4,7 +4,7 @@
 
 ## 软件复现
 
-在 Linux 或 WSL 的仓库根目录执行。使用新证据目录，准备与已有回放相同的 Mesa 与锁定 ANGLE 配置。下面的命令复用现有实验入口。
+在 Linux 或 WSL 的仓库根目录执行。使用新证据目录，准备与已有回放相同的 Mesa 与锁定 ANGLE 配置。下面的命令复用现有实验入口。将 `/path/to/locked-angle.json` 替换为已锁定的 ANGLE 配置路径（占位符，仓库内无此文件）。
 
 ~~~sh
 export EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
@@ -16,10 +16,10 @@ done
 python benchmarks/workflow/strategies.py --config /path/to/locked-angle.json --strategy coherent-framebuffer-fetch --expect HOST_PASS --output "$out/coherent-framebuffer-fetch.json"
 python benchmarks/workflow/strategies.py --config docs/v1.1.3/mesa-linux.json --strategy texture-mip-selection --case glyph --expect QUALITY_FAIL --output "$out/glyph.json"
 python benchmarks/workflow/strategies.py --config docs/v1.1.3/mesa-linux.json --composition --expect HOST_PASS --output "$out/composition.json"
-GLES_FENCE_TEST_CONFIG=docs/v1.1.3/mesa-linux.json GLES_FENCE_TEST_ARTIFACTS="$out/fence" +  python -m unittest discover -s benchmarks/workflow -p check_fence_receipt.py
+GLES_FENCE_TEST_CONFIG=docs/v1.1.3/mesa-linux.json GLES_FENCE_TEST_ARTIFACTS="$out/fence" python -m unittest discover -s benchmarks/workflow -p check_fence_receipt.py
 ~~~
 
-从一份原始回执创建绑定、重算建议，再用独立的经验数据库验证反馈。选择 `glyph.json` 可复现画质拒绝；将它换为 `fence/null.json` 或 `fence/fallback.json` 可复核实际回退状态。
+在同一 shell 会话中（沿用上文的 `$out`；新会话须先重新设置 `out`），从一份原始回执创建绑定、重算建议，再用独立的经验数据库验证反馈。选择 `glyph.json` 可复现画质拒绝；将它换为 `fence/null.json` 或 `fence/fallback.json` 可复核实际回退状态。
 
 ~~~sh
 python tools/advisor_evidence.py bind glyph.json "$out/glyph-binding.json" --root "$out"

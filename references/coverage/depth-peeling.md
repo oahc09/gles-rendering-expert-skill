@@ -44,6 +44,8 @@ Allocation is20bytes/pixel: two*(color4+depth4)+accumulator4, excluding driver o
 
 Finite full-coverage primitives only: no clipping, opaque occlusion, texture cutouts, MSAA per-sample ordering, refraction, arbitrary dynamic mesh bounds or context loss. Physical devices, SDK deployment and provider evaluation remain NOT_RUN. Quantized ties are rejected rather than assigned an unjustified order. Global sorted-alpha is not substituted when crossing order is unknown.
 
+`DRIVER_CONFIG.json` and `REPORT.json` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
 ```sh
 python3 benchmarks/coverage/depth-peeling/run.py --config DRIVER_CONFIG.json --output REPORT.json
 python3 -m unittest discover -s benchmarks/coverage/depth-peeling -p 'test_*.py' -v

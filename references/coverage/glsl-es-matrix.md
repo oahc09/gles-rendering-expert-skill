@@ -23,9 +23,9 @@ marked runtime-tested. Overall ANGLE result isPARTIAL and CLI exits nonzero;
 Mesa isHOST_PASS. This does not claim all language features/extensions tested.
 No model/provider/device performance evidence is produced.
 
-Run with a trusted installed compiler and existing driver config:
+Run with a trusted installed compiler and existing driver config (`DRIVER_JSON` and `REPORT_JSON` are placeholders for that config and a new report path):
 
-```
+```sh
 python3 tools/coverage/verify_glsl.py --config DRIVER_JSON --output REPORT_JSON
 python3 -m unittest discover -s benchmarks/coverage/glsl -v
 ```

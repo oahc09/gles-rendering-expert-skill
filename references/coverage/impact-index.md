@@ -1,6 +1,6 @@
 # Finite W8/W11 change impact
 
-Run `python3 tools/coverage/change_impact.py --date YYYY-MM-DD --output REPORT.json`; tests `python3 -m unittest discover -s tools/coverage -p test_change_impact.py -v`.
+Run `python3 tools/coverage/change_impact.py --date YYYY-MM-DD --output REPORT.json` (replace `YYYY-MM-DD` and `REPORT.json` with the review date and a new report path); tests `python3 -m unittest discover -s tools/coverage -p test_change_impact.py -v`.
 
 The fixed index covers exactly the current source-ledger's four candidate records and runtime-links' eight receipts. Candidates link their cited source-review evidence to candidate and declared rule/example/test targets; runtime collector/report files feed their receipt. This is declared provenance, not automatically inferred code dependency. Four null rule links remain UNLINKED; questionable historic candidate example/test associations are preserved for review, not silently “fixed” or adopted.
 

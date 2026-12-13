@@ -29,7 +29,9 @@ GBM/Wayland/X11 native windows, real context reset and platform native image pat
 remain NOT_RUN/BLOCKED_BY_HARDWARE. Existing platform modules may be reused later;
 this finite host demo does not pretend to supply missing devices/build artifacts.
 
-```
+`DRIVER_JSON` and `REPORT_JSON` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
+```sh
 python3 examples/closure/egl-lifecycle/run.py --config DRIVER_JSON --output REPORT_JSON
 python3 -m unittest discover -s benchmarks/coverage/egl -v
 ```

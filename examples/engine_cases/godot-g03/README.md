@@ -2,7 +2,7 @@
 
 固定 Godot 4.5.1 stable（`f62fdbde15035c5576dad93e586201f4d41ef0cb`），场景和网格均由仓库内 GDScript 生成，使用项目软件许可证。Linux 官方 x86_64 ZIP 的 SHA-512 为 `5bccbed65a94b82c7c319fdb15719ee8113a6e503976cc54e16f1c61fe95f3d74e5e40b8449b5bb89ff7f424574c20af01a4f5ef08b389e4dc338b245185b0b9`。 [官方版本](https://github.com/godotengine/godot/releases/tag/4.5.1-stable)
 
-在可用的 X11 会话里运行。将回执写到源码树外的已存在目录。
+在可用的 X11 会话里运行，`godot` 须为 PATH 上已安装的上述 Godot 4.5.1 stable 可执行文件。将回执写到源码树外的已存在目录。
 
 ```sh
 godot --path examples/engine_cases/godot-g03 --display-driver x11 \
@@ -16,7 +16,7 @@ godot --path examples/engine_cases/godot-g03 --display-driver x11 \
 
 ## Android 模拟器复现
 
-使用 Godot 4.5.1 官方 APK 调试模板，配置 Godot 的 Android SDK、JDK 和调试签名。仓库中的 `Android Emulator G03` preset 只打包 x86_64，并在应用私有目录写出回执与四张 640×360 视口读回。 [官方 Android 导出说明](https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_android.html) · [官方导出模板](https://github.com/godotengine/godot-builds/releases/tag/4.5.1-stable)
+使用 Godot 4.5.1 官方 APK 调试模板，配置 Godot 的 Android SDK、JDK 和调试签名。仓库中的 `Android Emulator G03` preset 只打包 x86_64，并在应用私有目录写出回执与四张 640×360 视口读回。将下例 `emulator-5554` 替换为实际 AVD 序列号。 [官方 Android 导出说明](https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_android.html) · [官方导出模板](https://github.com/godotengine/godot-builds/releases/tag/4.5.1-stable)
 
 ```sh
 godot --headless --path examples/engine_cases/godot-g03 --editor --import

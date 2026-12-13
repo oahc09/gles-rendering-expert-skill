@@ -6,7 +6,7 @@
 
 1. **3.1 核心路径**：compute 每元素写/清零独立的 indirect 槽，绑定 `GL_DRAW_INDIRECT_BUFFER` 后按固定偏移分别调用 `glDrawArraysIndirect`（索引版 `glDrawElementsIndirect`），不回读可见性。仅在当前 context 支持 `GL_EXT_multi_draw_indirect` 且成功加载带 `EXT` 后缀的入口时合并提交；否则保留核心循环。
 2. **按消费者选择 barrier**：indirect 参数用 `GL_COMMAND_BARRIER_BIT`；compute 还写了随后读取的 vertex 属性或 SSBO 时，再加 `GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT` 或 `GL_SHADER_STORAGE_BARRIER_BIT`。
-3. **遮挡剔除是最后手段**：occlusion query 强制提前 resolve samples → TBDR tile flush。用 `GL_ANY_SAMPLES_PASSED_CONSERVATIVE`，只测粗簇不测单对象，接受 1 帧延迟；用 `GL_QUERY_RESULT_AVAILABLE` 延后读取，禁阻塞读 `GL_QUERY_RESULT`。
+3. **遮挡剔除是最后手段**：occlusion query 可能强制提前 resolve samples → TBDR tile flush（随实现变化）。用 `GL_ANY_SAMPLES_PASSED_CONSERVATIVE`，只测粗簇不测单对象，接受 1 帧延迟；用 `GL_QUERY_RESULT_AVAILABLE` 延后读取，禁阻塞读 `GL_QUERY_RESULT`。
 4. **层级深度优于遮挡查询**：depth-only 用户 FBO 用 `glDrawBuffers(1, &none)` 和 `glReadBuffer(GL_NONE)`，检查完整性；保留深度纹理直至 Hi-Z 消费结束。
 5. **视锥 6 平面入 UBO**（归一化 vec4）；per-instance 做球测试 `dot(plane,center) >= -radius`，不用 AABB。
 6. **稳定性优先于最优性**：LOD/剔除决策留滞回带；帧间一致的输出缓冲排序比多剔 5% 更重要。
@@ -22,7 +22,7 @@
 layout(local_size_x = 64) in;
 
 struct Batch { vec4 sphere;        // xyz = center, w = radius
-               uvec2 range; };     // first, count in the shared static VB
+               uvec2 range; };     // first, count; std430 stride = 32 B, host 布局须一致
 
 layout(std140, binding = 0) uniform Frustum { vec4 planes[6]; };
 layout(std430, binding = 1) readonly buffer Batches { Batch items[]; } u_Batch;

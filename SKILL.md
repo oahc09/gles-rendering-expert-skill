@@ -21,7 +21,7 @@ Your mission is to generate production-grade, bandwidth-optimized rendering code
 
 ## Start here
 
-Use the [task index](references/skill-index.json) to choose references by intent. With Python, run `python tools/gles.py route G04` or `python tools/gles.py check --api 3.0 --symbol glVertexAttribPointer`. Without tools, follow the relevant links below and report runtime checks as `NOT_RUN`. For current work and acceptance limits, open the [v1.1.5 execution status](docs/v1.1.5/execution-status.md).
+Use the [task index](references/skill-index.json) to choose references by intent. With Python, from the skill root, run `python tools/gles.py route G04` or `python tools/gles.py check --api 3.0 --symbol glVertexAttribPointer`. Without tools, follow the relevant links below and report runtime checks as `NOT_RUN`. For current work and acceptance limits, open the [v1.1.5 execution status](docs/v1.1.5/execution-status.md).
 
 | Task | Open first |
 | --- | --- |
@@ -81,11 +81,11 @@ Treat static checks, software runs, device measurements, calibrated display evid
 - Use high precision for position math when its range/error budget requires it; texture coordinates, colors and normals require their own error bounds (P112-PRECISION).
 
 ### Shader Best Practices
-- Use `layout(location = N)` qualifiers for all vertex attributes and fragment outputs.
+- **CONDITIONAL (GLSL ES 3.00+)**: use `layout(location = N)` for vertex attributes and fragment outputs where the target version supports it; ES 2.0/GLSL ES 1.00 uses `glBindAttribLocation` and has no fragment-output locations.
 - Prefer UBOs (`uniform block`) over large uniform arrays for structured data.
-- Use SSBOs (`shader storage buffer`) only in GLES 3.1+ compute or advanced pipelines.
+- Use SSBOs (`shader storage buffer`) only in GLES 3.1+ (compute and, where `MAX_FRAGMENT_SHADER_STORAGE_BLOCKS` permits, fragment/vertex stages); probe per-stage limits instead of assuming compute-only.
 - **CONDITIONAL**: compare branches against `mix`/`step` on the target GPU; branchless code may evaluate both expensive paths, whereas a coherent branch can skip work. Preserve derivative and numerical correctness.
-- Minimize texture fetches in loops; unroll where possible with `#pragma unroll` or constant loop bounds.
+- Minimize texture fetches in loops; prefer constant loop bounds; `#pragma unroll` is non-standard in GLSL ES and only usable where the target compiler documents it.
 - Declare `const` for compile-time constants to enable compiler folding.
 
 ---
@@ -109,7 +109,7 @@ Mobile GPUs (Mali, Adreno, PowerVR) use **Tile-Based Deferred Rendering**. Each 
 - Avoid frequent FBO switches mid-frame; batch draws by render target to minimize Tile flushes.
 
 ### Subpass & Framebuffer Fetch Optimization
-- For deferred shading or multi-pass algorithms on mobile, prefer `GL_EXT_shader_framebuffer_fetch` (or `GL_ARM_shader_framebuffer_fetch`) to read previous pass fragment data directly from Tile Memory — eliminating G-Buffer DRAM round-trips.
+- **CONDITIONAL**: for deferred shading or multi-pass algorithms on mobile, if `GL_EXT_shader_framebuffer_fetch` (or `GL_ARM_shader_framebuffer_fetch`) is advertised at runtime, it can read previous pass fragment data from tile memory and avoid G-Buffer DRAM round-trips; otherwise fall back to MRT/texture passes. Never assume the extension from vendor alone.
 - On GLES 3.2 devices with Vulkan-backed drivers, the driver may expose subpass-like behaviour internally; however, OpenGL ES does **not** have an explicit subpass API — use framebuffer fetch or PLS extensions to achieve tile-local data reuse.
 
 ### Draw Call & Batching
@@ -125,7 +125,7 @@ All three mobile vendors are tile-based — the TBDR rules above apply to all of
 
 | Vendor | Key invariants | Deep-dive |
 |:---|:---|:---|
-| **ARM Mali** (incl. Immortalis-G720/G925) | PLS for on-chip G-Buffer (~128-bit budget, packed formats; fallback: framebuffer fetch → MRT+invalidate); `GL_OVR_multiview2` stereo; compute: `memoryBarrierShared()` before `barrier()`; ASTC over ETC2; 4x MSAA on-tile is cheap (cost varies by gen) | `references/rules/mali-arm-best-practices.md` |
+| **ARM Mali** (incl. Immortalis-G720/G925) | PLS for on-chip G-Buffer (~128-bit budget, packed formats; fallback: framebuffer fetch → MRT+invalidate); `GL_OVR_multiview2` stereo; compute: shared-memory writes must be visible before `barrier()` consumers read them (`memoryBarrierShared()` before `barrier()` is a common idiom, not a universal MUST); ASTC over ETC2; 4x MSAA on-tile is cheap (cost varies by gen) | `references/rules/mali-arm-best-practices.md` |
 | **Qualcomm Adreno** (incl. 8xx) | Eliminate GMEM loads/stores (clear at start, invalidate transient at end; exceptions for retained content); compare supported `EXT_multisampled_render_to_texture` with legal core blit resolve; `QCOM_shading_rate` VRS; never break LRZ (front-to-back, no `discard`/`gl_FragDepth`) | `references/rules/adreno/` |
 | **Imagination PowerVR** (incl. Series 12XE) | HSR can remove hidden opaque fragments; start with single-pass and measure alternatives when justified; avoid `discard`/alpha test (defeats HSR); HSR+PLS deferred; `IMG_framebuffer_downsample`; bound geometry to avoid SPM partial renders | `references/rules/powervr/` |
 

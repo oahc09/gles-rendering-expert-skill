@@ -1,205 +1,1359 @@
 {
-  "strategy_ids": ["discard-dead-attachment", "fence-ring-reuse", "texture-mip-selection", "resolve-msaa-once", "compute-to-fragment", "coherent-framebuffer-fetch"],
+  "strategy_ids": [
+    "discard-dead-attachment",
+    "fence-ring-reuse",
+    "texture-mip-selection",
+    "resolve-msaa-once",
+    "compute-to-fragment",
+    "coherent-framebuffer-fetch"
+  ],
   "modes": {
-    "route": ["references/cards/README.md"],
-    "check": ["references/coverage/source-manifest.json", "references/cards/01-api-version-constraints.md"],
-    "diagnose": ["docs/v1.1.3/README.md", "benchmarks/traces/README.md"],
-    "design": ["references/cards/README.md"],
-    "optimize": ["benchmarks/device_lab/README.md", "docs/v1.1.4/energy-measurement.md", "tools/advisor_evidence.py"],
-    "experience": ["docs/v1.1.3/README.md", "tools/experience_cases.py", "docs/v1.1.5/engine-business.md"],
-    "verify": ["docs/v1.1.5/execution-status.md"],
-    "doctor": ["benchmarks/device_lab/README.md"]
+    "route": [
+      "references/cards/README.md"
+    ],
+    "check": [
+      "references/coverage/source-manifest.json",
+      "references/cards/01-api-version-constraints.md"
+    ],
+    "diagnose": [
+      "docs/v1.1.3/README.md",
+      "benchmarks/traces/README.md"
+    ],
+    "design": [
+      "references/cards/README.md"
+    ],
+    "optimize": [
+      "benchmarks/device_lab/README.md",
+      "docs/v1.1.4/energy-measurement.md",
+      "tools/advisor_evidence.py"
+    ],
+    "experience": [
+      "docs/v1.1.3/README.md",
+      "tools/experience_cases.py",
+      "docs/v1.1.5/engine-business.md"
+    ],
+    "verify": [
+      "docs/v1.1.5/execution-status.md"
+    ],
+    "doctor": [
+      "benchmarks/device_lab/README.md"
+    ]
   },
   "rules": {
     "GLES-API-VERTEX-INPUT": {
       "kind": "normative",
       "reference": "references/cards/01-api-version-constraints.md",
       "source": "https://registry.khronos.org/OpenGL/specs/es/3.0/es_spec_3.0.pdf",
-      "checks": ["benchmarks/workflow/strategy_render.py", "tools/test_v115_routes.py"]
+      "checks": [
+        "benchmarks/workflow/strategy_render.py",
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "顶点输入规则",
+        "vertex input rule",
+        "立即模式禁用",
+        "glVertex3f 禁用"
+      ]
     },
     "GLES-BACKEND-SCOPE": {
       "kind": "evidence",
       "reference": "references/rules/translation-layer-gles.md",
       "source": "https://github.com/google/angle/blob/main/doc/DevSetup.md",
-      "checks": ["tools/test_v115_routes.py"]
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "后端证据范围",
+        "backend evidence scope",
+        "软件后端证据"
+      ]
     },
     "GLES-WINDOWS-CONTEXT": {
       "kind": "normative",
       "reference": "references/rules/windows-platform.md",
       "source": "https://github.com/google/angle/blob/main/doc/DevSetup.md",
-      "checks": ["tools/test_v115_routes.py"]
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "windows 上下文规则",
+        "wgl 禁用",
+        "windows context rule"
+      ]
     },
     "GLES-TF-COMPUTE-CHOICE": {
       "kind": "conditional",
       "reference": "references/rules/transform-feedback.md",
       "source": "https://registry.khronos.org/OpenGL/specs/es/3.1/es_spec_3.1.pdf",
-      "checks": ["tools/test_v115_routes.py"]
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "变换反馈与计算选择",
+        "tf compute choice"
+      ]
+    },
+    "GLES-TBDR-ATTACHMENT": {
+      "kind": "conditional",
+      "reference": "references/rules/tbdr-bandwidth-rules.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "tbdr 附件规则",
+        "attachment liveness",
+        "附件存活",
+        "invalidate 规则"
+      ]
+    },
+    "GLES-PRECISION": {
+      "kind": "normative",
+      "reference": "references/rules/glsl-es-optimization.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "精度规则",
+        "precision rule",
+        "fragment 精度规则"
+      ]
+    },
+    "GLES-EGL-LIFECYCLE": {
+      "kind": "normative",
+      "reference": "references/rules/egl-and-context.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "egl 生命周期规则",
+        "context 销毁规则",
+        "egl lifecycle rule"
+      ]
+    },
+    "GLES-MALI-PLS": {
+      "kind": "conditional",
+      "reference": "references/rules/mali-arm-best-practices.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "mali 规则",
+        "mali pls 规则",
+        "arm gpu 规则"
+      ]
+    },
+    "GLES-ADRENO-GMEM": {
+      "kind": "conditional",
+      "reference": "references/cards/14-adreno-gmem-vrs-lrz.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "adreno 规则",
+        "gmem 规则",
+        "lrz 规则"
+      ]
+    },
+    "GLES-POWERVR-HSR": {
+      "kind": "conditional",
+      "reference": "references/cards/16-powervr-hsr-img-extensions.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "powervr 规则",
+        "hsr 规则"
+      ]
+    },
+    "GLES-ANDROID-INTEROP": {
+      "kind": "conditional",
+      "reference": "references/rules/android-interoperability.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "android 互操作规则",
+        "external oes 规则",
+        "ahardwarebuffer 规则"
+      ]
+    },
+    "GLES-FRAME-PACING": {
+      "kind": "conditional",
+      "reference": "references/rules/frame-pacing.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "帧节奏规则",
+        "frame pacing rule",
+        "swappy 规则"
+      ]
+    },
+    "GLES-HDR-DISPLAY": {
+      "kind": "conditional",
+      "reference": "references/rules/hdr-and-display.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "hdr 规则",
+        "dataspace 规则"
+      ]
+    },
+    "GLES-PROFILING-EVIDENCE": {
+      "kind": "evidence",
+      "reference": "references/rules/profiling-tools.md",
+      "source": "references/skill-index.json",
+      "checks": [
+        "tools/test_v115_routes.py"
+      ],
+      "aliases": [
+        "性能证据规则",
+        "profiling evidence",
+        "真机测量规则"
+      ]
     }
   },
   "scenarios": {
     "g01": {
-      "aliases": ["壁纸", "live wallpaper", "wallpaperservice"],
-      "required_refs": ["examples/android_cases/wallpaper/README.md"],
-      "evidence_needed": ["per-Engine identity", "surface and context generations", "visibility and frame timeline", "FD and memory samples"]
+      "aliases": [
+        "壁纸",
+        "live wallpaper",
+        "wallpaperservice",
+        "live wallpaper service",
+        "系统壁纸",
+        "多实例壁纸",
+        "wallpaper engine"
+      ],
+      "required_refs": [
+        "examples/android_cases/wallpaper/README.md"
+      ],
+      "evidence_needed": [
+        "per-Engine identity",
+        "surface and context generations",
+        "visibility and frame timeline",
+        "FD and memory samples"
+      ]
     },
     "g02": {
-      "aliases": ["商城", "cocos", "商品列表"],
-      "required_refs": ["docs/v1.1.5/engine-business.md"],
-      "evidence_needed": ["Cocos native build", "mask, picking and batching trace", "licensed storefront assets"]
+      "aliases": [
+        "商城",
+        "cocos",
+        "商品列表",
+        "cocos 商城",
+        "商城 ui",
+        "storefront ui",
+        "商品卡片列表"
+      ],
+      "required_refs": [
+        "docs/v1.1.5/engine-business.md"
+      ],
+      "evidence_needed": [
+        "Cocos native build",
+        "mask, picking and batching trace",
+        "licensed storefront assets"
+      ]
     },
     "g03": {
-      "aliases": ["godot", "战斗", "multimesh"],
-      "required_refs": ["examples/engine_cases/godot-g03/README.md"],
-      "evidence_needed": ["engine identity", "fixed frame readbacks", "wrong-driver negative"]
+      "aliases": [
+        "godot",
+        "战斗",
+        "multimesh",
+        "godot 战斗",
+        "godot battle",
+        "战斗回放"
+      ],
+      "required_refs": [
+        "examples/engine_cases/godot-g03/README.md"
+      ],
+      "evidence_needed": [
+        "engine identity",
+        "fixed frame readbacks",
+        "wrong-driver negative"
+      ]
     },
     "g04": {
-      "aliases": ["异步资源切换", "迟到回调", "resource switch"],
-      "required_refs": ["examples/android_cases/resource-switch/README.md"],
+      "aliases": [
+        "异步资源切换",
+        "迟到回调",
+        "resource switch",
+        "异步加载切换",
+        "late callback",
+        "资源热切换",
+        "stale callback"
+      ],
+      "required_refs": [
+        "examples/android_cases/resource-switch/README.md"
+      ],
       "verifier": "examples/android_cases/resource-switch/verify-g04.py",
       "replayer": "examples/android_cases/resource-switch/replay-g04.py",
-      "evidence_needed": ["host decoder test", "installed APK hash", "G04Resource trace", "API 37 AVD identity", "preview screenshots"]
+      "evidence_needed": [
+        "host decoder test",
+        "installed APK hash",
+        "G04Resource trace",
+        "API 37 AVD identity",
+        "preview screenshots"
+      ]
     },
     "g05": {
-      "aliases": ["相机双输出", "视频双输出", "camera2", "media dual"],
-      "required_refs": ["examples/android_cases/media-dual/README.md"],
-      "evidence_needed": ["build and installed APK identity", "Camera2 and decoder logs", "MP4 files", "Android and host readback"]
+      "aliases": [
+        "相机双输出",
+        "视频双输出",
+        "camera2",
+        "media dual",
+        "camera dual output",
+        "预览加编码",
+        "双路输出",
+        "preview and encode"
+      ],
+      "required_refs": [
+        "examples/android_cases/media-dual/README.md"
+      ],
+      "evidence_needed": [
+        "build and installed APK identity",
+        "Camera2 and decoder logs",
+        "MP4 files",
+        "Android and host readback"
+      ]
     },
     "g06": {
-      "aliases": ["filament", "pbr 展示", "模型查看"],
-      "required_refs": ["examples/engine_cases/filament-g06/README.md"],
-      "evidence_needed": ["pinned AAR and installed APK", "thumbnail readbacks", "fallback and SwapChain lifecycle"]
+      "aliases": [
+        "filament",
+        "pbr 展示",
+        "模型查看",
+        "filament 查看器",
+        "pbr viewer",
+        "商品 3d 查看",
+        "model viewer"
+      ],
+      "required_refs": [
+        "examples/engine_cases/filament-g06/README.md"
+      ],
+      "evidence_needed": [
+        "pinned AAR and installed APK",
+        "thumbnail readbacks",
+        "fallback and SwapChain lifecycle"
+      ]
     },
     "g07": {
-      "aliases": ["unity urp", "rendererfeature", "玻璃水体"],
-      "required_refs": ["docs/v1.1.5/engine-business.md"],
-      "evidence_needed": ["Unity URP GLES build", "frame graph and resize captures", "host state restoration"]
+      "aliases": [
+        "unity urp",
+        "rendererfeature",
+        "玻璃水体",
+        "unity 玻璃",
+        "urp 水体",
+        "renderer feature",
+        "unity postfx"
+      ],
+      "required_refs": [
+        "docs/v1.1.5/engine-business.md"
+      ],
+      "evidence_needed": [
+        "Unity URP GLES build",
+        "frame graph and resize captures",
+        "host state restoration"
+      ]
     },
     "g08": {
-      "aliases": ["text3d", "动态字形", "glyph atlas"],
-      "required_refs": ["docs/v1.1.5/engine-business.md"],
-      "evidence_needed": ["licensed font", "atlas reuse, extrusion and degenerate geometry evidence"]
+      "aliases": [
+        "text3d",
+        "动态字形",
+        "glyph atlas",
+        "text 3d",
+        "动态字体图集",
+        "glyph cache",
+        "立体文字"
+      ],
+      "required_refs": [
+        "docs/v1.1.5/engine-business.md"
+      ],
+      "evidence_needed": [
+        "licensed font",
+        "atlas reuse, extrusion and degenerate geometry evidence"
+      ]
     }
   },
   "work_orders": {
     "b01": {
       "name": "壁纸",
-      "scenarios": ["g01"],
+      "scenarios": [
+        "g01"
+      ],
       "work_packages": [],
-      "acceptance": "多实例生命周期、预览/可见/resize、恢复、独立释放"
+      "acceptance": "多实例生命周期、预览/可见/resize、恢复、独立释放",
+      "aliases": [
+        "wallpaper lifecycle",
+        "壁纸生命周期工单"
+      ]
     },
     "b02": {
       "name": "商城/UI+3D",
-      "scenarios": ["g02", "g08"],
+      "scenarios": [
+        "g02",
+        "g08"
+      ],
       "work_packages": [],
-      "acceptance": "遮罩、列表、头像、点击、文字与批次原因"
+      "acceptance": "遮罩、列表、头像、点击、文字与批次原因",
+      "aliases": [
+        "storefront work order",
+        "商城工单"
+      ]
     },
     "b03": {
       "name": "战斗",
-      "scenarios": ["g03"],
+      "scenarios": [
+        "g03"
+      ],
       "work_packages": [],
-      "acceptance": "角色/粒子固定回放、更新/提交成本、玩法提示不退化"
+      "acceptance": "角色/粒子固定回放、更新/提交成本、玩法提示不退化",
+      "aliases": [
+        "battle work order",
+        "战斗工单"
+      ]
     },
     "b04": {
       "name": "启动/加载",
-      "scenarios": ["g04"],
+      "scenarios": [
+        "g04"
+      ],
       "work_packages": [],
-      "acceptance": "冷暖首帧、shader 首用、A/B 切换、取消与坏资产"
+      "acceptance": "冷暖首帧、shader 首用、A/B 切换、取消与坏资产",
+      "aliases": [
+        "startup loading",
+        "启动加载工单",
+        "冷启动首帧"
+      ]
     },
     "b05": {
       "name": "相机/视频",
-      "scenarios": ["g05"],
+      "scenarios": [
+        "g05"
+      ],
       "work_packages": [],
-      "acceptance": "两种输入、预览+编码、PTS/EOS、背压和输出回读"
+      "acceptance": "两种输入、预览+编码、PTS/EOS、背压和输出回读",
+      "aliases": [
+        "camera video work order",
+        "相机视频工单"
+      ]
     },
     "b06": {
       "name": "PBR 展示",
-      "scenarios": ["g06"],
+      "scenarios": [
+        "g06"
+      ],
       "work_packages": [],
-      "acceptance": "资产→材质/纹理语义、灯光、颜色、alpha、实例释放"
+      "acceptance": "资产→材质/纹理语义、灯光、颜色、alpha、实例释放",
+      "aliases": [
+        "pbr showcase",
+        "pbr 展示工单"
+      ]
     },
     "b07": {
       "name": "水体/玻璃",
-      "scenarios": ["g07"],
+      "scenarios": [
+        "g07"
+      ],
       "work_packages": [],
-      "acceptance": "多 pass 依赖、首帧/resize、透明重叠与质量档"
+      "acceptance": "多 pass 依赖、首帧/resize、透明重叠与质量档",
+      "aliases": [
+        "water glass work order",
+        "水体玻璃工单"
+      ]
     },
     "b08": {
       "name": "字体/Text3D",
-      "scenarios": ["g08"],
+      "scenarios": [
+        "g08"
+      ],
       "work_packages": [],
-      "acceptance": "动态字形、atlas 预算、孔洞/挤出/法线和异常控制"
+      "acceptance": "动态字形、atlas 预算、孔洞/挤出/法线和异常控制",
+      "aliases": [
+        "font text3d work order",
+        "字体工单"
+      ]
     },
     "b09": {
       "name": "实例绘制",
-      "scenarios": ["g03"],
+      "scenarios": [
+        "g03"
+      ],
       "work_packages": [],
-      "acceptance": "零实例、扩容、bounds/裁剪、属性更新与合法 indirect 分支"
+      "acceptance": "零实例、扩容、bounds/裁剪、属性更新与合法 indirect 分支",
+      "aliases": [
+        "instanced drawing",
+        "实例绘制工单"
+      ]
     },
     "b10": {
       "name": "灯光/阴影",
-      "scenarios": ["g03", "g06"],
+      "scenarios": [
+        "g03",
+        "g06"
+      ],
       "work_packages": [],
-      "acceptance": "局部灯限制、mesh 分配、阴影边界、烘焙/分块候选"
+      "acceptance": "局部灯限制、mesh 分配、阴影边界、烘焙/分块候选",
+      "aliases": [
+        "lighting shadow work order",
+        "灯光阴影工单"
+      ]
     },
     "b11": {
       "name": "嵌套遮罩/玻璃 UI",
-      "scenarios": ["g02", "g07", "g08"],
+      "scenarios": [
+        "g02",
+        "g07",
+        "g08"
+      ],
       "work_packages": [],
-      "acceptance": "stencil/alpha/blur 输入、裁剪层级、可读性和点击"
+      "acceptance": "stencil/alpha/blur 输入、裁剪层级、可读性和点击",
+      "aliases": [
+        "nested mask glass ui",
+        "嵌套遮罩工单"
+      ]
     },
     "b12": {
       "name": "URP 后处理",
-      "scenarios": ["g07"],
+      "scenarios": [
+        "g07"
+      ],
       "work_packages": [],
-      "acceptance": "RendererFeature/RenderGraph 输入、相机、开关、resize 和 copy 用途"
+      "acceptance": "RendererFeature/RenderGraph 输入、相机、开关、resize 和 copy 用途",
+      "aliases": [
+        "urp postfx work order",
+        "urp 后处理工单"
+      ]
     },
     "b13": {
       "name": "透明/3DGS",
-      "scenarios": ["g07"],
+      "scenarios": [
+        "g07"
+      ],
       "work_packages": [],
-      "acceptance": "已承诺透明/OIT/有限 Gaussian 路径的排序、读写与质量控制；不扩成通用重建系统"
+      "acceptance": "已承诺透明/OIT/有限 Gaussian 路径的排序、读写与质量控制；不扩成通用重建系统",
+      "aliases": [
+        "transparency 3dgs",
+        "透明工单",
+        "gaussian splatting 透明"
+      ]
     },
     "b14": {
       "name": "长时/热状态",
-      "scenarios": ["g01", "g03", "g06"],
+      "scenarios": [
+        "g01",
+        "g03",
+        "g06"
+      ],
       "work_packages": [],
-      "acceptance": "原定 10/30 分钟、帧节奏、切档频率、隐藏和恢复；功耗缺失明确"
+      "acceptance": "原定 10/30 分钟、帧节奏、切档频率、隐藏和恢复；功耗缺失明确",
+      "aliases": [
+        "longrun thermal",
+        "长时热状态工单",
+        "热降频长跑"
+      ]
     },
     "b15": {
       "name": "大世界/LOD",
-      "scenarios": ["g03"],
+      "scenarios": [
+        "g03"
+      ],
       "work_packages": [],
-      "acceptance": "固定长距离镜头、坐标/精度、可见性、LOD、picking 一致"
+      "acceptance": "固定长距离镜头、坐标/精度、可见性、LOD、picking 一致",
+      "aliases": [
+        "large world lod",
+        "大世界工单"
+      ]
     },
     "b16": {
       "name": "混合 UI/native texture",
-      "scenarios": ["g01", "g05", "g07"],
+      "scenarios": [
+        "g01",
+        "g05",
+        "g07"
+      ],
       "work_packages": [],
-      "acceptance": "Android 宿主与 Unity 专属回调、线程、代际、状态恢复分别验收"
+      "acceptance": "Android 宿主与 Unity 专属回调、线程、代际、状态恢复分别验收",
+      "aliases": [
+        "hybrid ui native texture",
+        "混合 ui 工单"
+      ]
     },
     "b17": {
       "name": "拾取/回读/缩略图",
-      "scenarios": ["g02", "g03", "g06", "g08"],
+      "scenarios": [
+        "g02",
+        "g03",
+        "g06",
+        "g08"
+      ],
       "work_packages": [],
-      "acceptance": "点击目标与画面一致；异步 readback、取消、尺寸/坐标和资源退休"
+      "acceptance": "点击目标与画面一致；异步 readback、取消、尺寸/坐标和资源退休",
+      "aliases": [
+        "picking readback thumbnail",
+        "拾取回读工单"
+      ]
     },
     "b18": {
       "name": "热更新/cache",
-      "scenarios": ["g04", "g06"],
+      "scenarios": [
+        "g04",
+        "g06"
+      ],
       "work_packages": [],
-      "acceptance": "最终生成来源与环境绑定、坏缓存/旧缓存、热切换及回退"
+      "acceptance": "最终生成来源与环境绑定、坏缓存/旧缓存、热切换及回退",
+      "aliases": [
+        "hot update cache",
+        "热更新工单",
+        "shader cache 热更"
+      ]
     },
     "b19": {
       "name": "HDR/temporal/DRS",
-      "scenarios": ["g05", "g06", "g07"],
+      "scenarios": [
+        "g05",
+        "g06",
+        "g07"
+      ],
       "work_packages": [],
-      "acceptance": "色彩/dataspace、历史失效、动态分辨率、质量门槛及独立降级"
+      "acceptance": "色彩/dataspace、历史失效、动态分辨率、质量门槛及独立降级",
+      "aliases": [
+        "hdr temporal drs",
+        "动态分辨率工单"
+      ]
     },
     "b20": {
       "name": "跨平台",
-      "scenarios": ["g01", "g06"],
-      "work_packages": ["W02", "W10"],
-      "acceptance": "Windows ANGLE/WoA、Embedded Linux、Android 的真实 backend、窗口、恢复与差异包"
+      "scenarios": [
+        "g01",
+        "g06"
+      ],
+      "work_packages": [
+        "W02",
+        "W10"
+      ],
+      "acceptance": "Windows ANGLE/WoA、Embedded Linux、Android 的真实 backend、窗口、恢复与差异包",
+      "aliases": [
+        "cross platform work order",
+        "跨平台工单"
+      ]
     }
-  }
+  },
+  "cards": {
+    "01": {
+      "slug": "api-version-constraints",
+      "title": "API 版本约束与桌面 GL 禁用",
+      "min_api": "3.0",
+      "reference": "references/cards/01-api-version-constraints.md",
+      "aliases": [
+        "api 版本",
+        "版本约束",
+        "桌面 gl 禁用",
+        "desktop gl forbidden",
+        "api version constraints",
+        "core 版本",
+        "扩展合法性"
+      ]
+    },
+    "02": {
+      "slug": "texture-formats-compression",
+      "title": "纹理格式与 ASTC/ETC2 压缩",
+      "min_api": "3.0",
+      "reference": "references/cards/02-texture-formats-compression.md",
+      "aliases": [
+        "纹理格式",
+        "纹理压缩",
+        "astc",
+        "etc2",
+        "texture format",
+        "texture compression",
+        "压缩纹理",
+        "sized internalformat"
+      ]
+    },
+    "03": {
+      "slug": "buffer-objects",
+      "title": "VAO/VBO/UBO/SSBO/PBO 缓冲对象",
+      "min_api": "3.0",
+      "reference": "references/cards/03-buffer-objects.md",
+      "aliases": [
+        "缓冲对象",
+        "buffer object",
+        "vao",
+        "vbo",
+        "ubo",
+        "ssbo",
+        "pbo",
+        "uniform block",
+        "shader storage buffer"
+      ]
+    },
+    "04": {
+      "slug": "framebuffer-objects",
+      "title": "FBO 生命周期与 MRT/Blit",
+      "min_api": "3.0",
+      "reference": "references/cards/04-framebuffer-objects.md",
+      "aliases": [
+        "帧缓冲",
+        "framebuffer object",
+        "fbo 生命周期",
+        "mrt",
+        "多渲染目标",
+        "blit",
+        "framebuffer completeness",
+        "附件完整性"
+      ]
+    },
+    "05": {
+      "slug": "shader-precision-layout",
+      "title": "GLSL ES 精度与 I/O 布局",
+      "min_api": "3.0",
+      "reference": "references/cards/05-shader-precision-layout.md",
+      "aliases": [
+        "shader 精度",
+        "着色器精度",
+        "precision 限定",
+        "glsl 精度",
+        "layout location",
+        "shader precision",
+        "mediump",
+        "highp"
+      ]
+    },
+    "06": {
+      "slug": "compute-shader",
+      "title": "计算着色器与同步",
+      "min_api": "3.1",
+      "reference": "references/cards/06-compute-shader.md",
+      "aliases": [
+        "计算着色器",
+        "compute shader",
+        "workgroup",
+        "local_size",
+        "glDispatchCompute",
+        "计算管线"
+      ]
+    },
+    "07": {
+      "slug": "egl-context-lifecycle",
+      "title": "EGL 初始化/销毁/多线程/Context Lost",
+      "min_api": "3.0",
+      "reference": "references/cards/07-egl-context-lifecycle.md",
+      "aliases": [
+        "egl 生命周期",
+        "egl context",
+        "context lost",
+        "上下文丢失",
+        "egl 初始化",
+        "surfaceless",
+        "共享上下文",
+        "share context"
+      ]
+    },
+    "08": {
+      "slug": "tbdr-bandwidth",
+      "title": "TBDR 架构与带宽优化",
+      "min_api": "3.0",
+      "reference": "references/cards/08-tbdr-bandwidth.md",
+      "aliases": [
+        "tbdr",
+        "带宽优化",
+        "tile 带宽",
+        "bandwidth optimization",
+        "invalidate framebuffer",
+        "附件失效",
+        "gmem 流量"
+      ]
+    },
+    "09": {
+      "slug": "overdraw-fillrate",
+      "title": "Overdraw 与 Fill-Rate 优化",
+      "min_api": "3.0",
+      "reference": "references/cards/09-overdraw-fillrate.md",
+      "aliases": [
+        "overdraw",
+        "过度绘制",
+        "fill rate",
+        "填充率",
+        "alpha 覆盖",
+        "overdraw 优化"
+      ]
+    },
+    "10": {
+      "slug": "msaa-antialiasing",
+      "title": "MSAA 抗锯齿 (TBDR)",
+      "min_api": "3.0",
+      "reference": "references/cards/10-msaa-antialiasing.md",
+      "aliases": [
+        "msaa",
+        "多重采样抗锯齿",
+        "抗锯齿",
+        "multisample resolve",
+        "msaa resolve",
+        "采样解析"
+      ]
+    },
+    "11": {
+      "slug": "synchronization",
+      "title": "Fence/Memory Barrier/Buffer Orphaning",
+      "min_api": "3.0",
+      "reference": "references/cards/11-synchronization.md",
+      "aliases": [
+        "同步原语",
+        "fence 同步",
+        "memory barrier",
+        "内存屏障",
+        "buffer orphaning",
+        "glFenceSync",
+        "gpu 同步"
+      ]
+    },
+    "12": {
+      "slug": "draw-call-optimization",
+      "title": "Draw Call 批处理与实例化/Indirect",
+      "min_api": "3.0",
+      "reference": "references/cards/12-draw-call-optimization.md",
+      "aliases": [
+        "draw call",
+        "绘制调用优化",
+        "批处理绘制",
+        "instancing",
+        "实例化绘制",
+        "indirect draw",
+        "间接绘制",
+        "合批"
+      ]
+    },
+    "13": {
+      "slug": "mali-pls-multiview",
+      "title": "Mali PLS 与 Multiview/Foveated",
+      "min_api": "3.0",
+      "reference": "references/cards/13-mali-pls-multiview.md",
+      "aliases": [
+        "mali pls",
+        "pixel local storage",
+        "像素本地存储",
+        "multiview",
+        "多视图渲染",
+        "foveated",
+        "注视点渲染",
+        "immortalis"
+      ]
+    },
+    "14": {
+      "slug": "adreno-gmem-vrs-lrz",
+      "title": "Adreno GMEM/VRS/LRZ/FlexRender",
+      "min_api": "3.0",
+      "reference": "references/cards/14-adreno-gmem-vrs-lrz.md",
+      "aliases": [
+        "adreno gmem",
+        "gmem",
+        "lrz",
+        "flexrender",
+        "adreno 优化",
+        "qcom shading rate",
+        "binning 模式"
+      ]
+    },
+    "15": {
+      "slug": "windows-egl-angle",
+      "title": "Windows EGL/ANGLE/Windows-on-ARM",
+      "min_api": "3.0",
+      "reference": "references/cards/15-windows-egl-angle.md",
+      "aliases": [
+        "windows angle",
+        "windows-on-arm",
+        "woa",
+        "angle 后端",
+        "windows egl",
+        "d3d 后端"
+      ]
+    },
+    "16": {
+      "slug": "powervr-hsr-img-extensions",
+      "title": "PowerVR HSR/PLS/IMG 扩展",
+      "min_api": "3.0",
+      "reference": "references/cards/16-powervr-hsr-img-extensions.md",
+      "aliases": [
+        "powervr",
+        "hsr",
+        "hidden surface removal",
+        "img 扩展",
+        "powervr 优化"
+      ]
+    },
+    "17": {
+      "slug": "android-video-interoperability",
+      "title": "Android 视频纹理与 EGLImage/AHardwareBuffer 互操作",
+      "min_api": "3.0",
+      "reference": "references/cards/17-android-video-interoperability.md",
+      "aliases": [
+        "视频纹理",
+        "external oes",
+        "surfacetexture",
+        "ahardwarebuffer",
+        "eglimage",
+        "android 互操作",
+        "相机纹理",
+        "16kb 页",
+        "16 kb page"
+      ]
+    },
+    "18": {
+      "slug": "gpu-profiling-toolchain",
+      "title": "GPU 性能分析工具链与诊断流程",
+      "min_api": "3.0",
+      "reference": "references/cards/18-gpu-profiling-toolchain.md",
+      "aliases": [
+        "gpu profiling",
+        "性能分析工具",
+        "streamline",
+        "snapdragon profiler",
+        "renderdoc",
+        "agi",
+        "perfetto",
+        "帧分析",
+        "gpu 计数器"
+      ]
+    },
+    "19": {
+      "slug": "frame-pacing",
+      "title": "帧节奏: Swap Interval/Choreographer/Swappy",
+      "min_api": "3.0",
+      "reference": "references/cards/19-frame-pacing.md",
+      "aliases": [
+        "frame pacing",
+        "帧节奏",
+        "swappy",
+        "choreographer",
+        "帧率稳定",
+        "jank",
+        "卡顿",
+        "swap interval",
+        "掉帧"
+      ]
+    },
+    "20": {
+      "slug": "hdr-and-display",
+      "title": "HDR 与广色域显示管线",
+      "min_api": "3.0",
+      "reference": "references/cards/20-hdr-and-display.md",
+      "aliases": [
+        "hdr 显示",
+        "广色域",
+        "wide color gamut",
+        "dataspace",
+        "scRGB",
+        "hdr10",
+        "色彩空间管线"
+      ]
+    },
+    "21": {
+      "slug": "shadow-mapping",
+      "title": "移动端阴影贴图",
+      "min_api": "3.0",
+      "reference": "references/cards/21-shadow-mapping.md",
+      "aliases": [
+        "阴影贴图",
+        "shadow mapping",
+        "shadow map",
+        "pcf",
+        "级联阴影",
+        "csm 阴影"
+      ]
+    },
+    "22": {
+      "slug": "gpu-skinning",
+      "title": "GPU 骨骼蒙皮",
+      "min_api": "3.0",
+      "reference": "references/cards/22-gpu-skinning.md",
+      "aliases": [
+        "骨骼蒙皮",
+        "gpu skinning",
+        "skinning",
+        "骨骼动画 gpu",
+        "matrix palette",
+        "蒙皮"
+      ]
+    },
+    "23": {
+      "slug": "post-processing-chain",
+      "title": "后处理链: Bloom/模糊/调色",
+      "min_api": "3.0",
+      "reference": "references/cards/23-post-processing-chain.md",
+      "aliases": [
+        "后处理",
+        "post processing",
+        "postfx",
+        "bloom",
+        "泛光",
+        "高斯模糊",
+        "调色 lut",
+        "色调映射"
+      ]
+    },
+    "24": {
+      "slug": "translation-layers",
+      "title": "GLES 翻译层: ANGLE/MobileGL/SwiftShader",
+      "min_api": "3.0",
+      "reference": "references/cards/24-translation-layers.md",
+      "aliases": [
+        "翻译层",
+        "translation layer",
+        "swiftshader",
+        "mobilegl",
+        "软件渲染后端",
+        "emulator gpu",
+        "模拟器 gpu"
+      ]
+    },
+    "25": {
+      "slug": "transform-feedback",
+      "title": "Transform Feedback GPU 侧缓冲更新",
+      "min_api": "3.0",
+      "reference": "references/cards/25-transform-feedback.md",
+      "aliases": [
+        "transform feedback",
+        "变换反馈",
+        "gpu 粒子更新",
+        "varyings 捕获"
+      ]
+    },
+    "26": {
+      "slug": "geometry-shader",
+      "title": "Geometry Shader 图元生成",
+      "min_api": "3.2",
+      "reference": "references/cards/26-geometry-shader.md",
+      "aliases": [
+        "geometry shader",
+        "几何着色器",
+        "图元生成",
+        "max_vertices"
+      ]
+    },
+    "27": {
+      "slug": "texture-streaming-lod",
+      "title": "纹理流送与 LOD 控制",
+      "min_api": "3.0",
+      "reference": "references/cards/27-texture-streaming-lod.md",
+      "aliases": [
+        "纹理流送",
+        "texture streaming",
+        "mip lod",
+        "lod 控制",
+        "纹理 mip",
+        "mipmap 生成",
+        "虚拟纹理"
+      ]
+    },
+    "28": {
+      "slug": "gpu-culling",
+      "title": "GPU 驱动剔除",
+      "min_api": "3.0",
+      "reference": "references/cards/28-gpu-culling.md",
+      "aliases": [
+        "gpu culling",
+        "gpu 剔除",
+        "遮挡剔除",
+        "occlusion culling",
+        "视锥剔除 gpu",
+        "indirect 剔除"
+      ]
+    },
+    "29": {
+      "slug": "text-rendering-sdf",
+      "title": "SDF/MSDF 文本渲染",
+      "min_api": "3.0",
+      "reference": "references/cards/29-text-rendering-sdf.md",
+      "aliases": [
+        "sdf 文本",
+        "msdf",
+        "文本渲染",
+        "字体渲染",
+        "glyph 渲染",
+        "距离场文字"
+      ]
+    },
+    "30": {
+      "slug": "clustered-lighting",
+      "title": "聚类前向光照 (Forward+)",
+      "min_api": "3.1",
+      "reference": "references/cards/30-clustered-lighting.md",
+      "aliases": [
+        "clustered lighting",
+        "聚类光照",
+        "forward+",
+        "forward plus",
+        "多光源",
+        "光源列表",
+        "clustered forward"
+      ]
+    },
+    "31": {
+      "slug": "screen-space-effects",
+      "title": "屏幕空间深度特效: SSAO/软粒子/运动模糊",
+      "min_api": "3.0",
+      "reference": "references/cards/31-screen-space-effects.md",
+      "aliases": [
+        "屏幕空间特效",
+        "screen space",
+        "ssao",
+        "软粒子",
+        "soft particles",
+        "运动模糊",
+        "motion blur",
+        "深度特效"
+      ]
+    }
+  },
+  "strategies": {
+    "discard-dead-attachment": {
+      "aliases": [
+        "丢弃死附件",
+        "discard attachment",
+        "invalidate 死附件",
+        "附件丢弃策略"
+      ],
+      "experiment": "discard-depth-after-consumer-v1",
+      "reference": "docs/v1.1.5/advisor-evidence.md"
+    },
+    "fence-ring-reuse": {
+      "aliases": [
+        "fence 环复用",
+        "环形缓冲复用",
+        "ring buffer fence",
+        "fence ring"
+      ],
+      "experiment": "fence-ring-reuse-v113",
+      "reference": "docs/v1.1.5/advisor-evidence.md"
+    },
+    "texture-mip-selection": {
+      "aliases": [
+        "mip 选择策略",
+        "纹理 mip 选择",
+        "mip selection",
+        "lod 钳制策略"
+      ],
+      "experiment": "texture-mip-selection-v113",
+      "reference": "docs/v1.1.5/advisor-evidence.md"
+    },
+    "resolve-msaa-once": {
+      "aliases": [
+        "单次 resolve",
+        "resolve 一次",
+        "msaa 单次解析",
+        "resolve once"
+      ],
+      "experiment": "resolve-msaa-once-v113",
+      "reference": "docs/v1.1.5/advisor-evidence.md"
+    },
+    "compute-to-fragment": {
+      "aliases": [
+        "compute 转 fragment",
+        "计算转片段",
+        "compute to fragment",
+        "片段替代计算"
+      ],
+      "experiment": "compute-to-fragment-v113",
+      "reference": "docs/v1.1.5/advisor-evidence.md"
+    },
+    "coherent-framebuffer-fetch": {
+      "aliases": [
+        "framebuffer fetch",
+        "帧缓冲读取",
+        "coherent fetch",
+        "tile 内读取",
+        "pls 读取"
+      ],
+      "experiment": "coherent-framebuffer-fetch-v113",
+      "reference": "docs/v1.1.5/advisor-evidence.md"
+    }
+  },
+  "tools": {
+    "gles-cli": {
+      "path": "tools/gles.py",
+      "modes": [
+        "route",
+        "check",
+        "diagnose",
+        "design",
+        "optimize",
+        "experience",
+        "verify",
+        "doctor"
+      ],
+      "aliases": [
+        "统一入口",
+        "gles cli",
+        "路由工具"
+      ],
+      "availability": "engineering"
+    },
+    "project-context": {
+      "path": "tools/project_context.py",
+      "modes": [
+        "diagnose",
+        "design"
+      ],
+      "aliases": [
+        "项目快照",
+        "project snapshot",
+        "项目上下文采集"
+      ],
+      "availability": "engineering"
+    },
+    "gpu-decision": {
+      "path": "tools/gpu_decision_v111.py",
+      "modes": [
+        "optimize",
+        "design"
+      ],
+      "aliases": [
+        "decision 引擎",
+        "策略决策",
+        "gpu decision"
+      ],
+      "availability": "engineering"
+    },
+    "optimization-advisor": {
+      "path": "tools/optimization_advisor.py",
+      "modes": [
+        "optimize"
+      ],
+      "aliases": [
+        "advisor 评估",
+        "优化顾问",
+        "experiment advisor"
+      ],
+      "availability": "engineering"
+    },
+    "optimization-experiments": {
+      "path": "tools/optimization_experiments.py",
+      "modes": [
+        "optimize",
+        "verify"
+      ],
+      "aliases": [
+        "实验注册表",
+        "experiment registry"
+      ],
+      "availability": "engineering"
+    },
+    "advisor-evidence": {
+      "path": "tools/advisor_evidence.py",
+      "modes": [
+        "optimize",
+        "experience"
+      ],
+      "aliases": [
+        "advisor 证据绑定",
+        "回执绑定"
+      ],
+      "availability": "engineering"
+    },
+    "experience-cases": {
+      "path": "tools/experience_cases.py",
+      "modes": [
+        "experience"
+      ],
+      "aliases": [
+        "经验库",
+        "experience store",
+        "案例库"
+      ],
+      "availability": "engineering"
+    },
+    "validate-shaders": {
+      "path": "tools/validate_shaders.py",
+      "modes": [
+        "check"
+      ],
+      "aliases": [
+        "shader 编译验证",
+        "glslang 验证"
+      ],
+      "availability": "engineering"
+    },
+    "closure-criteria": {
+      "path": "tools/closure_criteria.py",
+      "modes": [
+        "verify"
+      ],
+      "aliases": [
+        "关单组合器",
+        "closure composer"
+      ],
+      "availability": "engineering"
+    },
+    "package-skill": {
+      "path": "tools/package_skill.py",
+      "modes": [
+        "doctor"
+      ],
+      "aliases": [
+        "打包工具",
+        "package builder",
+        "安装包构建"
+      ],
+      "availability": "lab"
+    },
+    "agent-preflight": {
+      "path": "tools/check_v115_agent_preflight.py",
+      "modes": [
+        "doctor",
+        "verify"
+      ],
+      "aliases": [
+        "agent 预检",
+        "offline preflight"
+      ],
+      "availability": "lab"
+    }
+  },
+  "lab_only": [
+    {
+      "id": "frozen-agent-eval",
+      "aliases": [
+        "冻结题集评测",
+        "frozen corpus eval",
+        "agent 评测集",
+        "100 题评测"
+      ],
+      "route_refs": [
+        "docs/v1.1.5/remaining-acceptance.md"
+      ],
+      "message": "Frozen agent evaluation corpus and provider scoring ship only in the Lab profile."
+    },
+    {
+      "id": "full-benchmark-suite",
+      "aliases": [
+        "全量基准套件",
+        "full benchmark suite",
+        "完整 ci 回归"
+      ],
+      "route_refs": [
+        "docs/v1.1.5/execution-status.md"
+      ],
+      "message": "The full benchmark/CI regression suite ships only in the Lab profile."
+    },
+    {
+      "id": "package-build",
+      "aliases": [
+        "构建分发包",
+        "build distribution package",
+        "打包 core engineering lab"
+      ],
+      "route_refs": [
+        "docs/v1.1.5/execution-status.md"
+      ],
+      "message": "Distribution package building (tools/package_skill.py) ships only in the Lab profile / source tree."
+    }
+  ]
 }

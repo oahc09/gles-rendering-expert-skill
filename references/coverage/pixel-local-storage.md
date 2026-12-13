@@ -27,6 +27,8 @@ The tested ANGLE advertises `_coherent`, so primitive ordering already provides 
 
 No hardware tile storage, bandwidth saving or performance improvement is inferred. ANGLE may lower this extension through other rendering mechanisms. No native tile or DRAM counter was measured. Physical devices, memoryless/CLEAR/DONT_CARE variants, interrupt/restore, multiple planes, MSAA, other formats, cross-context use and real lifecycle loss remain NOT_RUN. Protected content, SDK installation and context-reset injection are not involved.
 
+`DRIVER_CONFIG.json` and `REPORT.json` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
 ```sh
 python3 benchmarks/coverage/pixel-local-storage/run.py --config DRIVER_CONFIG.json --output REPORT.json
 python3 -m unittest discover -s benchmarks/coverage/pixel-local-storage -p 'test_*.py' -v

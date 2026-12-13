@@ -10,7 +10,7 @@ Java and Android-target native compilation from that stage are archived in
 ## Build on an authorized Android development environment
 
 Install JDK17-compatible tooling, Gradle8.9, Android SDK platform35/build-tools,
-platform-tools, NDK27.0.12077973 and CMake3.22.1 for the native module.
+platform-tools, NDK27.0.12077973 and CMake3.22.1 for the native module. Gradle needs network access to the Google/Maven Central repositories or a prewarmed cache with the pinned artifacts; `adb install`/`adb shell` need an authorized connected device or emulator (add `-s <serial>` when more than one target is attached).
 Android Gradle Plugin8.7.3 is pinned in the root build file; repositories are Google
 and Maven Central. No binary Gradle wrapper is bundled or downloaded automatically.
 
@@ -116,10 +116,12 @@ Primary documentation: [WallpaperService.Engine](https://developer.android.com/r
 
 ## Available local checks
 
-`python3 -m unittest discover -s examples/android_cases -p "test_*.py" -v` runs structural safeguards only. `python3 examples/android_cases/validate_shaders.py` actually compiles and links all embedded GLSL pairs using glslang; it does not compile Java or prove Android lifecycle behavior. `target-status.json` retains those distinctions.
+`python3 -m unittest discover -s examples/android_cases -p "test_*.py" -v` runs structural safeguards only. `python3 examples/android_cases/validate_shaders.py` actually compiles and links all embedded GLSL pairs using glslang (requires `glslangValidator` on PATH, or `--compiler <path>`; it writes `shader-extraction-validation.json` in the repository root by default); it does not compile Java or prove Android lifecycle behavior. `target-status.json` retains those distinctions.
 
 
 ## Reproduce source compilation without claiming APK or device execution
+
+Replace the `/path/to/...` placeholders with your installed JDK, Android 35 `android.jar`, and NDK r27 paths; none of these toolchains is in the repository.
 
 ```sh
 python3 examples/android_cases/compile_sources.py --jdk /path/to/jdk \

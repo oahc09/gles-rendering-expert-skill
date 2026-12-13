@@ -33,6 +33,8 @@ Per normal3-layer OIT:6 geometry draws,1 resolve draw,2 clears,2RGBA16F intermed
 
 This representative does not replace prior failed baselines. The finite host result does not close W7's entire matrix, establish original workload budgets, or validate provider/physical hardware. Sorting uses known, nonintersecting full-screen layers; per-pixel intersections, refraction, arbitrary backgrounds, large depth ranges, overflow/underflow, temporal stability and mobile energy/bandwidth remain NOT_RUN. Two software backends are not two physical vendors.
 
+`DRIVER_CONFIG.json` and `REPORT.json` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
 ```sh
 python3 benchmarks/coverage/weighted-oit/run.py --config DRIVER_CONFIG.json --output REPORT.json
 python3 -m unittest discover -s benchmarks/coverage/weighted-oit -p 'test_*.py' -v

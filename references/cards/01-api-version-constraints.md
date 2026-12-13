@@ -10,8 +10,8 @@
    - **3.0**: VAO, UBO, MRT, ETC2, Transform Feedback, Instancing, PBO
    - **3.1**: Compute Shader, SSBO, Image Load/Store, Indirect Draw, Separate Shader Objects
    - **3.2**: Geometry Shader, Tessellation, ASTC, Debug Output, Blend Equation Advanced
-4. 使用扩展前必须：查询可用性 → `eglGetProcAddress` 加载函数指针 → 提供 fallback。
-5. 图元类型仅限：`GL_TRIANGLES`、`GL_TRIANGLE_STRIP`、`GL_TRIANGLE_FAN`、`GL_POINTS`、`GL_LINES`、`GL_LINE_STRIP`、`GL_LINE_LOOP`。
+4. 使用扩展前必须（MUST）：查询可用性 → 对扩展入口点用 `eglGetProcAddress` 加载函数指针（核心函数直接链接；无新入口点的扩展只需查询）→ 提供 fallback。
+5. GLES 3.0/3.1 图元类型仅限：`GL_TRIANGLES`、`GL_TRIANGLE_STRIP`、`GL_TRIANGLE_FAN`、`GL_POINTS`、`GL_LINES`、`GL_LINE_STRIP`、`GL_LINE_LOOP`。3.2 另有 geometry/tessellation 的 adjacency 图元与 `GL_PATCHES`（CONDITIONAL：仅对应 shader 阶段启用时）。
 
 ## 代码模式
 

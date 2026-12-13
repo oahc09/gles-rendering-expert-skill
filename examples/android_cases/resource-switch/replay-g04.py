@@ -126,7 +126,12 @@ def run(repo, output, serial, gradle):
                 screenshot(shot)
     finally:
         (output / 'g04-emulator.log').write_text(trace(), encoding='utf-8')
-    report = oracle.verify(repo, output)
+    # Bind source/build-config/process/install/runtime artifacts together so
+    # the offline oracle can recompute full provenance, not hashes alone.
+    provenance = oracle.record_provenance(output, build, device, int(pid) if pid else None)
+    (output / oracle.PROVENANCE_FILE).write_text(json.dumps(provenance, indent=2) + '\n',
+                                                 encoding='utf-8')
+    report = oracle.verify(repo, output, strict=True)
     (output / 'g04-acceptance.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return report
 

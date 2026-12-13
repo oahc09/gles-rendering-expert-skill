@@ -5,7 +5,7 @@
 ## 核心规则
 
 1. **先确认 GPU 型号**（`glGetString(GL_RENDERER)`）再选工具：Mali→Streamline，Adreno→Snapdragon Profiler，PowerVR→PVRTrace/PVRPerf，通用→AGI/Perfetto。
-2. Windows/ANGLE 环境无移动端工具——用 RenderDoc 抓帧 + ANGLE debug layer。
+2. Windows/ANGLE 环境无移动端工具——可用 RenderDoc 抓帧（GLES 捕获支持随版本/后端变化，先验证）+ ANGLE debug layer。
 3. **禁止在 Android 模拟器上做带宽/填充率分析**——它是宿主 immediate-mode 后端。
 4. 每个优化必须附带前后计数器对比（设备型号 + 驱动版本），不做无设备限定的绝对断言。
 5. 诊断遵循固定流程：Symptom → Triage(CPU/GPU) → Counter → Classify → Map to Rule → Fix → Verify。
@@ -19,7 +19,7 @@
 | Snapdragon Profiler | Adreno | GMEM 利用率、LRZ 效率、UCHE 命中 |
 | PVRTrace/PVRPerf | PowerVR | HSR 效率、SPM 事件、ISP/USC 负载 |
 | RenderDoc | Windows/ANGLE | 逐 draw call 状态/资源检查 |
-| GL_KHR_debug | 全平台 | 驱动告警（debug 构建常开） |
+| GL_KHR_debug | GLES 3.2 核心；3.0/3.1 须查扩展 | 驱动告警（debug 构建常开） |
 
 ## 瓶颈分类表
 

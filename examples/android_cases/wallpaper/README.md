@@ -15,7 +15,7 @@ G01 适用于壁纸预览黑屏、关闭预览后桌面停帧、尺寸变化后�
 
 ## 最小复现
 
-从仓库根目录构建 `gradle -p examples/android_cases :wallpaper:assembleDebug --offline`。在明确选定的 ADB 目标安装 APK，通过系统选择器预览和设置测试壁纸。测试结束恢复测试前的壁纸。
+从仓库根目录构建 `gradle -p examples/android_cases :wallpaper:assembleDebug --offline`（需要 JDK 17、Android SDK 35 与已预热的 Gradle 缓存，`--offline` 不下载依赖）。在明确选定的 ADB 目标安装 APK，通过系统选择器预览和设置测试壁纸。测试结束恢复测试前的壁纸。
 
 1. 启动桌面壁纸，在系统选择器打开第二个预览，分别记下 owner、EGL 代次和 SurfaceFlinger 图层。关闭预览，继续观察原桌面图层。
 2. 在模拟器改变窗口尺寸，再恢复初始尺寸。用系统界面遮挡桌面，采两次同一图层的最后呈现时间戳。返回桌面，记录首个新呈现及颜色是否正确。

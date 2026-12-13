@@ -1,0 +1,763 @@
+{
+  "schema_version": 1,
+  "generated_by": "worker D knowledge audit (v1.1.5); regenerate by re-running the audit mapping, do not hand-edit IDs",
+  "scope": "Unified traceable index over the three pre-existing ID families: GLES-* (references/skill-index.json rules), P112-* (docs/v1.1.2/rule-index.json), R001-R030 (benchmarks/rules/catalog.json). No new IDs invented.",
+  "severity_vocabulary": [
+    "MUST",
+    "SHOULD",
+    "CONDITIONAL"
+  ],
+  "rules": [
+    {
+      "id": "GLES-ADRENO-GMEM",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/14-adreno-gmem-vrs-lrz.md",
+      "doc": "references/cards/14-adreno-gmem-vrs-lrz.md",
+      "section": "GLES-ADRENO-GMEM",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-ANDROID-INTEROP",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/17-android-video-interoperability.md",
+      "doc": "references/rules/android-interoperability.md",
+      "section": "GLES-ANDROID-INTEROP",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-API-VERTEX-INPUT",
+      "severity": "MUST",
+      "kind": "normative",
+      "card": "references/cards/01-api-version-constraints.md",
+      "doc": "references/cards/01-api-version-constraints.md",
+      "section": "GLES-API-VERTEX-INPUT",
+      "source": "https://registry.khronos.org/OpenGL/specs/es/3.0/es_spec_3.0.pdf",
+      "referenced_in": [
+        "SKILL.md",
+        "references/cards/01-api-version-constraints.md"
+      ]
+    },
+    {
+      "id": "GLES-BACKEND-SCOPE",
+      "severity": "CONDITIONAL",
+      "kind": "evidence",
+      "card": "references/cards/24-translation-layers.md",
+      "doc": "references/rules/translation-layer-gles.md",
+      "section": "GLES-BACKEND-SCOPE",
+      "source": "https://github.com/google/angle/blob/main/doc/DevSetup.md",
+      "referenced_in": [
+        "SKILL.md",
+        "references/cards/15-windows-egl-angle.md"
+      ]
+    },
+    {
+      "id": "GLES-EGL-LIFECYCLE",
+      "severity": "MUST",
+      "kind": "normative",
+      "card": "references/cards/07-egl-context-lifecycle.md",
+      "doc": "references/rules/egl-and-context.md",
+      "section": "GLES-EGL-LIFECYCLE",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-FRAME-PACING",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/19-frame-pacing.md",
+      "doc": "references/rules/frame-pacing.md",
+      "section": "GLES-FRAME-PACING",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-HDR-DISPLAY",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/20-hdr-and-display.md",
+      "doc": "references/rules/hdr-and-display.md",
+      "section": "GLES-HDR-DISPLAY",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-MALI-PLS",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/13-mali-pls-multiview.md",
+      "doc": "references/rules/mali-arm-best-practices.md",
+      "section": "GLES-MALI-PLS",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-POWERVR-HSR",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/16-powervr-hsr-img-extensions.md",
+      "doc": "references/cards/16-powervr-hsr-img-extensions.md",
+      "section": "GLES-POWERVR-HSR",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-PRECISION",
+      "severity": "MUST",
+      "kind": "normative",
+      "card": "references/cards/05-shader-precision-layout.md",
+      "doc": "references/rules/glsl-es-optimization.md",
+      "section": "GLES-PRECISION",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-PROFILING-EVIDENCE",
+      "severity": "CONDITIONAL",
+      "kind": "evidence",
+      "card": "references/cards/18-gpu-profiling-toolchain.md",
+      "doc": "references/rules/profiling-tools.md",
+      "section": "GLES-PROFILING-EVIDENCE",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-TBDR-ATTACHMENT",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "references/rules/tbdr-bandwidth-rules.md",
+      "section": "GLES-TBDR-ATTACHMENT",
+      "source": "references/skill-index.json",
+      "referenced_in": []
+    },
+    {
+      "id": "GLES-TF-COMPUTE-CHOICE",
+      "severity": "CONDITIONAL",
+      "kind": "conditional",
+      "card": "references/cards/25-transform-feedback.md",
+      "doc": "references/rules/transform-feedback.md",
+      "section": "GLES-TF-COMPUTE-CHOICE",
+      "source": "https://registry.khronos.org/OpenGL/specs/es/3.1/es_spec_3.1.pdf",
+      "referenced_in": [
+        "SKILL.md",
+        "agents/claude-code.yaml",
+        "references/cards/12-draw-call-optimization.md",
+        "references/cards/25-transform-feedback.md"
+      ]
+    },
+    {
+      "id": "GLES-WINDOWS-CONTEXT",
+      "severity": "MUST",
+      "kind": "normative",
+      "card": "references/cards/15-windows-egl-angle.md",
+      "doc": "references/rules/windows-platform.md",
+      "section": "GLES-WINDOWS-CONTEXT",
+      "source": "https://github.com/google/angle/blob/main/doc/DevSetup.md",
+      "referenced_in": [
+        "SKILL.md",
+        "references/cards/15-windows-egl-angle.md"
+      ]
+    },
+    {
+      "id": "P112-ATTACHMENT",
+      "severity": "MUST",
+      "kind": "cross-entry",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "docs/v1.1.2/rule-index.json",
+      "section": "P112-ATTACHMENT",
+      "instruction": "MUST preserve attachment contents if a later read, load, resolve, sample or readback needs them, or liveness is unknown. Invalidate only proven-dead contents; measure performance separately.",
+      "related_base_rule_ids": [
+        "R016",
+        "R017",
+        "R018",
+        "R027"
+      ],
+      "referenced_in": [
+        "SKILL.md",
+        "agents/claude-code.yaml",
+        "agents/openai.yaml",
+        "references/cards/04-framebuffer-objects.md"
+      ]
+    },
+    {
+      "id": "P112-DELETE",
+      "severity": "CONDITIONAL",
+      "kind": "cross-entry",
+      "card": "references/cards/07-egl-context-lifecycle.md",
+      "doc": "docs/v1.1.2/rule-index.json",
+      "section": "P112-DELETE",
+      "instruction": "Delete only with a live compatible current context for that object and generation; queue cleanup if temporarily unavailable, and drop stale names after context loss. Do not assume context-local objects are shareable.",
+      "related_base_rule_ids": [
+        "R022"
+      ],
+      "referenced_in": [
+        "SKILL.md",
+        "agents/claude-code.yaml",
+        "agents/openai.yaml",
+        "references/cards/07-egl-context-lifecycle.md"
+      ]
+    },
+    {
+      "id": "P112-DEPTH",
+      "severity": "CONDITIONAL",
+      "kind": "cross-entry",
+      "card": "references/cards/16-powervr-hsr-img-extensions.md",
+      "doc": "docs/v1.1.2/rule-index.json",
+      "section": "P112-DEPTH",
+      "instruction": "Depth pre-pass is a measured experiment, not a vendor mandate or ban. Keep single-pass when benefit or correctness is unproven; test depth equality, ordering, overdraw and geometry cost on the target.",
+      "related_base_rule_ids": [
+        "R027"
+      ],
+      "referenced_in": [
+        "SKILL.md",
+        "agents/claude-code.yaml",
+        "agents/openai.yaml",
+        "references/cards/16-powervr-hsr-img-extensions.md",
+        "references/cards/30-clustered-lighting.md"
+      ]
+    },
+    {
+      "id": "P112-MSAA",
+      "severity": "CONDITIONAL",
+      "kind": "cross-entry",
+      "card": "references/cards/10-msaa-antialiasing.md",
+      "doc": "docs/v1.1.2/rule-index.json",
+      "section": "P112-MSAA",
+      "instruction": "Use a format-, sample- and region-valid core blit resolve as the baseline when available. Compare on-target extension alternatives only when the exact extension, entry point and configuration are supported.",
+      "related_base_rule_ids": [
+        "R019",
+        "R020",
+        "R021"
+      ],
+      "referenced_in": [
+        "SKILL.md",
+        "agents/claude-code.yaml",
+        "agents/openai.yaml",
+        "references/cards/04-framebuffer-objects.md",
+        "references/cards/10-msaa-antialiasing.md",
+        "references/cards/31-screen-space-effects.md"
+      ]
+    },
+    {
+      "id": "P112-PRECISION",
+      "severity": "MUST",
+      "kind": "cross-entry",
+      "card": "references/cards/05-shader-precision-layout.md",
+      "doc": "docs/v1.1.2/rule-index.json",
+      "section": "P112-PRECISION",
+      "instruction": "Fragment floating-point declarations MUST have valid default or explicit precision. Select mediump or highp from required range, error bounds and target support; no universal mediump default.",
+      "related_base_rule_ids": [
+        "R029"
+      ],
+      "referenced_in": [
+        "SKILL.md",
+        "agents/claude-code.yaml",
+        "agents/openai.yaml",
+        "references/cards/05-shader-precision-layout.md"
+      ]
+    },
+    {
+      "id": "P112-VIDEO",
+      "severity": "CONDITIONAL",
+      "kind": "cross-entry",
+      "card": "references/cards/17-android-video-interoperability.md",
+      "doc": "docs/v1.1.2/rule-index.json",
+      "section": "P112-VIDEO",
+      "instruction": "Do not upload pixels into GL_TEXTURE_EXTERNAL_OES with glTexImage2D. If CPU access to the source is permitted, copying into a normal GL_TEXTURE_2D with valid format/stride is a separate legal fallback.",
+      "related_base_rule_ids": [
+        "R014",
+        "R028"
+      ],
+      "referenced_in": [
+        "SKILL.md",
+        "agents/claude-code.yaml",
+        "agents/openai.yaml",
+        "references/cards/17-android-video-interoperability.md"
+      ]
+    },
+    {
+      "id": "R001",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "ReadBuffer default FBO",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R001 — ReadBuffer default FBO",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R002",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "ReadBuffer named FBO",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R002 — ReadBuffer named FBO",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R003",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "RGBA8 upload tuple",
+      "card": "references/cards/02-texture-formats-compression.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R003 — RGBA8 upload tuple",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R004",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "TexImage border",
+      "card": "references/cards/02-texture-formats-compression.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R004 — TexImage border",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R005",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "TexImage dimensions",
+      "card": "references/cards/02-texture-formats-compression.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R005 — TexImage dimensions",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R006",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "WaitSync flags",
+      "card": "references/cards/11-synchronization.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R006 — WaitSync flags",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R007",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "WaitSync timeout",
+      "card": "references/cards/11-synchronization.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R007 — WaitSync timeout",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R008",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "FenceSync condition",
+      "card": "references/cards/11-synchronization.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R008 — FenceSync condition",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R009",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Producer submission before cross-context wait",
+      "card": "references/cards/07-egl-context-lifecycle.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R009 — Producer submission before cross-context wait",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/egl-and-context.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R010",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "GLSL version capability",
+      "card": "references/cards/01-api-version-constraints.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R010 — GLSL version capability",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R011",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Compute core capability",
+      "card": "references/cards/06-compute-shader.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R011 — Compute core capability",
+      "gles_min_version": "3.1",
+      "glsl_version": "310 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R012",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Geometry core capability",
+      "card": "references/cards/26-geometry-shader.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R012 — Geometry core capability",
+      "gles_min_version": "3.2",
+      "glsl_version": "320 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R013",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Uniform block binding alignment",
+      "card": "references/cards/03-buffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R013 — Uniform block binding alignment",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R014",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Pixel unpack alignment",
+      "card": "references/cards/27-texture-streaming-lod.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R014 — Pixel unpack alignment",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R015",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "MapBufferRange access",
+      "card": "references/cards/03-buffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R015 — MapBufferRange access",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R016",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Invalidate named framebuffer enums",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R016 — Invalidate named framebuffer enums",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R017",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Invalidate default framebuffer enums",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R017 — Invalidate default framebuffer enums",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R018",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Preserve live attachments",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R018 — Preserve live attachments",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R019",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Framebuffer blit filter by buffer type",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R019 — Framebuffer blit filter by buffer type",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R020",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Framebuffer completeness",
+      "card": "references/cards/04-framebuffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R020 — Framebuffer completeness",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R021",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Extension dispatch guard",
+      "card": "references/cards/01-api-version-constraints.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R021 — Extension dispatch guard",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R022",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "EGL context loss recovery",
+      "card": "references/cards/07-egl-context-lifecycle.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R022 — EGL context loss recovery",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/egl-and-context.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R023",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Native app glue real commands",
+      "card": "references/cards/07-egl-context-lifecycle.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R023 — Native app glue real commands",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/egl-and-context.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R024",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "PBO upload mapped state",
+      "card": "references/cards/03-buffer-objects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R024 — PBO upload mapped state",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R025",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Instanced attribute divisor",
+      "card": "references/cards/12-draw-call-optimization.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R025 — Instanced attribute divisor",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R026",
+      "severity": "CONDITIONAL",
+      "catalog_severity": "warning",
+      "kind": "scoped-contract",
+      "title": "Branchless two-fetch performance claim",
+      "card": "references/cards/05-shader-precision-layout.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R026 — Branchless two-fetch performance claim",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/glsl-es-optimization.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R027",
+      "severity": "CONDITIONAL",
+      "catalog_severity": "warning",
+      "kind": "scoped-contract",
+      "title": "Device performance evidence",
+      "card": "references/cards/18-gpu-profiling-toolchain.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R027 — Device performance evidence",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/profiling-tools.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R028",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "External ESSL3 texture extension",
+      "card": "references/cards/17-android-video-interoperability.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R028 — External ESSL3 texture extension",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R029",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Fragment float precision",
+      "card": "references/cards/05-shader-precision-layout.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R029 — Fragment float precision",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    },
+    {
+      "id": "R030",
+      "severity": "MUST",
+      "catalog_severity": "error",
+      "kind": "scoped-contract",
+      "title": "Texture feedback loop",
+      "card": "references/cards/31-screen-space-effects.md",
+      "doc": "benchmarks/rules/inventory.md",
+      "section": "R030 — Texture feedback loop",
+      "gles_min_version": "3.0",
+      "glsl_version": "300 es",
+      "related_files": [
+        "references/rules/gles-api-standards.md"
+      ],
+      "referenced_in": []
+    }
+  ]
+}

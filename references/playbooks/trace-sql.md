@@ -10,6 +10,7 @@ python3 -m unittest discover -s benchmarks/traces/sql -p 'test_*.py' -v
 python3 benchmarks/traces/sql/run_fixtures.py --output /tmp/sql-fixtures.json
 # Actual native protobuf parsing/SQL, using an explicitly installed official tool:
 python3 benchmarks/traces/sql/run_fixtures.py --processor /path/to/trace_processor_shell --output /tmp/sql-native.json
+# capture.pftrace / capture.metadata.json are placeholders for your own capture and metadata files.
 python3 benchmarks/traces/sql/adapter.py capture.pftrace --metadata capture.metadata.json \
   --processor /path/to/trace_processor_shell --output /tmp/sql-evidence
 ```

@@ -5,10 +5,10 @@
 ## 核心规则
 
 1. **平滑 = 呈现时机，不只是帧率**。渲染快但呈现节奏不稳，观感比稳定 30 FPS 更差。
-2. **不要依赖 `eglSwapInterval` 做节奏控制**——Mali/Adreno/PowerVR 驱动行为不一致，多数会钳制或忽略；保持 1，禁止 0。
-3. 用 **`AChoreographer_postFrameCallback64`** 对齐 vsync 驱动逐帧更新，动画时间取 vsync 时间戳而非系统时钟。
+2. **不要只依赖 `eglSwapInterval` 做节奏控制**——各驱动行为不一致，可能钳制或忽略；SHOULD 保持 1，0 仅用于有意撕裂/低延迟实验。
+3. 用 **`AChoreographer_postFrameCallback64`**（API 29+；更低版本用 `AChoreographer_postFrameCallback`）对齐 vsync 驱动逐帧更新，动画时间取 vsync 时间戳而非系统时钟。
 4. 生产环境优先 **Swappy（games-frame-pacing）**：自动检测 60/90/120/144Hz，`SwappyGL_init/setWindow/swap` 接管呈现；显式设置目标周期，别盲目用自动值。
-5. **缓冲不是越多越好**：三缓冲是默认，多加缓冲增加延迟不增加平滑度。
+5. **缓冲不是越多越好**：缓冲深度由平台/合成器与 Swappy 配置决定，多加缓冲增加延迟不增加平滑度。
 6. 帧超时先**降负载**（动态分辨率/特效分级），别让节奏库与超预算帧硬扛。
 7. Swappy 仅 Android；Windows/ANGLE 用 `eglSwapInterval(1)`。
 

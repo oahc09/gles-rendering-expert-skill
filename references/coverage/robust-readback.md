@@ -19,6 +19,8 @@ No robust-access context flag was requested, no GPU fault/reset was induced, and
 
 ## Reproduce
 
+`DRIVER_CONFIG.json` and `REPORT.json` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
 ```sh
 python3 benchmarks/coverage/robust-readback/run.py --config DRIVER_CONFIG.json --output REPORT.json
 python3 -m unittest discover -s benchmarks/coverage/robust-readback -p 'test_*.py' -v

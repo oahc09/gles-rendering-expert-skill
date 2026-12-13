@@ -5,8 +5,8 @@
 ## 核心规则
 
 ### HSR（Hidden Surface Removal）— PowerVR 独有
-1. **ISP (Image Synthesis Processor)** 在着色前对 tile 内所有不透明图元做**完整可见性判定**——不透明像素**零 overdraw**，无需排序。
-2. **禁止 depth pre-pass**：HSR 已消除所有隐藏 fragment；depth pre-pass 只会双倍几何开销 + Parameter Buffer 消耗，无任何着色收益。
+1. **ISP (Image Synthesis Processor)** 在着色前对 tile 内不透明图元做可见性判定——不透明像素 overdraw 大幅减少、无需为 overdraw 排序；`discard`/alpha-test/透明仍会削弱该收益。
+2. **P112-DEPTH：depth pre-pass 是实测实验，不是厂商禁令**。HSR 已消除多数隐藏 fragment，pre-pass 通常只增加几何开销 + Parameter Buffer 消耗；单 pass 为基线，收益未证实时不采用。
 3. **避免 `discard` / alpha test**：强制 ISP 将可见性决策推迟到 fragment shader 执行后，重新引入 overdraw。用 **alpha blend + depth write off** 替代。
 4. **提交顺序**：opaque（任意顺序）→ alpha-tested（尽量少）→ skybox → alpha-blend（back-to-front）。
 
@@ -19,9 +19,9 @@
 8. **PLS (`GL_EXT_shader_pixel_local_storage`)** 实现 on-chip deferred G-Buffer：geometry subpass 写 PLS，lighting subpass 读 PLS，零 DRAM 往返。HSR + PLS 协同：只有可见 fragment 写 PLS，无无效 G-Buffer 填充。
 
 ### IMG 扩展
-9. **`GL_IMG_framebuffer_downsample`**：自动 on-tile 降采样，免费获得半分辨率输出——用于 bloom / DoF / AO。
-10. **`GL_IMG_texture_filter_cubic`**：硬件双三次滤波，性能接近 bilinear。
-11. **Program Binary 缓存**：`glGetProgramBinary` / `glProgramBinary` 缓存编译结果到磁盘；驱动更新时失效重编。compile→link 后立即 `glDeleteShader`。
+9. **`GL_IMG_framebuffer_downsample`**（CONDITIONAL，先查扩展）：on-tile 降采样以低成本获得低分辨率输出（非字面免费，须实测）——用于 bloom / DoF / AO。
+10. **`GL_IMG_texture_filter_cubic`**（CONDITIONAL）：硬件双三次滤波，成本随实现与纹理尺寸变化，勿假设等同 bilinear。
+11. **Program Binary 缓存**：`glGetProgramBinary` / `glProgramBinary` 缓存编译结果到磁盘；缓存键 MUST 含 renderer/驱动版本/binary format，任一变化即失效重编。compile→link 后可 `glDeleteShader`。
 
 ### Parameter Buffer
 12. 场景几何存入 **Parameter Buffer (PB)**。超量触发 **SPM (Smart Parameter Management)** 局部渲染——极其昂贵。用 LOD / frustum culling / occlusion query 限制复杂度。
@@ -32,7 +32,7 @@
 // ✅ PowerVR 正确流程：无 depth pre-pass，clear + invalidate
 glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-drawOpaqueGeometry();   // HSR → 零 overdraw
+drawOpaqueGeometry();   // HSR 减少不透明 overdraw
 drawAlphaBlended();     // depth write off, back-to-front
 const GLenum disc[] = { GL_DEPTH_ATTACHMENT, GL_STENCIL_ATTACHMENT };
 glInvalidateFramebuffer(GL_FRAMEBUFFER, 2, disc);
@@ -48,7 +48,7 @@ glGetProgramBinary(prog, len, nullptr, &fmt, bin.data());
 
 | 陷阱 | 后果 | 修正 |
 |:-----|:-----|:-----|
-| Depth pre-pass | 双倍几何开销 + PB 消耗，零收益 | 去掉，依赖 HSR |
+| 未实测就上 depth pre-pass | 几何开销 + PB 消耗，通常无收益 | 单 pass 基线；P112-DEPTH 实测后再决定 |
 | 大量 `discard` / alpha test | HSR 失效，overdraw 回归 | alpha blend + depth write off |
 | Pass 开始不 clear | Tile load from DRAM | `glClear` 或 invalidate |
 | Depth/stencil 不 invalidate | 无用 tile store | pass 结束 invalidate |

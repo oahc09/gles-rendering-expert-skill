@@ -12,7 +12,7 @@
 6. **预乘 alpha 输出** + `glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA)`：消除 AA 边缘暗晕。
 7. **动态图集管理**：shelf/skyline 分配器 + `glTexSubImage2D` 部分上传；亚像素偏移量化到 1/4px 防重烘；CJK 按 256 码位分页 + LRU。
 8. **彩色 emoji 走独立 RGBA 位图层**，距离场只编码 coverage。
-9. **TBDR**：文本是 alpha overdraw——quad 收紧到 ink box（非 em advance 方框），UI 排在帧末使混合 tile 只 flush 一次。
+9. **TBDR**：文本是 alpha overdraw——quad 收紧到 ink box（非 em advance 方框），UI 排在帧末减少混合 pass 切换；`discard` 早退可能削弱 early-Z，收益须实测（见卡 09）。
 
 ## 代码模式
 

@@ -17,7 +17,7 @@ Camera2 和 MediaCodec 解码分别将帧送入 SurfaceTexture。一个 EGL owne
 
 ## 构建与主机检查
 
-使用 JDK 17、Android SDK 35、Gradle 8.11.1。从仓库根目录执行。
+使用 JDK 17、Android SDK 35、Gradle 8.11.1。从仓库根目录执行，并预先设置 `ANDROID_HOME`、`JAVA_HOME` 与指向独立已预热缓存的 `GRADLE_USER_HOME` 环境变量（脚本会校验这些路径存在）。
 
 ~~~powershell
 # 独立的、已预热的 Gradle 缓存；不可包含 init 脚本或用户 gradle.properties。

@@ -34,6 +34,8 @@ orientation, levels and allocation budget before selecting a matching sized GL
 format. Do not confuse sRGB encoding with linear-light ALU or use the sample's
 linear test pixels to certify an sRGB asset pipeline.
 
+Replace the `/path/to/...` placeholders with your installed KTX-Software and extracted GLES SDK paths; neither is vendored.
+
 ```sh
 python benchmarks/texture_pipeline/run.py --ktx-root /path/to/KTX-Software \
   --gles-sdk /path/to/extracted/usr --output /tmp/texture-evidence

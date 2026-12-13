@@ -6,9 +6,9 @@
 
 1. **Windows 无原生 GLES 驱动**。裸 WGL context 拿到的是**桌面 OpenGL**（语义不同：无 `precision` 要求、扩展集不同）——真正的 GLES 走 **ANGLE**。
 2. **ANGLE** 把 GLES 2.0/3.0/3.1 翻译到后端：**D3D11**（Windows 默认）、**Vulkan**、桌面 GL；随程序分发 `libEGL.dll` + `libGLESv2.dll`。
-3. **显式固定后端**：用 `EGL_ANGLE_platform_angle` 扩展 + `eglGetPlatformDisplayEXT`，桌面用 D3D11，Windows-on-ARM 用 Vulkan——不要依赖默认值。
+3. **SHOULD 显式固定后端**（GLES-WINDOWS-CONTEXT）：用 `EGL_ANGLE_platform_angle` 扩展 + `eglGetPlatformDisplayEXT`，桌面用 D3D11，Windows-on-ARM 用 Vulkan——不要依赖默认值。
 4. **创建 context 后运行时校验 GLES 版本**（`glGetString(GL_VERSION)`）——ANGLE 的 3.1 支持取决于后端与 feature level。
-5. **Windows-on-ARM (Snapdragon) = 真 Adreno 硬件**：`references/rules/adreno/*` 全部适用（GMEM、LRZ、VRS、on-tile MSAA）；优先 Vulkan 后端；必须 ARM64 原生构建，x64 模拟性能不可信。
+5. **Windows-on-ARM (Snapdragon) 是真 Adreno 硬件，但经 ANGLE 翻译**：`references/rules/adreno/*` 仅 CONDITIONAL 参考（GMEM/LRZ/VRS 语义经 D3D11/Vulkan 后端与驱动后可能改变，须以实际后端实测为准，GLES-BACKEND-SCOPE）；SHOULD 评估 Vulkan 后端；性能结论必须 ARM64 原生构建，x64 模拟不可信。
 6. **Android 模拟器 GPU 是宿主机代理**（host driver / ANGLE / SwiftShader）：仅做**功能**测试，**性能/带宽必须真机测**。
 7. **保留 TBDR 优化**：`glInvalidateFramebuffer`、pass 开始 clear、on-tile MSAA 在桌面是廉价 no-op，绝不为 Windows 构建 `#ifdef` 掉——目标机是 Adreno/Mali。
 8. **不要链接 `opengl32.lib`**；ANGLE DLL 需 post-build 拷到可执行文件旁。

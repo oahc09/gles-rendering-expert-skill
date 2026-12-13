@@ -45,6 +45,8 @@ is FAIL. A caller may use only a separately verified sequential fallback, not
 silently claim the unavailable multiview route passed. Current CLI's archive
 validator requires the complete six-row positive/negative result set.
 
+`DRIVER.json` and `REPORT.json` are placeholders: substitute a locally provisioned trusted Mesa/ANGLE driver config and a new report path. This needs existing EGL/GLES libraries and downloads/installs nothing; without such a config record NOT_RUN instead of inventing the files.
+
 ```sh
 python3 tools/coverage/multiview.py --config DRIVER.json --output REPORT.json
 python3 -m unittest discover -s benchmarks/coverage/multiview -p 'test*.py'

@@ -2,13 +2,13 @@
 
 ## Build and run
 
-`validate.py --ndk /official/android-ndk-r27 --jdk /jdk21 --android-jar /sdk/platforms/android-35/android.jar --output report.json` compiles actual C++17 and Java. For non-system Mesa development headers set `GLES_SDK_ROOT`. It executes software EGL pbuffers, **not** Android binaries. Seven checks are source compile/link or host runtime. There are no fabricated SDK headers.
+`python3 examples/system_android/validate.py --ndk /path/to/android-ndk-r27 --jdk /path/to/jdk21 --android-jar /path/to/android-35/android.jar --output report.json` (from the repository root; the `/path/to/...` values are placeholders for your installed NDK/JDK/Android SDK) compiles actual C++17 and Java. For non-system Mesa development headers set `GLES_SDK_ROOT`. It executes software EGL pbuffers, **not** Android binaries. Seven checks are source compile/link or host runtime. There are no fabricated SDK headers.
 
 Android app: `gradle -p examples/system_android :app:assembleDebug`, SDK35/NDK27.0.12077973/CMake3.22.1, minAPI26. Build dependencies use standard repositories. No Gradle wrapper binary or dependencies are vendored. This project's `:app:assembleDebug` was attempted in the current environment and failed resolving Android Gradle Plugin8.7.3 from the standard repositories (raw log/exit archived). **No APK was produced or executed**. Do not change security/proxy settings to bypass a blocked build.
 
 With an authorized physical target and built APK:
-```
-adb install app/build/outputs/apk/debug/app-debug.apk
+```sh
+adb install examples/system_android/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n org.example.systemlab/.MultiSurfaceActivity --ei surfaces 4 --ez workers true
 ```
 `surfaces=2` is the default, `workers=false` uses one scheduler. Per-surface workers serialize native EGL sections and unbind before another owner enters; this is not a parallel GPU-performance design. Each frame queries resized dimensions. Pause removes pending callbacks; synchronous native detach joins in-flight rendering before SurfaceHolder destruction returns. Registry IDs never alias new surfaces. Display lease only covers cooperating instances in this library, not arbitrary third-party EGL users.

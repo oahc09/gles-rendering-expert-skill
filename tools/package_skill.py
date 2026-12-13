@@ -169,6 +169,13 @@ def identity(manifest):
             raise ValueError('distribution entrypoint missing')
         if profile['source_bytes'] != sum(row['size'] for row in manifest['files'].values()):
             raise ValueError('distribution size differs from manifest')
+        # Canonical budgets mirror package_profiles.BUDGETS; a manifest may not
+        # widen its own budget to pass install/check/doctor.
+        budgets = {'core': 2 * 1024**2, 'engineering': 6 * 1024**2, 'lab': None}
+        if profile['source_bytes_budget'] != budgets[profile['profile']]:
+            raise ValueError('distribution budget differs from the canonical profile budget')
+        if budgets[profile['profile']] is not None and profile['source_bytes'] > budgets[profile['profile']]:
+            raise ValueError('distribution source bytes exceed the profile budget')
         result.update(profile=profile['profile'], source_bytes=profile['source_bytes'],
                       source_bytes_budget=profile['source_bytes_budget'])
     return result

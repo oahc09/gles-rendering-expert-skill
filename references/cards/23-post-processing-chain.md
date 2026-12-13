@@ -7,7 +7,7 @@
 1. **先降采样再模糊**：bloom/blur 在 1/2 → 1/4 → 1/8 链上操作，远比全分辨率模糊便宜，且质量损失不可察觉。
 2. **最小化 pass 数**：能合并就合并（bloom composite + tone-map + color grade 在最终 pass 完成）。每省一个 pass = 省一次全屏读写。
 3. 可分离模糊用 **ping-pong FBO**（H→V）；消费完的 buffer 及时 `glInvalidateFramebuffer`。
-4. HDR bloom 源用 `RGBA16F` 或 `R11F_G11F_B10F`；进 LDR 后中间结果用 `RGBA8` 省带宽。
+4. HDR bloom 源用 `RGBA16F` 或 `R11F_G11F_B10F`（CONDITIONAL：GLES 3.0/3.1 中二者可渲染均需 `GL_EXT_color_buffer_half_float`/`GL_EXT_color_buffer_float`，先查扩展）；进 LDR 后中间结果用 `RGBA8` 省带宽。
 5. **模糊算法按预算选**：Gaussian+线性采样（~半 taps）、Kawase（便宜）、Dual Filter（带宽友好）、Tent（COD AW，bloom 优秀）。
 6. **线性采样技巧**：bilinear 硬件过滤合并两个 Gaussian tap 为一个加权 tap，tap 数近半。
 7. **3D LUT 调色**：32³ 3D LUT（`GL_RGB8` + linear）一次采样替代逐通道曲线计算，放最终 pass。
@@ -20,8 +20,10 @@ scene(HDR) → bright+downsample → blur down → blur up → composite+tonemap
 ```
 
 ```glsl
-// 3D LUT 调色（最终 pass）
-uniform mediump sampler3D u_LUT;
+// 3D LUT 调色（最终 pass，fragment 片段）
+#version 300 es
+precision mediump float;
+uniform sampler3D u_LUT;
 mediump vec3 Grade(mediump vec3 c) {
     mediump float inset = 0.5 / 32.0;                 // half-texel inset
     return texture(u_LUT, clamp(c, 0.0, 1.0) * (1.0 - 2.0*inset) + inset).rgb;
