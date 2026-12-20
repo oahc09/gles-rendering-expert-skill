@@ -1,8 +1,8 @@
 """Compute v1.1.5 release gates from signed evidence; no gate state is hardcoded.
 
-Each gate in GATE_REGISTRY closes only when signed, unexpired, unrevoked,
-independently reviewed evidence bundles bound to the evaluated commit/tree
-satisfy the gate predicate recomputed from the raw artifacts. A bundle is a
+Formal closure requires signed, unexpired, unrevoked, independently reviewed
+evidence bound to the evaluated commit/tree and a registered raw artifact oracle.
+Reviewed summary artifacts supply diagnostic counts only. A bundle is a
 directory with gate.json (schema gles.v115-gate-evidence/v1), executor.sig,
 the manifest-listed artifact files, and optionally review.json + review.sig.
 Manual status fields are rejected: unknown fields fail validation and the
@@ -10,17 +10,20 @@ gate state is derived, never read from the evidence.
 """
 import argparse
 from datetime import datetime, timezone
+from io import BytesIO
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
-from zipfile import BadZipFile
+from urllib.request import Request, urlopen
+from zipfile import BadZipFile, ZipFile
 
 from check_v113_acceptance import git
 from check_v114_acceptance import obligations
 from closure_criteria import Criterion, VerifiedEvidence, compose
 from engine_evidence import verify as verify_engine
-from validate_closure_receipt import digest, require, safe_path, utc, verify_signature
+from validate_closure_receipt import digest, require, safe_path, utc, verify_signature, verify_bundle as verify_v114_bundle
 
 
 SCHEMA = 'gles.v115-g03-signed-replay/v1'
@@ -119,7 +122,7 @@ def _strings(value):
 
 
 def _number(value):
-    require(type(value) in (int, float) and value == value, 'expected a finite number')
+    require(type(value) in (int, float) and math.isfinite(value), 'expected a finite number')
     return value
 
 
@@ -193,17 +196,67 @@ def _provider(artifacts, _required_ids):
 
 
 def _final_ci(artifacts, _required_ids):
-    satisfied = False
-    runs = []
-    for row in artifacts:
-        require(type(row['ci_provider']) is str and row['ci_provider'], 'ci_provider required')
-        require(type(row['run_id']) is str and row['run_id'], 'run_id required')
-        profiles = _strings(row['profiles'])
-        runs.append(row['run_id'])
-        satisfied = satisfied or (
-            row['conclusion'] == 'success' and {'core', 'engineering', 'lab'} <= profiles
-            and _number(row['tests_passed']) > 0 and _number(row['tests_skipped']) == 0)
-    return satisfied, {'ci_runs': runs, 'required_profiles': ['core', 'engineering', 'lab']}
+    runs = [row['run_id'] for row in artifacts]
+    return bool(runs), {'ci_runs': runs, 'required_profiles': ['core', 'engineering', 'lab']}
+
+
+def github_api(endpoint):
+    request = Request('https://api.github.com/repos/oahc09/gles-rendering-expert-skill/actions/' + endpoint,
+                      headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'gles-acceptance'})
+    with urlopen(request, timeout=15) as response:
+        return json_object(response.read())
+
+
+def verify_ci_artifact(path, row, commit, tree):
+    """Recompute CI evidence from the downloaded report archive and GitHub metadata."""
+    require(row.get('ci_provider') == 'github-actions', 'CI oracle requires github-actions')
+    run_id, artifact_id = row.get('run_id'), row.get('artifact_id')
+    require(all(type(value) is str and re.fullmatch(r'[1-9][0-9]*', value)
+                for value in (run_id, artifact_id)), 'CI oracle requires numeric GitHub run and artifact ids')
+    reports = row.get('reports')
+    require(type(reports) is dict and set(reports) == {'path', 'sha256'}, 'raw CI report archive required')
+    payload = safe_path(path, reports['path']).read_bytes()
+    require(digest(payload) == reports['sha256'], 'CI report archive hash mismatch')
+    run = github_api('runs/' + run_id)
+    require(run.get('id') == int(run_id) and run.get('head_sha') == commit
+            and run.get('head_branch') == 'main' and run.get('event') in {'push', 'workflow_dispatch'}
+            and run.get('path') == '.github/workflows/validation.yml'
+            and run.get('status') == 'completed' and run.get('conclusion') == 'success',
+            'GitHub run does not establish successful same-commit main validation')
+    artifact = github_api('artifacts/' + artifact_id)
+    binding = artifact.get('workflow_run') or {}
+    require(artifact.get('id') == int(artifact_id) and binding.get('id') == int(run_id)
+            and binding.get('head_sha') == commit and artifact.get('name') == 'gles-v108-host-reports'
+            and artifact.get('digest') == 'sha256:' + reports['sha256'],
+            'GitHub artifact does not bind the downloaded archive to this run')
+    with ZipFile(BytesIO(payload)) as archive:
+        def read(name):
+            matches = [entry for entry in archive.namelist()
+                       if entry == name or entry.endswith('/' + name)]
+            require(len(matches) == 1, 'missing or duplicate CI report: ' + name)
+            return json_object(archive.read(matches[0]))
+        units = read('v110-unit-manifest.json')
+        dirs = json.loads(git('show', commit + ':docs/v1.1.0/test-manifest.json'))['directories']
+        rows = units['rows']
+        require([entry['directory'] for entry in rows] == dirs
+                and all(entry['status'] == 'PASS' and entry['returncode'] == 0
+                        and type(entry['tests']) is int and entry['tests'] > 0 and entry['skipped'] == 0
+                        for entry in rows)
+                and units['status'] == 'PASS' and units['total_skipped'] == 0
+                and units['total_tests'] == sum(entry['tests'] for entry in rows),
+                'incomplete or unsuccessful CI unit regression manifest')
+        for profile in ('core', 'engineering', 'lab'):
+            build = read(f'v115/{profile}-build.json')
+            post = read(f'v115/{profile}-post-run.json')
+            require(all(entry['source_commit'] == commit and entry['source_tree'] == tree
+                        and entry['profile'] == profile for entry in (build, post))
+                    and post['status'] == 'PACKAGE_VERIFIED'
+                    and re.fullmatch(r'[0-9a-f]{64}', build['sha256']),
+                    'wrong CI profile source identity or post-run status')
+            if profile != 'core':
+                require(read(f'v115/{profile}-gles/strategy-receipt.json')['status'] == 'HOST_PASS',
+                        'missing successful profile GLES replay')
+    return {'run_id': run_id, 'tests_passed': units['total_tests'], 'reports_sha256': reports['sha256']}
 
 
 # Registry: predicate + artifact kind + environment binding keys per gate.
@@ -288,7 +341,7 @@ def read_gate_bundle(path, trust, *, commit, tree, now):
                 and all(bound.get(key) == environment[key] for key in spec['environment_keys']),
                 'gate artifact environment does not match the receipt environment')
         artifacts.append(artifact)
-    execution = digest(json.dumps(manifest, sort_keys=True).encode())
+    execution = digest(json.dumps(sorted(entry['sha256'] for entry in manifest)).encode())
     if digest(raw) in trust.get('revoked_receipt_sha256', []):
         state = 'RETRACTED'
     elif now >= expires:
@@ -310,11 +363,17 @@ def read_gate_bundle(path, trust, *, commit, tree, now):
         require(review['verdict'] in {'APPROVED', 'REJECTED', 'PENDING'}, 'invalid review verdict')
         state = {'APPROVED': 'CLOSED', 'REJECTED': 'FAILED',
                  'PENDING': 'INDEPENDENT_REVIEW_PENDING'}[review['verdict']]
+    if gate == 'final_main_ci' and state == 'CLOSED':
+        artifacts = [verify_ci_artifact(path, artifact, commit, tree) for artifact in artifacts]
+        execution = digest(json.dumps(sorted(artifact['reports_sha256'] for artifact in artifacts)).encode())
+    elif state == 'CLOSED':
+        state = 'REVIEWED_SUMMARY'
     return {'gate': gate, 'receipt_id': receipt['receipt_id'], 'execution_id': execution,
             'state': state, 'artifacts': artifacts}
 
 
-def compute_gates(gate_paths, trust_file, *, commit, tree, required_ids, scoped=None, now=None):
+def compute_gates(gate_paths, trust_file, *, commit, tree, required_ids, scoped=None,
+                  historical_paths=(), now=None):
     """Derive every gate state from evidence present; missing evidence stays open."""
     now = now or datetime.now(timezone.utc)
     records = []
@@ -333,26 +392,46 @@ def compute_gates(gate_paths, trust_file, *, commit, tree, required_ids, scoped=
             require(not seen & keys, 'duplicate gate receipt or execution')
             seen |= keys
     gates, details = {}, {}
+    closed_obligations = set()
+    for path in historical_paths:
+        result = verify_v114_bundle(path, trust_file, commit, tree, now=now)
+        if result['closure'] == 'CLOSED':
+            ids = set(result['obligation_ids'])
+            require(ids <= required_ids and not ids & closed_obligations,
+                    'unknown or duplicate historical obligation closure')
+            closed_obligations.update(ids)
     for gate, spec in GATE_REGISTRY.items():
         rows = [row for row in records if row['gate'] == gate]
-        closed = [row for row in rows if row['state'] == 'CLOSED']
-        artifacts = [artifact for row in closed for artifact in row['artifacts']]
+        reviewed = [row for row in rows if row['state'] in {'CLOSED', 'REVIEWED_SUMMARY'}]
+        artifacts = [artifact for row in reviewed for artifact in row['artifacts']]
         satisfied, facts = (spec['predicate'](artifacts, required_ids) if artifacts
                             else (False, {}))
+        # Summary artifacts remain useful for planning, but a signed declaration
+        # does not establish a raw execution oracle or satisfy inherited criteria.
+        if gate == 'historical_closures':
+            facts['oracle_closed_obligations'] = sorted(closed_obligations)
+            facts['oracle_missing_count'] = len(required_ids - closed_obligations)
+            satisfied = bool(required_ids) and required_ids <= closed_obligations
+        elif gate != 'final_main_ci':
+            satisfied = False
         reasons = []
         if satisfied:
             state = 'CLOSED'
-            reasons.append(f'predicate satisfied by {len(closed)} independently reviewed '
+            reasons.append(f'predicate satisfied by {len(reviewed)} independently reviewed '
                            f'evidence bundle(s) bound to {commit[:12]}')
         elif not rows:
             state = 'BLOCKED' if spec['blocked_without'] else 'OPEN'
             reasons.append(f'no registered evidence bundle present; needs {spec["needs"]}')
             if spec['blocked_without']:
                 reasons.append(f'blocked on {spec["blocked_without"]}')
-        elif closed:
+        elif reviewed:
             state = 'OPEN'
-            reasons.append(f'{len(closed)} reviewed bundle(s) present but the gate '
-                           f'predicate is not yet satisfied; needs {spec["needs"]}')
+            if gate != 'final_main_ci':
+                reasons.append('reviewed summaries have no complete registered raw execution oracle; '
+                               f'needs {spec["needs"]}')
+            else:
+                reasons.append(f'{len(reviewed)} reviewed bundle(s) present but the gate '
+                               f'predicate is not yet satisfied; needs {spec["needs"]}')
         elif all(row['state'] == 'EXPIRED' for row in rows):
             state = 'EXPIRED'
             reasons.append('all evidence bundles for this gate have expired')
@@ -384,11 +463,13 @@ def main():
                         help='G03 signed fixed-replay bundle (repeatable)')
     parser.add_argument('--gate-bundle', action='append', type=Path, default=[],
                         help='signed gate-evidence bundle (repeatable)')
+    parser.add_argument('--historical-bundle', action='append', type=Path, default=[],
+                        help='signed v1.1.4 obligation bundle verified by its registered oracle')
     parser.add_argument('--trust', type=Path)
     parser.add_argument('--commit', default='HEAD')
     parser.add_argument('--was-closed', action='store_true')
     args = parser.parse_args()
-    if (args.bundle or args.gate_bundle) and not args.trust:
+    if (args.bundle or args.gate_bundle or args.historical_bundle) and not args.trust:
         parser.error('--bundle/--gate-bundle require --trust separate from the evidence')
     try:
         require(args.commit == 'HEAD' or re.fullmatch(r'[0-9a-f]{40}', args.commit), 'invalid commit')
@@ -397,10 +478,13 @@ def main():
         scoped = (evaluate(args.bundle, args.trust, commit=commit, tree=tree, was_closed=args.was_closed)
                   if args.bundle else {'scope': 'G03_FIXED_REPLAY_ONLY', 'closure': 'OPEN'})
         required_ids = {identifier for ids in groups.values() for identifier in ids}
+        required_ids.update(f'V115-W{index:02d}' for index in range(10))
         gates, details = compute_gates(args.gate_bundle, args.trust, commit=commit, tree=tree,
-                                       required_ids=required_ids, scoped=scoped)
+                                       required_ids=required_ids, scoped=scoped,
+                                       historical_paths=args.historical_bundle)
         report = {'source_commit': commit, 'source_tree': tree,
                   'retained_contract': {key: len(ids) for key, ids in groups.items()},
+                  'v115_work_packages': [f'V115-W{index:02d}' for index in range(10)],
                   'historical_sources': history['files'], 'scoped_review': scoped,
                   'release_gates': gates, 'gate_details': details,
                   'technical_ready': all(state == 'CLOSED' for state in gates.values()),

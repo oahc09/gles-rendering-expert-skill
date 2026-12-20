@@ -129,6 +129,8 @@ def dependency_contract(profile, payloads):
                           and any(isinstance(var, ast.Name) and var.id == 'DIGESTED' for var in node.targets))
         selected.update(ast.literal_eval(assignment.value))
         selected.update(ENGINEERING_FILES)
+        if b'from package_skill import check_installation' in payloads['tools/gles.py']:
+            selected.add('tools/package_skill.py')
         selected.update(path for path in names if path.startswith('examples/android_cases/')
                         and (path.endswith('/build.gradle') or '/src/' in path))
     elif profile == 'lab':

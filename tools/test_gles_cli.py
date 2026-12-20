@@ -245,6 +245,8 @@ class PathAndInstallTest(unittest.TestCase):
     def test_install_manifest_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            code, payload, _ = run_cli('doctor', '--install-dir', str(root))
+            self.assertEqual((code, payload['status']), (3, 'ENV_BLOCKED'))
             files = {}
             for name, data in (('SKILL.md', b'# skill\n'), ('LICENSE', b'MIT\n'),
                                ('tools/gles.py', b'# cli\n')):
@@ -254,17 +256,23 @@ class PathAndInstallTest(unittest.TestCase):
                 files[name] = {'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
             manifest = {'schema_version': 1, 'candidate': '1.1.5', 'skill_version': '1.1.5',
                         'source_commit': 'a' * 40, 'source_tree': 'b' * 40,
-                        'distribution': {'profile': 'engineering'}, 'files': files}
+                        'distribution': {'profile': 'engineering', 'version': '1.1.5',
+                                         'status': 'DEVELOPMENT_PREVIEW', 'entrypoints': {'route': 'tools/gles.py'},
+                                         'source_bytes': sum(row['size'] for row in files.values()),
+                                         'source_bytes_budget': 6 * 1024**2}, 'files': files}
             (root / 'skill-package-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
             self.assertEqual(validate_install_manifest(root)['status'], 'INSTALL_VERIFIED')
             (root / 'SKILL.md').write_bytes(b'tampered\n')
             result = validate_install_manifest(root)
             self.assertEqual(result['status'], 'INSTALL_MISMATCH')
-            self.assertIn('SKILL.md', result['hash_mismatch'])
+            self.assertIn('SKILL.md', result['error'])
             code, payload, _ = run_cli('doctor', '--install-dir', str(root))
             self.assertEqual(payload['doctor']['install']['status'], 'INSTALL_MISMATCH')
             self.assertEqual(payload['status'], 'ENV_BLOCKED')
             self.assertEqual(code, 3)
+            (root / 'skill-package-manifest.json').write_text('{invalid', encoding='utf-8')
+            code, payload, _ = run_cli('doctor', '--install-dir', str(root))
+            self.assertEqual((code, payload['status']), (3, 'ENV_BLOCKED'))
 
     def test_lab_only_message_and_routing(self):
         # Source tree has Lab features; simulate a non-Lab install profile by

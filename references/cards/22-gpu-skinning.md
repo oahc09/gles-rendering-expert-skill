@@ -16,9 +16,9 @@
 ## 代码模式
 
 ```glsl
+#version 310 es
 // VS：UBO 调色板 + 4 影响（layout(binding=) 需 310 es；300 es 去掉 binding
 // 并用 glUniformBlockBinding 从 host 侧绑定）
-#version 310 es
 precision highp float;
 #define MAX_BONES 96
 layout(std140, binding = 2) uniform SkinningBlock { mat4 u_Bones[MAX_BONES]; };

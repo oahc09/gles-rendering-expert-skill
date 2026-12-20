@@ -73,6 +73,7 @@ APK_NAME = 'g04-resource-switch-debug.apk'
 REQUIRED_ARTIFACTS = (APK_NAME, 'cold.png', 'race.png', 'retained.png',
                       'g04-emulator.log', 'g04-host-test.log', 'build.json', 'device.json')
 OPTIONAL_ARTIFACTS = ('g04-build.log', 'install.log', 'ui-dump.log')
+FULL_ARTIFACTS = REQUIRED_ARTIFACTS + ('g04-build.log', 'install.log')
 # ABIs whose native libraries Android can install on a device of the key ABI
 # (primary plus secondary ABI).  Approximation of PackageManager matching.
 INSTALLABLE_ABIS = {
@@ -644,7 +645,7 @@ def record_provenance(evidence, build, device, pid):
         summary = check_screenshot(evidence / shot, rgb, forbidden)
         screenshots[shot] = {'width': summary['width'], 'height': summary['height'],
                              'expected_rgb': list(rgb)}
-    artifacts = {name: sha(evidence / name) for name in REQUIRED_ARTIFACTS}
+    artifacts = {name: sha(evidence / name) for name in FULL_ARTIFACTS}
     artifacts.update({name: sha(evidence / name) for name in OPTIONAL_ARTIFACTS
                       if (evidence / name).is_file()})
     return {
@@ -703,14 +704,22 @@ def verify_provenance(evidence, build, device, apk_summary, screenshots):
         need(build['source_sha256'].get(config_path) == digest,
              f'provenance build config hash mismatch: {config_path}')
     declared_device = provenance['device']
-    need(isinstance(declared_device, dict) and declared_device,
+    need(isinstance(declared_device, dict) and set(declared_device) == {'qemu', 'api', 'abi', 'fingerprint'}
+         and all(isinstance(value, str) and value for value in declared_device.values()),
          'provenance device identity missing')
     for key, value in declared_device.items():
         need(device.get(key) == value, f'provenance device {key} does not match device.json')
     process = provenance['process']
     need(isinstance(process, dict) and process.get('package') == PACKAGE
-         and isinstance(process.get('pid'), int) and process['pid'] > 0,
+         and type(process.get('pid')) is int and process['pid'] > 0,
          'provenance process identity is not the G04 package with a pid')
+    log = (evidence / 'g04-emulator.log').read_text(encoding='utf-8')
+    event_lines = [line for line in log.splitlines() if re.search(r't_ns=\d+ event=\w+', line)]
+    # Android logcat threadtime: MM-DD hh:mm:ss.mmm PID TID level tag: message.
+    prefix = re.compile(r'^\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+(\d+)\s+\d+\s+[VDIWEF]\s+G04Resource\s*:')
+    need(event_lines and all((match := prefix.match(line)) is not None
+                             and int(match.group(1)) == process['pid'] for line in event_lines),
+         'provenance process PID differs from threadtime runtime observations')
     install = provenance['install']
     need(isinstance(install, dict) and install.get('package') == PACKAGE
          and install.get('apk_sha256') == apk_digest
@@ -729,13 +738,20 @@ def verify_provenance(evidence, build, device, apk_summary, screenshots):
              and declared.get('expected_rgb') == list(rgb),
              f'provenance screenshot binding mismatch: {shot}')
     artifacts = provenance['artifacts_sha256']
-    need(isinstance(artifacts, dict) and set(REQUIRED_ARTIFACTS) <= set(artifacts),
+    need(isinstance(artifacts, dict) and set(FULL_ARTIFACTS) <= set(artifacts),
          'provenance artifacts_sha256 does not cover the required runtime artifacts')
     for artifact, digest in artifacts.items():
         need(Path(artifact).name == artifact and artifact != PROVENANCE_FILE,
              f'provenance artifact name is not a plain evidence file: {artifact!r}')
         need((evidence / artifact).is_file() and sha(evidence / artifact) == digest,
              f'provenance artifact hash mismatch: {artifact}')
+    build_log = (evidence / 'g04-build.log').read_text(encoding='utf-8-sig', errors='replace')
+    install_log = (evidence / 'install.log').read_text(encoding='utf-8-sig', errors='replace')
+    need(re.search(r'^BUILD SUCCESSFUL\b', build_log, re.M)
+         and re.search(r'^> Task :resource-switch:assembleDebug\s*$', build_log, re.M),
+         'provenance missing successful G04 Gradle build task')
+    need(re.search(r'^Success\s*$', install_log, re.M),
+         'provenance missing successful APK installation')
     return {'schema': PROVENANCE_SCHEMA, 'process_pid': process['pid'],
             'artifacts_bound': sorted(artifacts)}
 
@@ -853,6 +869,14 @@ def verify(repo, evidence, strict=False):
 
     # APK: real structure + package/ABI identity, not hash-only.
     apk_summary = inspect_apk(evidence / APK_NAME, device.get('abi'))
+    # The packaged fixture bytes must match the source blobs, independently of
+    # the APK and manifest hashes supplied by the collector.
+    with zipfile.ZipFile(evidence / APK_NAME) as archive:
+        for asset in ('amber', 'blue', 'bad', 'large'):
+            name = f'assets/{asset}.rgba'
+            source = 'examples/android_cases/resource-switch/src/main/' + name
+            need(hashlib.sha256(archive.read(name)).hexdigest() == build['source_sha256'].get(source),
+                 f'APK fixture asset differs from bound source: {name}')
 
     provenance = verify_provenance(evidence, build, device, apk_summary, screenshots)
     if strict:

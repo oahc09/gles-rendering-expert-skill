@@ -30,8 +30,8 @@ def run(repo, output, serial, gradle):
     def command(*args, timeout=30):
         return subprocess.check_output(args, cwd=repo, timeout=timeout)
 
-    def shell(*args):
-        return command(*adb, 'shell', *args).decode().strip()
+    def shell(*args, timeout=30):
+        return command(*adb, 'shell', *args, timeout=timeout).decode().strip()
 
     device = {key: shell('getprop', prop) for key, prop in {
         'qemu': 'ro.kernel.qemu', 'api': 'ro.build.version.sdk', 'abi': 'ro.product.cpu.abi',
@@ -74,7 +74,7 @@ def run(repo, output, serial, gradle):
                        '-s', 'G04Resource:V', 'AndroidRuntime:E').decode(errors='replace')
 
     def wait(pattern):
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             log = trace()
             if 'FATAL EXCEPTION' in log:
@@ -96,11 +96,13 @@ def run(repo, output, serial, gradle):
         if not xml:
             return {}
         tree = ElementTree.fromstring(xml[0])
-        return {node.get('text'): node.get('bounds') for node in tree.iter('node')
-                if node.get('package') == PACKAGE and node.get('clickable') == 'true'}
+        buttons = {node.get('text'): node.get('bounds') for node in tree.iter('node')
+                   if node.get('package') == PACKAGE and node.get('clickable') == 'true'}
+        oracle.need(buttons, 'G04 controls absent from UI tree; see ui-dump.log for a blocking overlay')
+        return buttons
 
     try:
-        shell('am', 'start', '-W', '-n', APP)
+        shell('am', 'start', '-W', '-n', APP, timeout=120)
         pid = shell('pidof', '-s', PACKAGE)
         wait(r'event=interactive .*scene=cold-A')
         screenshot('cold.png')

@@ -20,10 +20,10 @@ scene(HDR) → bright+downsample → blur down → blur up → composite+tonemap
 ```
 
 ```glsl
-// 3D LUT 调色（最终 pass，fragment 片段）
 #version 300 es
+// 3D LUT 调色（最终 pass，fragment 片段）
 precision mediump float;
-uniform sampler3D u_LUT;
+uniform mediump sampler3D u_LUT;
 mediump vec3 Grade(mediump vec3 c) {
     mediump float inset = 0.5 / 32.0;                 // half-texel inset
     return texture(u_LUT, clamp(c, 0.0, 1.0) * (1.0 - 2.0*inset) + inset).rgb;

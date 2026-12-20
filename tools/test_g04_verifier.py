@@ -191,7 +191,7 @@ def minimal_dex():
 
 
 def make_apk(package=oracle.PACKAGE, native_abis=(), include_dex=True,
-             include_meta_inf=True, manifest=None):
+             include_meta_inf=True, manifest=None, asset_bytes=b'synthetic'):
     import io
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w') as archive:
@@ -202,7 +202,7 @@ def make_apk(package=oracle.PACKAGE, native_abis=(), include_dex=True,
         if include_meta_inf:
             archive.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\n')
         for asset in ('amber', 'blue', 'bad', 'large'):
-            archive.writestr(f'assets/{asset}.rgba', b'synthetic')
+            archive.writestr(f'assets/{asset}.rgba', asset_bytes)
         for abi in native_abis:
             archive.writestr(f'lib/{abi}/libsynthetic.so', b'\x7fELF synthetic')
     return buffer.getvalue()
@@ -220,7 +220,7 @@ def emulator_log(mutate=None):
         ns[0] += 1_000_000
         key = '' if req is None else (f' req={req} scene={scene} session={session}'
                                       f' context={context} drawable={drawable}')
-        lines.append(f't_ns={ns[0]} event={event}{key} {details}'.rstrip())
+        lines.append(f'12-06 12:00:00.000  4242  4243 I G04Resource: t_ns={ns[0]} event={event}{key} {details}'.rstrip())
 
     add('context_created', details='context=1 session=1 renderer=SwiftShader version=GLES-3.0')
     add('drawable_changed', details=f'context=1 drawable=1 size={WIDTH}x{HEIGHT * 3 // 4}')
@@ -276,6 +276,8 @@ class G04VerifierTest(unittest.TestCase):
             'resource-switch/src/main/AndroidManifest.xml': '<manifest/>\n',
             'resource-switch/src/main/java/Synthetic.java': '// synthetic\n',
         }
+        for asset in ('amber', 'blue', 'bad', 'large'):
+            files[f'resource-switch/src/main/assets/{asset}.rgba'] = 'synthetic'
         for relative, content in files.items():
             path = module / relative
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -311,6 +313,9 @@ class G04VerifierTest(unittest.TestCase):
         (evidence / 'g04-emulator.log').write_text(log or emulator_log(), encoding='utf-8')
         (evidence / 'g04-host-test.log').write_text(
             'Ran 3 tests in 0.001s\n\nOK\n', encoding='utf-8')
+        (evidence / 'g04-build.log').write_text(
+            '> Task :resource-switch:assembleDebug\nBUILD SUCCESSFUL in 1s\n', encoding='utf-8')
+        (evidence / 'install.log').write_text('Success\n', encoding='utf-8')
         build = {**self.source,
                  'apk_sha256': hashlib.sha256(apk_bytes).hexdigest()}
         (evidence / 'build.json').write_text(json.dumps(build, indent=2), encoding='utf-8')
@@ -338,7 +343,7 @@ class G04VerifierTest(unittest.TestCase):
                                        'expected_rgb': list(rgb)}
                                 for name, rgb in oracle.EXPECTED_SCREENSHOTS.items()},
                 'artifacts_sha256': {name: oracle.sha(evidence / name)
-                                     for name in oracle.REQUIRED_ARTIFACTS},
+                                     for name in oracle.FULL_ARTIFACTS},
             }
         else:
             manifest = None
@@ -451,6 +456,8 @@ class G04VerifierTest(unittest.TestCase):
             'apk hash': lambda m: m.__setitem__('apk_sha256', '0' * 64),
             'process package': lambda m: m['process'].__setitem__(
                 'package', 'org.example.other'),
+            'process pid': lambda m: m['process'].__setitem__('pid', 4244),
+            'missing build log binding': lambda m: m['artifacts_sha256'].pop('g04-build.log'),
             'install abi': lambda m: m['install'].__setitem__('abi', 'arm64-v8a'),
             'screenshot dims': lambda m: m['screenshots']['cold.png'].__setitem__(
                 'width', WIDTH + 1),
@@ -461,6 +468,9 @@ class G04VerifierTest(unittest.TestCase):
                 evidence = self.build_evidence(tamper_provenance=tamper)
                 with self.assertRaisesRegex(ValueError, 'provenance'):
                     self.verify(evidence)
+        evidence = self.build_evidence(apk=make_apk(asset_bytes=b'changed fixture'))
+        with self.assertRaisesRegex(ValueError, 'APK fixture asset differs'):
+            self.verify(evidence, strict=True)
 
     # -- Control 7: wrong resource generation rejected ----------------------
     def test_07_wrong_resource_generation_rejected(self):

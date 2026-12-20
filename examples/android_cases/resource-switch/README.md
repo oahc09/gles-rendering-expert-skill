@@ -61,6 +61,6 @@ adb -s emulator-5554 logcat -d -s G04Resource:I AndroidRuntime:E
 
 ### 完整溯源与旧证据
 
-`replay-g04.py` 在回放结束时写出 `provenance.json`（schema `g04-provenance/1`），把源码 head/tree、三个 Gradle 构建配置哈希、APK 包名/版本/原生 ABI、装机身份（包名+装机 APK 哈希+设备 ABI）、进程身份（包名+pid）、截图尺寸与期望色、以及运行产物（模拟器日志、主机日志、截图、APK、`build.json`、`device.json`）的 SHA-256 绑在一起，并以严格模式自验。离线复核时凡证据中声明的字段都会重算比对，任一不一致即拒绝，未知字段同样拒绝。
+`replay-g04.py` 在回放结束时写出 `provenance.json`（schema `g04-provenance/1`），把源码 head/tree、三个 Gradle 构建配置哈希、APK 包名/版本/原生 ABI、装机身份（包名+装机 APK 哈希+设备 ABI）、进程身份（包名+pid）、截图尺寸与期望色、以及运行产物（模拟器日志、主机日志、截图、APK、`build.json`、`device.json`）的 SHA-256 绑在一起，并以严格模式自验。严格复核还要求 Gradle assembleDebug 成功日志、ADB 安装成功日志及完整设备身份，运行事件 PID 须与 threadtime 日志一致；APK 内四份夹具资产必须与绑定 Git 源文件的字节哈希一致。离线复核时凡证据中声明的字段都会重算比对，任一不一致即拒绝，未知字段同样拒绝。
 
 没有 `provenance.json` 的旧证据仍可复核（日志代次、源码/APK 哈希、PNG 解码与 APK 结构检查照常执行），但回执标为 `verification_level: LEGACY`、`full_provenance: false` 并列明 `limitations`：进程身份、超出 `apk_sha256` 的装机身份、构建配置与运行产物哈希绑定未经核验，不得当作完整溯源呈现。要求完整溯源时执行 `python examples/android_cases/resource-switch/verify-g04.py --strict . <目录>`，旧证据会被直接拒绝。负控与正控在 `tools/test_g04_verifier.py`（合成夹具，非设备证据）：黑屏、损坏 PNG、错场景、无效 APK、错包名/ABI、溯源不一致、错资源代次均拒绝，合法回放通过。

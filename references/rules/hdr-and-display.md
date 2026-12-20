@@ -72,20 +72,22 @@ EGLSurface surf = eglCreateWindowSurface(dpy, cfg, win, attribs);
 
 ## 4. HDR Static Metadata (CTA-861.3)
 
-For HDR10/HLG surfaces, the display needs mastering metadata via
-`EGL_EXT_surface_CTA861_3` (`eglSurfaceAttrib`):
+For HDR10 paths supporting static metadata, query the relevant extensions and
+set the corresponding content attributes with `eglSurfaceAttrib`:
 
-- `EGL_SMPTE2086_DISPLAY_PRIMARY_RX/RY/GX/GY/BX/BY_EXT` — mastering primaries
+- `EGL_EXT_surface_SMPTE2086_metadata`: `EGL_SMPTE2086_DISPLAY_PRIMARY_RX/RY/GX/GY/BX/BY_EXT` — mastering primaries
   (CIE 1931 xy, scaled ×50000 per spec)
 - `EGL_SMPTE2086_WHITE_POINT_X/Y_EXT` — mastering white point
 - `EGL_SMPTE2086_MAX_LUMINANCE_EXT` / `EGL_SMPTE2086_MIN_LUMINANCE_EXT`
-  — max/min luminance (cd/m², max ×1, min ×10000)
+  — max/min luminance (cd/m², both multiplied by `EGL_METADATA_SCALING_EXT` = 50000).
+- `EGL_EXT_surface_CTA861_3_metadata`: `EGL_CTA861_3_MAX_CONTENT_LIGHT_LEVEL_EXT`
+  and `EGL_CTA861_3_MAX_FRAME_AVERAGE_LEVEL_EXT`, also scaled by 50000.
 
 Rules:
 - Values must reflect the **content's mastering intent**, not the panel; the
   compositor tone-maps between the two.
-- Metadata is required for HDR10 passthrough; omitting it typically forces
-  SDR treatment.
+- Verify attribute success and actual display presentation; the extensions
+  provide hints whose use is implementation-dependent.
 
 ---
 

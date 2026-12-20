@@ -20,7 +20,6 @@ sys.dont_write_bytecode = True  # before any sibling-module import
 
 import argparse
 import gzip
-import hashlib
 import importlib
 import json
 import os
@@ -487,7 +486,7 @@ def _git(root, *arguments):
         return None, 'GIT_UNAVAILABLE'
     try:
         proc = subprocess.run([git, '-C', str(root), *arguments], capture_output=True,
-                              text=True, timeout=30, env=_child_env())
+                              encoding='utf-8', errors='replace', timeout=30, env=_child_env())
     except (OSError, subprocess.SubprocessError) as error:
         return None, f'GIT_ERROR: {error}'
     if proc.returncode != 0:
@@ -512,6 +511,9 @@ def project_identity(project_root):
     head, _ = _git(root, 'rev-parse', 'HEAD')
     tree, _ = _git(root, 'rev-parse', 'HEAD^{tree}')
     status, _ = _git(root, 'status', '--porcelain=v1')
+    if head is None or tree is None or status is None:
+        result['git'] = {'status': 'GIT_IDENTITY_UNAVAILABLE', 'toplevel': toplevel}
+        return result
     result['git'] = {'status': 'GIT_REPO', 'toplevel': toplevel, 'head': head, 'tree': tree,
                      'is_toplevel': Path(toplevel).resolve() == root.resolve(),
                      'dirty_entries': len(status.splitlines()) if status else 0}
@@ -548,45 +550,18 @@ def validate_install_manifest(root=ROOT):
     if not manifest_path.is_file():
         return {'status': 'NO_MANIFEST_SOURCE_TREE', 'install_dir': str(root),
                 'note': 'No skill-package-manifest.json; treating as a source tree, not a packaged install.'}
+    from package_skill import check_installation
     try:
-        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    except (OSError, ValueError) as error:
-        return {'status': 'MANIFEST_UNREADABLE', 'install_dir': str(root), 'error': str(error)}
-    files = manifest.get('files')
-    if manifest.get('schema_version') != 1 or not isinstance(files, dict) or MANIFEST_NAME in files:
-        return {'status': 'MANIFEST_INVALID', 'install_dir': str(root)}
-    missing, mismatched, unsafe = [], [], []
-    for name, fingerprint in files.items():
-        parts = Path(name).parts
-        if Path(name).is_absolute() or '..' in parts or '.git' in parts:
-            unsafe.append(name)
-            continue
-        path = root.joinpath(*parts)
-        if not path.is_file() or path.is_symlink():
-            missing.append(name)
-            continue
-        data = path.read_bytes()
-        if len(data) != fingerprint.get('size') or hashlib.sha256(data).hexdigest() != fingerprint.get('sha256'):
-            mismatched.append(name)
-    actual = {p.relative_to(root).as_posix() for p in root.rglob('*')
-              if p.is_file() and '.git' not in p.relative_to(root).parts}
-    extra = sorted(actual - set(files) - {MANIFEST_NAME})
-    ok = not (missing or mismatched or unsafe or extra)
-    distribution = manifest.get('distribution') or {}
-    return {'status': 'INSTALL_VERIFIED' if ok else 'INSTALL_MISMATCH',
-            'install_dir': str(root), 'candidate': manifest.get('candidate'),
-            'skill_version': manifest.get('skill_version'),
-            'profile': distribution.get('profile'),
-            'source_commit': manifest.get('source_commit'),
-            'source_tree': manifest.get('source_tree'),
-            'files_checked': len(files),
-            'missing': sorted(missing)[:16], 'hash_mismatch': sorted(mismatched)[:16],
-            'unsafe_paths': sorted(unsafe)[:16], 'extra_files': extra[:16]}
+        verified = check_installation(root)
+    except (OSError, KeyError, ValueError, TypeError) as error:
+        return {'status': 'INSTALL_MISMATCH', 'install_dir': str(root), 'error': str(error)}
+    return {**verified, 'status': 'INSTALL_VERIFIED', 'install_dir': str(root)}
 
 
 def _child_env():
     env = dict(os.environ)
     env['PYTHONDONTWRITEBYTECODE'] = '1'
+    env['PYTHONIOENCODING'] = 'utf-8'
     return env
 
 
@@ -814,9 +789,13 @@ def experience(index, routed, task, *, store=None, evidence_dir=None, strategy=N
         if module is None:
             return {'status': 'ENV_BLOCKED', 'cases': [], 'error': error, 'runtime_validation': 'NOT_RUN'}
         try:
-            db = module.open_store(Path(store))
+            import sqlite3
+            db = sqlite3.connect(Path(store).resolve(strict=True).as_uri() + '?mode=ro', uri=True)
+            db.row_factory = sqlite3.Row
             try:
+                module.validate_history(db)
                 rows = module.query(db, Path(evidence_dir), strategy=wanted_strategy)
+                rows = [row for row in rows if row['effective_state'] in {'CANDIDATE', 'REPRODUCED_SOFTWARE'}]
             finally:
                 db.close()
         except Exception as query_error:
@@ -860,6 +839,9 @@ def experience(index, routed, task, *, store=None, evidence_dir=None, strategy=N
 def doctor(index, *, install_dir=None, project_root=None, evidence_dir=None):
     root = Path(install_dir).expanduser() if install_dir else ROOT
     manifest = validate_install_manifest(root)
+    if install_dir is not None and root.resolve() != ROOT and manifest['status'] == 'NO_MANIFEST_SOURCE_TREE':
+        manifest['status'] = 'INSTALL_MISMATCH'
+        manifest['error'] = 'explicit install directory has no package manifest'
     modules = {}
     for name in ('gpu_decision_v111', 'optimization_advisor', 'optimization_experiments',
                  'experience_cases', 'advisor_evidence', 'project_context', 'closure_criteria'):
@@ -871,21 +853,21 @@ def doctor(index, *, install_dir=None, project_root=None, evidence_dir=None):
     sdk_root = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
     sdk = {'env': 'ANDROID_HOME/ANDROID_SDK_ROOT', 'path': sdk_root,
            'exists': bool(sdk_root and Path(sdk_root).is_dir()),
-           'platform_tools_adb': bool(sdk_root and (Path(sdk_root) / 'platform-tools' / 'adb').exists())}
+           'platform_tools_adb': bool(sdk_root and (Path(sdk_root) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')).is_file())}
     cards = sorted((ROOT / 'references/cards').glob('[0-9][0-9]-*.md'))
     python_ok = sys.version_info >= (3, 10)
     gaps = []
     if not python_ok:
         gaps.append('Python 3.10+ required')
     if manifest['status'] == 'INSTALL_MISMATCH':
-        gaps.append('install manifest mismatch (see install.missing/hash_mismatch/extra_files)')
+        gaps.append('install manifest mismatch (see install.error)')
     if not tools['adb'] and not sdk['platform_tools_adb']:
         gaps.append('adb/Android SDK not found: device replay/verify unavailable (ENV_BLOCKED for those paths)')
     if not tools['gradle']:
         gaps.append('gradle not on PATH: G04 replay needs --gradle with an installed executable')
     if not tools['glslangValidator']:
         gaps.append('glslangValidator not found: shader compile validation NOT_RUN (static checks still available)')
-    status = 'TOOL_OK' if python_ok and manifest['status'] != 'INSTALL_MISMATCH' else 'ENV_BLOCKED'
+    status = 'TOOL_OK' if python_ok and manifest['status'] in {'INSTALL_VERIFIED', 'NO_MANIFEST_SOURCE_TREE'} else 'ENV_BLOCKED'
     return {'status': status,
             'python': {'version': platform.python_version(), 'executable': sys.executable,
                        'ok': python_ok, 'dont_write_bytecode': sys.dont_write_bytecode},
@@ -931,7 +913,7 @@ def run_registered(index, routed, kind, argv_tail):
         return {'status': 'ENV_BLOCKED', 'executed': False,
                 'explanation': f'registered {kind} missing from this install: {target}'}, 3
     argv = [sys.executable, str(path), *argv_tail]
-    proc = subprocess.run(argv, capture_output=True, text=True, timeout=1800, env=_child_env())
+    proc = subprocess.run(argv, capture_output=True, encoding='utf-8', errors='replace', timeout=1800, env=_child_env())
     return {'status': 'VERIFY_PASS' if proc.returncode == 0 else 'VERIFY_FAIL',
             'executed': True, 'registered_path': target, 'argv': argv,
             'exit_code': proc.returncode,
@@ -944,6 +926,8 @@ def run_registered(index, routed, kind, argv_tail):
 # --------------------------------------------------------------------------
 
 def main(argv=None):
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
     index = load_index()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=list(index['modes']))
@@ -994,6 +978,16 @@ def main(argv=None):
             result.update(status='REFUSED_CONFLICTING_INPUT', executed=False,
                           explanation='--evidence (verify existing) and --replay-out (capture new) are separate runs')
             return emit(result, 2)
+        project = args.project_root.resolve() if args.project_root else ROOT
+        if install_profile() != 'source':
+            if not args.project_root or project.is_relative_to(ROOT):
+                result.update(status='ENV_BLOCKED', executed=False,
+                              explanation='Installed verification requires --project-root pointing to the original source checkout.')
+                return emit(result, 3)
+            if args.replay_out and args.replay_out.resolve().is_relative_to(ROOT):
+                result.update(status='REFUSED_INSTALL_OUTPUT', executed=False,
+                              explanation='Replay evidence must be outside the installed skill.')
+                return emit(result, 2)
         if args.replay_out:
             if not args.serial:
                 result.update(status='INSUFFICIENT_EVIDENCE', executed=False,
@@ -1006,10 +1000,10 @@ def main(argv=None):
                               explanation='Gradle not found; pass --gradle with an installed executable')
                 return emit(result, 3)
             outcome, code = run_registered(index, result, 'replayer',
-                                           [str(ROOT), str(args.replay_out.resolve()), args.serial, gradle])
+                                           [str(project), str(args.replay_out.resolve()), args.serial, gradle])
         else:
             outcome, code = run_registered(index, result, 'verifier',
-                                           [str(ROOT), str(args.evidence.resolve())])
+                                           [str(project), str(args.evidence.resolve())])
         result.update(outcome)
         return emit(result, code)
 

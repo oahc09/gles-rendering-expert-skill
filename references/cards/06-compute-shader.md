@@ -19,24 +19,27 @@
 ```glsl
 #version 310 es
 layout(local_size_x = 64) in;
+struct Particle {
+    vec4 pos;
+    vec4 vel;
+};
 layout(std430, binding = 0) buffer ParticleBuf {
     Particle particles[];
 };
 uniform uint u_Count;
 uniform float u_Dt;
 
-shared float s_MaxSpeed;
 shared uint s_MaxSpeedBits;  // workgroup-local reduction
 
 void main() {
     uint id = gl_GlobalInvocationID.x;
-    if (gl_LocalInvocationIndex == 0u) s_MaxSpeed = 0.0;
+    if (gl_LocalInvocationIndex == 0u) s_MaxSpeedBits = 0u;
     barrier();  // all invocations must reach here: no early return above
     if (id < u_Count) {
-        particles[id].pos += particles[id].vel * u_Dt;
+        particles[id].pos.xyz += particles[id].vel.xyz * u_Dt;
         // float atomicMax does not exist in ES 3.10; use bit-cast uint for
-        // non-negative speeds, or a shared-memory tree reduction.
-        atomicMax(s_MaxSpeedBits, floatBitsToUint(length(particles[id].vel)));
+        // non-negative finite speeds, or a shared-memory tree reduction.
+        atomicMax(s_MaxSpeedBits, floatBitsToUint(length(particles[id].vel.xyz)));
     }
     barrier();
 }

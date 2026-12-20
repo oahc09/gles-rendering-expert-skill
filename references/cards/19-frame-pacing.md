@@ -16,7 +16,7 @@
 
 ```cpp
 // ✅ vsync 驱动帧循环
-void OnVsync(long long frameTimeNanos, void* data) {
+void OnVsync(int64_t frameTimeNanos, void* data) { // <cstdint>
     auto* app = static_cast<App*>(data);
     app->Update(frameTimeNanos);   // 用 vsync 时间做动画
     app->Render();                 // 绘制 + SwappyGL_swap / eglSwapBuffers

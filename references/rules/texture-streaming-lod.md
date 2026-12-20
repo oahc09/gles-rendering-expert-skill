@@ -15,9 +15,9 @@
    with `glTexSubImage2D(target, level, ...)`. A texture object without its top
    mips is still usable while `GL_TEXTURE_BASE_LEVEL`/`GL_TEXTURE_MAX_LEVEL`
    keep the effective range valid — never allocate/reallocate per level.
-2. **Gate the resident range, not the object**: after uploading mip N..0,
-   `glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, n)` to admit the new
-   levels; on eviction lower `GL_TEXTURE_BASE_LEVEL` and sample a fallback.
+2. **Gate the resident range, not the object**: when streaming coarse to fine,
+   lower `GL_TEXTURE_BASE_LEVEL` only after the next contiguous finer mip is
+   ready; on eviction raise `GL_TEXTURE_BASE_LEVEL` and sample the retained range.
    Changing base/max level is cheap state, not a re-upload.
 3. **Stream through PBOs, not client pointers**: `glTexImage2D/glTexSubImage2D`
    with `GL_PIXEL_UNPACK_BUFFER` bound and a byte-offset pointer decouples the
@@ -30,10 +30,10 @@
    of texture traffic leaves headroom for geometry. Prefer ASTC 6×6/8×8 over
    4×4 for streaming-heavy content (see card 02 for the block-size table) —
    fixed-rate decode makes bandwidth predictable.
-6. **LOD selection controls what you must have resident**: bias the sampler
-   (`glSamplerParameterf(sampler, GL_TEXTURE_LOD_BIAS, b)` — sampler-object
-   state in GLES 3.0+) or compute LOD in the shader (`textureLod`,
-   `textureQueryLod`) and evict below the visible LOD floor. Hysteresis on LOD
+6. **LOD selection controls what you must have resident**: clamp sampler LOD
+   with `GL_TEXTURE_MIN_LOD` / `GL_TEXTURE_MAX_LOD`, or choose LOD in the shader
+   (`texture(..., bias)` in fragment shaders or `textureLod`). Check the target
+   GLSL ES version before using `textureQueryLod`. Hysteresis on LOD
    change (+/- 1 level) prevents thrash when the camera sits near a boundary.
 7. **Never `glGenerateMipmap` on a mid-frame-hot texture**: it reads the whole
    chain and writes every level (bandwidth spike ≈ 1.33× the texture) and acts
@@ -59,23 +59,28 @@
 glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo[slot]);
 void* mapped = glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, size,
     GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
+if (!mapped) return; // keep previously resident range
 memcpy(mapped, cpuPixels, size);                      // decode/copy off render thread
-glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
+if (glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER) != GL_TRUE) return;
 
 glBindTexture(GL_TEXTURE_2D, tex);
 glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-glTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, w >> level, h >> level,
+glTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, std::max(1, w >> level), std::max(1, h >> level),
                 GL_RGBA, GL_UNSIGNED_BYTE, nullptr);  // nullptr = PBO offset 0
+if (glGetError() != GL_NO_ERROR) return;
 GLsync fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+if (!fence) return;
 glFlush();  // render thread: glWaitSync(fence,...) before sampling the new mip
 ```
 
 ```cpp
 // Render thread, next frame: admit the streamed level into the usable range
 glWaitSync(fence, 0, GL_TIMEOUT_IGNORED);
+if (glGetError() != GL_NO_ERROR) return; // keep fallback; handle fence per context health
 glDeleteSync(fence);
-glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, level);
-glBindSampler(unit, sampler);  // sampler carries MIN_LOD/MAX_LOD + LOD bias
+glBindTexture(GL_TEXTURE_2D, tex);
+glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, level);
+glBindSampler(unit, sampler);  // sampler carries MIN_LOD/MAX_LOD
 ```
 
 ## 3. Common pitfalls
@@ -83,7 +88,7 @@ glBindSampler(unit, sampler);  // sampler carries MIN_LOD/MAX_LOD + LOD bias
 | Pitfall | Symptom | Fix |
 |:---|:---|:---|
 | `glTexImage2D` per streamed mip (mutable storage) | Storage reallocated, old mips lost, driver stalls | One `glTexStorage2D` + `glTexSubImage2D` per level |
-| Sampling before top mips exist | Black/incomplete texture (`GL_TEXTURE_COMPLETE == FALSE`) | Keep `GL_TEXTURE_MAX_LEVEL` at the resident floor until upload completes |
+| Sampling before top mips exist | Black/incomplete texture | Keep `GL_TEXTURE_BASE_LEVEL` at the finest contiguous resident mip until upload completes |
 | `glGenerateMipmap` inside the frame | Periodic frame spikes | Offline mip bake (KTX2); generate only at load |
 | No LOD hysteresis | Texture pops/thrashing uploads on camera wiggle | +/- 1-level hysteresis on residency decisions |
 | Client-pointer upload on render thread | Stutter proportional to texture size | PBO staging + shared-context worker upload |

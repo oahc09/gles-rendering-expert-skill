@@ -18,8 +18,8 @@
 ## 代码模式
 
 ```glsl
-// lightcull.comp — 310 es — 每 workgroup 一 cluster（骨架）
 #version 310 es
+// lightcull.comp — 310 es — 每 workgroup 一 cluster（骨架）
 layout(local_size_x = 64) in;
 layout(std140,binding=0) uniform ClusterGlob { vec4 planes[6]; uint u_LightCount; };
 layout(std430,binding=0) readonly buffer Lights { vec4 posRadius[]; } u_Lights;

@@ -28,7 +28,10 @@ jobs:
       - name: Structured rule contracts (not source compilation)
         run: python3 tools/validate_rules.py --output reports/rules.json
       - name: Actual GLSL compiler positive and negative controls
-        run: python3 tools/validate_shaders.py --output reports/shaders.json
+        run: |
+          python3 tools/validate_shaders.py --output reports/shaders.json
+          python3 tools/check_v115_card_shaders.py --output reports/v115-card-shaders.json
+          python3 tools/check_v115_card_host_fragments.py --output reports/v115-card-host-fragments.json
       - name: Actual C++17 and software EGL smoke
         env:
           EGL_PLATFORM: surfaceless

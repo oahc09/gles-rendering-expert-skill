@@ -22,8 +22,8 @@
 ## 代码模式
 
 ```glsl
-// PLS 声明
 #version 300 es
+// PLS 声明
 #extension GL_EXT_shader_pixel_local_storage : require
 precision highp float;
 __pixel_localEXT FragDataLocal {

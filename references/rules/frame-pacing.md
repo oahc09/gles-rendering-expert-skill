@@ -50,7 +50,7 @@ a steady 16.7 ms cadence. Frame pacing is about *when* you present, not only
 
 ```cpp
 // ✅ vsync-driven frame callback
-void OnVsync(long long frameTimeNanos, void* data) {
+void OnVsync(int64_t frameTimeNanos, void* data) { // <cstdint>
     auto* app = static_cast<App*>(data);
     app->Update(frameTimeNanos);   // animate from vsync time
     app->Render();                 // draw + eglSwapBuffers

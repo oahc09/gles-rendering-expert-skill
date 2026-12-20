@@ -16,9 +16,9 @@
 ## 代码模式
 
 ```glsl
+#version 310 es
 // cull.comp — GLSL ES 3.10 — one thread per batch, per-slot predication.
 // No compaction, no cross-thread ordering: every slot is written every frame.
-#version 310 es
 layout(local_size_x = 64) in;
 
 struct Batch { vec4 sphere;        // xyz = center, w = radius

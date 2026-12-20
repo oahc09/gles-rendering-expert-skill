@@ -11,7 +11,7 @@
    - `EGL_GL_COLORSPACE_SCRGB_LINEAR_EXT`（scRGB 线性：1.0 = 80 nits，>1.0 扩展范围，GLES HDR 首选路径）
    - `EGL_GL_COLORSPACE_DISPLAY_P3_PASSTHROUGH_EXT`
    使用前检查 `EGL_EXT_gl_colorspace_scrgb_linear`；Display-P3 检查 `EGL_EXT_gl_colorspace_display_p3`（`_EXT`/`_LINEAR_EXT` token）或 `EGL_EXT_gl_colorspace_display_p3_passthrough`（`_PASSTHROUGH_EXT` token）。
-4. HDR10 直通必须通过 `EGL_EXT_surface_CTA861_3` 提供 **mastering metadata**（SMPTE ST 2086 原色/白点/亮度）——填内容母带意图，不是面板参数；缺 metadata 通常被当 SDR 处理。
+4. HDR10 直通应按平台能力提供内容静态 metadata：`EGL_EXT_surface_SMPTE2086_metadata` 提供母带原色、白点及亮度，`EGL_EXT_surface_CTA861_3_metadata` 提供 MaxCLL / MaxFALL。实际合成器如何使用 metadata 取决于实现；查扩展、检查调用结果与显示路径。
 5. **渲染侧全程线性扩展范围**（如 RGBA16F；注意 GLES 3.0/3.1 中 RGBA16F 可渲染需 `GL_EXT_color_buffer_half_float`/`GL_EXT_color_buffer_float`，先查扩展并备回退）到最终 tone/gamut map，禁止中途存 sRGB8 再线性化。
 6. 最终输出必须匹配表面色彩空间：scRGB 表面输出 1.0 = SDR 白的线性值；P3 表面做场景空间 → Display-P3 转换。
 7. UI 覆盖层与场景同色彩空间，否则发灰。
@@ -27,9 +27,12 @@ const EGLint attribs[] = {
 };
 EGLSurface surf = eglCreateWindowSurface(dpy, cfg, win, attribs);
 
-// ✅ CTA-861-3 mastering metadata（HDR10 直通）
-eglSurfaceAttrib(dpy, surf, EGL_SMPTE2086_MAX_LUMINANCE_EXT, 1000); // cd/m2
-eglSurfaceAttrib(dpy, surf, EGL_SMPTE2086_MIN_LUMINANCE_EXT, 1);    // x10000 缩放
+// ✅ 已创建的 HDR10 表面 hdr10Surface 的 SMPTE2086 亮度属性示例（先验证相应扩展）
+// 1000 nit 与 0.0001 nit，均乘 EGL_METADATA_SCALING_EXT (50000)。
+if (!eglSurfaceAttrib(dpy, hdr10Surface, EGL_SMPTE2086_MAX_LUMINANCE_EXT, 1000 * EGL_METADATA_SCALING_EXT) ||
+    !eglSurfaceAttrib(dpy, hdr10Surface, EGL_SMPTE2086_MIN_LUMINANCE_EXT, 5)) {
+    // 处理错误，不能将 metadata 视为已经生效。
+}
 ```
 
 ## 决策表
@@ -45,7 +48,7 @@ eglSurfaceAttrib(dpy, surf, EGL_SMPTE2086_MIN_LUMINANCE_EXT, 1);    // x10000 �
 | 陷阱 | 后果 | 修正 |
 |:-----|:-----|:-----|
 | 不查能力默认 HDR | SDR 屏画面过曝/发灰 | 运行时查询 + 降级路径 |
-| 缺 CTA-861-3 metadata | HDR 内容被当 SDR | 填母带意图元数据 |
+| 缺静态 metadata | 合成器可能缺少色调映射信息 | 按扩展和实际显示路径提交并验证内容元数据 |
 | 中途存 tonemapped sRGB8 | 二次转换精度损失 | 全程线性到最终输出 |
 | UI 色彩空间不匹配 | UI 发灰/过饱和 | 与场景同空间 |
 | 只在 sRGB 开发机验证 | 色彩 bug 不可见 | WCG + HDR 真机实测 |

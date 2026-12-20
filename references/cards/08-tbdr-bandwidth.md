@@ -15,16 +15,25 @@
 ## 代码模式
 
 ```cpp
-// ✅ PBO 异步回读（替代 glReadPixels 同步）
+// ✅ PBO 异步回读（当前 slot 必须已经退休）
 glBindBuffer(GL_PIXEL_PACK_BUFFER, pbos[current]);
 glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);  // 异步
+fences[current] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+if (!fences[current]) return; // 停止回读并处理错误，不复用该 slot
 current ^= 1;
-// 下一帧 map 上一个 PBO 取数据
+// 对待消费 slot 查询 fence；只有成功完成才 map 或复用 PBO。
 
 // ✅ Fence sync（替代 glFinish）
 GLsync f = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-glClientWaitSync(f, GL_SYNC_FLUSH_COMMANDS_BIT, timeoutNs);
-glDeleteSync(f);
+if (!f) return;
+GLenum result = glClientWaitSync(f, GL_SYNC_FLUSH_COMMANDS_BIT, timeoutNs);
+if (result == GL_ALREADY_SIGNALED || result == GL_CONDITION_SATISFIED) {
+    glDeleteSync(f); // 可以消费或复用对应资源
+} else if (result == GL_TIMEOUT_EXPIRED) {
+    // 保留 fence 和资源，稍后查询。
+} else {
+    // GL_WAIT_FAILED：停止此路径，检查错误与 context 健康状态。
+}
 ```
 
 **带宽估算公式：**

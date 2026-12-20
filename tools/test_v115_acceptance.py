@@ -1,7 +1,6 @@
 """Evidence-based v1.1.5 gate computation: synthetic signed bundles only.
 
-These tests use throwaway keys in a temp directory. A synthetic bundle that
-closes a gate here proves the computation flips; it is not release evidence.
+These tests use throwaway keys and a mocked GitHub metadata endpoint.
 """
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -10,6 +9,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
 
 from check_v115_acceptance import ARTIFACT_SCHEMA, GATE_SCHEMA, compute_gates
 
@@ -88,13 +89,55 @@ class GateEvidenceTest(unittest.TestCase):
             self.assertTrue(detail['reasons'], gate)
             self.assertIn('no registered evidence bundle present', detail['reasons'][0])
 
-    def test_synthetic_complete_evidence_flips_only_that_gate(self):
+    def test_signed_ci_summary_cannot_close_gate(self):
         folder, _ = self.bundle()
+        with self.assertRaisesRegex(ValueError, 'github-actions'):
+            self.compute([folder])
+
+    def test_signed_obligation_coverage_summary_cannot_close_gate(self):
+        environment = {'validator_version': 'synthetic-validator'}
+        folder, _ = self.bundle(gate='historical_closures',
+                                extra_receipt={'environment': environment},
+                                artifact_extra={'kind': 'obligation-coverage', 'environment': environment,
+                                                'obligation_ids': ['V114-W01']})
         gates, details = self.compute([folder])
-        self.assertEqual(gates['final_main_ci'], 'CLOSED')
-        self.assertEqual({gate for gate, state in gates.items() if state == 'CLOSED'},
-                         {'final_main_ci'})
-        self.assertEqual(details['final_main_ci']['facts']['ci_runs'], ['synthetic-1'])
+        self.assertEqual(gates['historical_closures'], 'OPEN')
+        self.assertEqual(details['historical_closures']['facts']['covered_obligations'], 1)
+        self.assertEqual(details['historical_closures']['facts']['oracle_closed_obligations'], [])
+        self.assertEqual(details['historical_closures']['receipts']['receipt-bundle'], 'REVIEWED_SUMMARY')
+
+    def test_raw_ci_archive_and_independent_metadata_control(self):
+        # The run and artifact responses are fixture values, never release evidence.
+        folder = self.root / 'raw'
+        folder.mkdir()
+        reports = folder / 'reports.zip'
+        with ZipFile(reports, 'w') as archive:
+            archive.writestr('v110-unit-manifest.json', json.dumps({
+                'status': 'PASS', 'total_skipped': 0, 'total_tests': 10,
+                'rows': [{'directory': 'tools', 'status': 'PASS', 'returncode': 0, 'tests': 10, 'skipped': 0}],
+            }))
+            for profile in ('core', 'engineering', 'lab'):
+                identity = {'source_commit': COMMIT, 'source_tree': TREE, 'profile': profile}
+                archive.writestr(f'v115/{profile}-build.json', json.dumps(dict(identity, sha256='1' * 64)))
+                archive.writestr(f'v115/{profile}-post-run.json', json.dumps(dict(identity, status='PACKAGE_VERIFIED')))
+                if profile != 'core':
+                    archive.writestr(f'v115/{profile}-gles/strategy-receipt.json', '{"status":"HOST_PASS"}')
+        archive_hash = sha256(reports.read_bytes()).hexdigest()
+        row = {'ci_provider': 'github-actions', 'run_id': '123', 'artifact_id': '456',
+               'reports': {'path': reports.name, 'sha256': archive_hash}}
+        metadata = {'runs/123': {'id': 123, 'head_sha': COMMIT, 'head_branch': 'main',
+                                 'event': 'push', 'path': '.github/workflows/validation.yml',
+                                 'status': 'completed', 'conclusion': 'success'},
+                    'artifacts/456': {'id': 456, 'workflow_run': {'id': 123, 'head_sha': COMMIT},
+                                      'name': 'gles-v108-host-reports', 'digest': 'sha256:' + archive_hash}}
+        from check_v115_acceptance import verify_ci_artifact
+        with patch('check_v115_acceptance.github_api', side_effect=metadata.__getitem__), \
+                patch('check_v115_acceptance.git', return_value='{"directories":["tools"]}'):
+            result = verify_ci_artifact(folder, row, COMMIT, TREE)
+            self.assertEqual(result['tests_passed'], 10)
+            metadata['runs/123']['head_sha'] = 'c' * 40
+            with self.assertRaisesRegex(ValueError, 'same-commit'):
+                verify_ci_artifact(folder, row, COMMIT, TREE)
 
     def test_unreviewed_evidence_cannot_close(self):
         folder, _ = self.bundle(review=None)
@@ -136,7 +179,7 @@ class GateEvidenceTest(unittest.TestCase):
                           required_ids=set(), now=NOW)
 
     def test_duplicate_bundle_is_rejected(self):
-        folder, _ = self.bundle()
+        folder, _ = self.bundle(review=None)
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             self.compute([folder, folder])
 
