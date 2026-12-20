@@ -1,6 +1,6 @@
 # v1.1.5 PR01–PR10 执行状态 · 2026-12-06
 
-最终收口后续的新增修复、独立 Windows/WSL 编译与实验、G04 尝试、基线包验证及最新正式阻塞见 [最终收口实施与验收记录](final-audit-execution.md)。
+最终收口实现已提交至 `8193854`，[完整 CI #59](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/50583461439) 通过（主机单元回归清单 1,252 项、0 项跳过）。v1.1.5 三种验证包固定该基线，v1.1.3 候选包固定 `ced689b`。新增修复、独立 Windows/WSL 编译与实验、G04 尝试、逐包 SHA-256、产物链接及最新正式阻塞见 [最终收口实施与验收记录](final-audit-execution.md)。
 
 实施基线是 `main@9d7d6798149c702693bc66904eb25445600b8ec8`，Git tree `28d7ec60fd25678e8d2ad8e85f7e16df29585d5d`。本轮依据 2026-12-06 任务书，原文件 SHA-256 为 `2dbcc6c15676a3a6151fe79221bcc6db7846b4b3a7729c74e5a754425741364b`。历史来源和前版义务继续由 [v1.1.4 台账](../v1.1.4/obligations.json) 及原验证器核对。现有 v1.1.3 候选包绑定 `ced689b`。
 

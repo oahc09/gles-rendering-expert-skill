@@ -1,8 +1,8 @@
 # v1.1.5 PR08–PR10 验收记录 · 2026-12-06
 
-最新的最终收口实施结果、工作包状态和外部资源清单见 [最终收口实施与验收记录](final-audit-execution.md)。
+最新固定验证包基线为 `8193854`，2026-12-20 [完整 CI #59](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/50583461439) 通过。主机单元回归清单为 1,252 项、0 项跳过，三个同源验证包与 CI 日志 SHA-256 一致。完整逐包哈希、本机 ZIP 路径、[CI 报告产物 #17349165262](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/50583461439/artifacts/17349165262) 与正式关闭条件及所需资源见 [最终收口实施与验收记录](final-audit-execution.md)。v1.1.3 候选包继续绑定 `ced689b`。以下保留 PR08–PR10 的历史阶段证据。
 
-PR08–PR10 的初始检查使用 `main@7d107971e2020dbf531e38895dd48392584a2f2c`，tree `12f854ead3e97da38e49c0fabf2aff9dbd539a1e`。该阶段外部证据保存在 `v1.1.5-pr08-pr10-20261206`。本次验证包和完整 CI 使用 `main@1532ab20ec07b629f636463668c9e9c4a40471e0`，tree `daaa9395bbe5b90464aa24243b63015218428c24`。v1.1.3 候选包保持 `ced689b`。
+PR08–PR10 的初始检查使用 `main@7d107971e2020dbf531e38895dd48392584a2f2c`，tree `12f854ead3e97da38e49c0fabf2aff9dbd539a1e`。该阶段外部证据保存在 `v1.1.5-pr08-pr10-20261206`。当时验证包和完整 CI 使用 `main@1532ab20ec07b629f636463668c9e9c4a40471e0`，tree `daaa9395bbe5b90464aa24243b63015218428c24`。v1.1.3 候选包保持 `ced689b`。
 
 ## PR08 关单与设备
 
