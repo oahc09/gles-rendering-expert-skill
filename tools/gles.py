@@ -580,7 +580,7 @@ def _import_sibling(name):
 # --------------------------------------------------------------------------
 
 FAULT_TAXONOMY = [
-    ('black-screen', ('黑屏', 'black screen', 'blank screen', '白屏', '花屏'),
+    ('black-screen', ('黑屏', '黑帧', 'black frame', 'black screen', 'blank screen', '白屏', '花屏'),
      ['surface/context generation timeline', 'first-frame readback or screenshot',
       'eglSwapBuffers return + eglGetError', 'visibility/resize events'],
      ['log surfaceCreated/surfaceChanged/surfaceDestroyed with generations',
@@ -630,6 +630,21 @@ def diagnose(index, routed, task, project_root=None, project_manifest=None):
                'needed_evidence': evidence, 'next_probes': probes}
               for name, keywords, evidence, probes in FAULT_TAXONOMY
               if any(_normalize(kw) in normalized for kw in keywords)]
+    if 'g06' in routed['scenarios'] and any(f['fault_class'] == 'black-screen' for f in faults):
+        faults.insert(0, {
+            'fault_class': 'filament-frame-recovery', 'matched': ['g06', 'black-screen'],
+            'needed_evidence': ['Filament version and actual Engine backend',
+                                'PID, modelGeneration and surfaceGeneration',
+                                'beginFrame result, skipFrame hint if available, endFrame timestamp',
+                                'matched actual-present timestamp, GPU wait trace and frame ROI'],
+            'next_probes': [
+                'Align SwapChain destroy/create and first frame by generation. Reject stale callbacks.',
+                'Separate skipped or unsubmitted frames from a submitted black image using ROI and present IDs.',
+                'Attribute GPU waiting only with a matching fence or GPU timeline. Keep unknowns explicit.',
+                'Restore the last valid model on a live SwapChain and recheck the first frame.',
+                'python tools/gles.py verify G06 --strict --evidence <dir> --project-root <checkout>',
+            ],
+        })
     project = project_identity(project_root)
     context = None
     context_status = 'NOT_REQUESTED'
@@ -915,11 +930,12 @@ def run_registered(index, routed, kind, argv_tail):
     argv = [sys.executable, str(path), *argv_tail]
     proc = subprocess.run(argv, capture_output=True, encoding='utf-8', errors='replace', timeout=1800, env=_child_env())
     facts = {}
-    if target.endswith('/verify-g04.py') or target.endswith('/replay-g04.py'):
+    if target.endswith(('/verify-g04.py', '/replay-g04.py', '/engine_evidence.py')):
         if proc.returncode == 0:
             report = json.loads(proc.stdout)
             facts = {key: report[key] for key in ('scope', 'verification_level', 'event_locations',
-                                                   'source_head', 'source_tree', 'fallbacks') if key in report}
+                                                   'source_head', 'source_tree', 'fallbacks', 'source_commit',
+                                                   'grade', 'adapter', 'api', 'recoveries') if key in report}
         else:
             facts['reason'] = proc.stderr.strip()[-1500:]
     return {**facts, 'status': 'VERIFY_PASS' if proc.returncode == 0 else 'VERIFY_FAIL',
@@ -948,7 +964,7 @@ def main(argv=None):
     parser.add_argument('--evidence-dir', type=Path, help='evidence directory (inputs/outputs live here)')
     parser.add_argument('--install-dir', type=Path, help='doctor: validate this install dir instead of the running one')
     parser.add_argument('--project-manifest', type=Path, help='diagnose: project_context manifest JSON')
-    parser.add_argument('--strict', action='store_true', help='verify G04: require full provenance')
+    parser.add_argument('--strict', action='store_true', help='require G04 provenance or G06 lifecycle evidence')
     parser.add_argument('--evidence', type=Path, help='verify: evidence dir for the registered verifier')
     parser.add_argument('--symbol', action='append', default=[], help='check: exact gl*/GL_* symbol (repeatable)')
     parser.add_argument('--extension', action='append', default=[], help='check: exact GL_* extension (repeatable)')
@@ -982,8 +998,8 @@ def main(argv=None):
                              f"{result['install_profile']}. Follow lab_only[].route_refs or use a Lab/source install.")
         return emit(result, 3)
 
-    if args.strict and (args.mode != 'verify' or not args.evidence or result.get('scenarios') != ['g04']):
-        parser.error('--strict requires verify G04 with --evidence')
+    if args.strict and (args.mode != 'verify' or not args.evidence or result.get('scenarios') not in (['g04'], ['g06'])):
+        parser.error('--strict requires verify G04 or G06 with --evidence')
     if args.mode == 'verify' and (args.evidence or args.replay_out):
         if args.evidence and args.replay_out:
             result.update(status='REFUSED_CONFLICTING_INPUT', executed=False,
@@ -1013,9 +1029,12 @@ def main(argv=None):
             outcome, code = run_registered(index, result, 'replayer',
                                            [str(project), str(args.replay_out.resolve()), args.serial, gradle])
         else:
-            outcome, code = run_registered(index, result, 'verifier',
-                                           (['--strict'] if args.strict else []) +
-                                           [str(project), str(args.evidence.resolve())])
+            params = ['--strict'] if args.strict else []
+            if result.get('scenarios') == ['g06']:
+                params.extend(['g06-emulator', str(args.evidence.resolve()), '--project-root', str(project)])
+            else:
+                params.extend([str(project), str(args.evidence.resolve())])
+            outcome, code = run_registered(index, result, 'verifier', params)
         result.update(outcome)
         return emit(result, code)
 
@@ -1082,7 +1101,9 @@ def main(argv=None):
         # No evidence/replay requested: report registration state, never execute.
         if len(result['scenarios']) == 1 and result['registered_verifier']:
             result['status'] = 'ROUTE_OK'
-            result['next_step'] = 'Pass --evidence <dir> to run the registered verifier, or --serial + --replay-out to capture.'
+            result['next_step'] = 'Pass --evidence <dir> to run the registered verifier.'
+            if result['registered_replayer']:
+                result['next_step'] += ' Use --serial + --replay-out to capture.'
         elif len(result['scenarios']) > 1:
             result['status'] = 'REFUSED_AMBIGUOUS_OR_UNREGISTERED'
             result['explanation'] = 'Multiple scenarios routed; name exactly one registered scenario to verify.'

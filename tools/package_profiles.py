@@ -45,12 +45,14 @@ ENTRYPOINTS = {
 EXTERNAL = {
     'engineering': {
         'cli': ['Python 3.10+'],
+        'g06': ['Pillow 13', 'original Git checkout and Filament emulator evidence'],
         'software_first_run': ['Linux', 'Mesa EGL and GLES shared libraries'],
         'g04': ['JDK 17', 'Gradle 8.11.1', 'Android SDK 35', 'ADB', 'API 37 AVD',
                 'original Git checkout and captured evidence for Git source verification'],
     },
     'lab': {
         'cli': ['Python 3.10+'],
+        'g06': ['Pillow 13', 'original Git checkout and Filament emulator evidence'],
         'software_first_run': ['Linux', 'Mesa EGL and GLES shared libraries'],
         'full_validation': ['Git checkout', 'pinned Khronos gl.xml', 'platform SDKs',
                             'physical devices', 'provider configuration and independent review'],
@@ -129,6 +131,11 @@ def dependency_contract(profile, payloads):
                           and any(isinstance(var, ast.Name) and var.id == 'DIGESTED' for var in node.targets))
         selected.update(ast.literal_eval(assignment.value))
         selected.update(ENGINEERING_FILES)
+        if 'tools/engine_evidence.py' in route_refs:
+            engine = 'examples/engine_cases/filament-g06/'
+            selected.update(engine + name for name in ('build.gradle', 'settings.gradle', 'gradle.properties',
+                                                        'gradle.lockfile', 'check_readbacks.py'))
+            selected.update(name for name in names if name.startswith(engine + 'src/'))
         if b'from package_skill import check_installation' in payloads['tools/gles.py']:
             selected.add('tools/package_skill.py')
         selected.update(path for path in names if path.startswith('examples/android_cases/')

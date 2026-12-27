@@ -327,6 +327,7 @@
       ]
     },
     "g06": {
+      "verifier": "tools/engine_evidence.py",
       "aliases": [
         "filament",
         "pbr 展示",

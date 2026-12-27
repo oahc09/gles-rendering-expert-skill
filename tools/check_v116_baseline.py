@@ -1,4 +1,4 @@
-"""Check the development baseline and independently replay scoped G04 evidence."""
+"""Check the development baseline and replay scoped evidence independently of release approval."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -6,11 +6,14 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from zipfile import BadZipFile
 
 from check_v112_baseline import MINIMUM, ROOT
 from check_v113_acceptance import git
 from check_v114_acceptance import obligations
-from check_v115_acceptance import GATE_REGISTRY, json_object, read_gate_bundle
+from check_v115_acceptance import GATE_REGISTRY, compute_gates, json_object, read_gate_bundle
+from engine_evidence import record as engine_record
+from v116_observations import gpu_trial, provider_trial
 from validate_closure_receipt import digest, require, safe_path
 
 LEDGER = ROOT / 'docs/v1.1.6/obligations.json'
@@ -42,29 +45,61 @@ def baseline():
             'missing_oracles': [row['id'] for row in rows if not row['oracle']]}
 
 
-def replay_g04(root, row, commit, tree):
+def raw_inventory(root, row):
     require(set(row) == {'schema', 'kind', 'gate', 'environment', 'source_commit', 'source_tree',
                          'artifacts'}, 'unexpected raw descriptor fields')
-    require(row['environment'] == {'platform': 'android-emulator-api37'}, 'wrong G04 platform')
     folder = root / 'raw'
     require(folder.resolve(strict=True) == folder, 'raw directory must be local to the bundle')
     files = row['artifacts']
     require(type(files) is dict and files, 'missing raw artifact hashes')
     require(set(files) == {file.name for file in folder.iterdir()}, 'incomplete signed raw inventory')
     for name, fingerprint in files.items():
-        require(Path(name).name == name and digest(safe_path(root, 'raw/' + name).read_bytes()) == fingerprint,
+        require(Path(name).name == name and safe_path(root, 'raw/' + name) == folder / name
+                and digest((folder / name).read_bytes()) == fingerprint,
                 f'raw artifact changed: {name}')
+    return folder
+
+
+def replay_g04(folder, row, commit, tree):
+    require(row['environment'] == {'platform': 'android-emulator-api37'}, 'wrong G04 platform')
     proc = subprocess.run([sys.executable, '-B', str(G04_VERIFIER), '--strict', str(ROOT), str(folder)],
                           capture_output=True, encoding='utf-8', timeout=120)
     require(proc.returncode == 0, proc.stderr.strip())
     result = json_object(proc.stdout)
-    require(result['artifacts'] == files and result['verification_level'] == 'FULL',
+    require(result['artifacts'] == row['artifacts'] and result['verification_level'] == 'FULL',
             'incomplete signed raw inventory')
     require((result['source_head'], result['source_tree']) == (commit, tree), 'wrong G04 source')
     return {key: result[key] for key in ('scope', 'event_locations', 'fallbacks', 'apk_sha256')}
 
 
-RAW_ORACLES = {G04: replay_g04}
+def replay_engine(folder, row, commit, tree):
+    kind = row['kind'].split('-raw/')[0]
+    platform = 'linux' if kind == 'g03-linux' else 'android-emulator-api37'
+    require(row['environment'] == {'platform': platform}, 'wrong engine platform')
+    facts = engine_record(kind, folder, commit, strict=kind == 'g06-emulator')
+    require(facts['source_tree'] == tree and facts['artifacts'] == row['artifacts'],
+            'engine inputs differ from the signed inventory')
+    return dict(facts, scope='FIXED_ENGINE_OBSERVATION', business_orders_closed=[])
+
+
+def replay_trial(folder, row, commit, tree):
+    require(set(row['artifacts']) == {'trial.json'}, 'expected exactly trial.json')
+    raw = (folder / 'trial.json').read_bytes()
+    require(digest(raw) == row['artifacts']['trial.json'], 'trial changed during replay')
+    data = json_object(raw)
+    require(data['source_commit'] == commit, 'wrong trial commit')
+    evaluate = gpu_trial if row['gate'] == 'physical_gpu_matrix' else provider_trial
+    return evaluate(data, row['environment'], tree)
+
+
+RAW_ORACLES = {
+    G04: ('engine_business_matrix', replay_g04),
+    'g03-linux-raw/v1': ('engine_business_matrix', replay_engine),
+    'g03-android-raw/v1': ('engine_business_matrix', replay_engine),
+    'g06-emulator-raw/v1': ('engine_business_matrix', replay_engine),
+    'gpu-trial-raw/v1': ('physical_gpu_matrix', replay_trial),
+    'paired-eval-raw/v1': ('provider_evaluation', replay_trial),
+}
 
 
 def inspect_bundle(path, trust_path, commit, tree, now):
@@ -73,29 +108,62 @@ def inspect_bundle(path, trust_path, commit, tree, now):
     trust = json_object(trust_path.read_bytes())
     keys = [actor['public_key'] for actor in trust['actors'].values()]
     require(len(set(keys)) == len(keys), 'duplicate trust keys')
-    record = read_gate_bundle(root, trust, commit=commit, tree=tree, now=now, raw_kind=G04)
+    gates = {kind: gate for kind, (gate, _) in RAW_ORACLES.items()}
+    record = read_gate_bundle(root, trust, commit=commit, tree=tree, now=now, raw_gates=gates)
     require(len(record['artifacts']) == 1, 'one execution required per bundle')
     row = record['artifacts'][0]
-    facts = RAW_ORACLES[row['kind']](root, row, commit, tree)
+    replay = RAW_ORACLES[row['kind']][1]
+    facts = replay(raw_inventory(root, row), row, commit, tree)
     return {'review_state': 'REVIEWED' if record['state'] == 'REVIEWED_SUMMARY' else record['state'],
-            'receipt_id': record['receipt_id'], 'facts': facts}
+            'receipt_id': record['receipt_id'], 'gate': record['gate'], 'kind': row['kind'],
+            'execution_id': digest(json.dumps(row['artifacts'], sort_keys=True).encode()), 'facts': facts}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--bundle', type=Path)
+    parser.add_argument('--bundle', action='append', type=Path, default=[])
+    parser.add_argument('--gate-bundle', action='append', type=Path, default=[])
+    parser.add_argument('--historical-bundle', action='append', type=Path, default=[])
     parser.add_argument('--trust', type=Path)
     args = parser.parse_args()
-    if bool(args.bundle) != bool(args.trust):
-        parser.error('--bundle and --trust must be supplied together')
+    paths = args.bundle + args.gate_bundle + args.historical_bundle
+    if paths and not args.trust:
+        parser.error('evidence requires --trust')
     try:
         report = baseline()
-        if args.bundle:
-            commit, tree = git('rev-parse', 'HEAD', 'HEAD^{tree}').splitlines()
-            report['observation'] = inspect_bundle(args.bundle, args.trust, commit, tree,
-                                                   datetime.now(timezone.utc))
+        commit, tree = git('rev-parse', 'HEAD', 'HEAD^{tree}').splitlines()
+        now = datetime.now(timezone.utc)
+        require(all(not args.trust.resolve().is_relative_to(path.resolve()) for path in paths),
+                'trust file inside evidence')
+        required = set(report['missing_oracles'] + report['registered_obligation_oracles'])
+        gates, details = compute_gates(args.gate_bundle, args.trust, commit=commit, tree=tree,
+                                       required_ids=required, historical_paths=args.historical_bundle, now=now)
+        observations = [inspect_bundle(path, args.trust, commit, tree, now) for path in args.bundle]
+        for field in ('receipt_id', 'execution_id'):
+            require(len({r[field] for r in observations}) == len(observations), 'duplicate ' + field)
+        matrix = []
+        run_keys = set()
+        for record in observations:
+            if record['review_state'] != 'REVIEWED':
+                continue
+            facts = record['facts']
+            if record['gate'] == 'physical_gpu_matrix':
+                for trial in facts['runs']:
+                    key = (facts['device_id'], trial['run_id'])
+                    require(key not in run_keys, 'reused device run')
+                    run_keys.add(key)
+                matrix.append({key: facts[key] for key in
+                               ('device_id', 'gpu_class', 'driver', 'strategy', 'decision_outcome')})
+            details[record['gate']].setdefault('scoped_observations', []).append(record['receipt_id'])
+        if len(observations) == 1:
+            report['observation'] = observations[0]
+        report.update(source_commit=commit, source_tree=tree, observations=observations, gpu_observations=matrix,
+                      release_gates=gates, gate_details=details,
+                      technical_ready=all(state == 'CLOSED' for state in gates.values()),
+                      release_authorized=False)
         print(json.dumps(report, indent=2))
-    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
+    except (ValueError, KeyError, TypeError, OSError, BadZipFile, ImportError, IndexError,
+            OverflowError, subprocess.SubprocessError) as error:
         parser.exit(2, json.dumps({'error': str(error), 'scope': 'PREFLIGHT'}) + '\n')
 
 

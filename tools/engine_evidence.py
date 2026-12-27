@@ -26,10 +26,10 @@ def sha(data):
     return sha256(data).hexdigest()
 
 
-def source_identity(kind, commit):
+def source_identity(kind, commit, project=ROOT):
     need(commit == 'HEAD' or re.fullmatch(r'[0-9a-f]{40}', commit), 'invalid source commit')
     head, tree = subprocess.check_output(['git', 'rev-parse', commit + '^{commit}', commit + '^{tree}'],
-                                         cwd=ROOT, text=True).splitlines()
+                                         cwd=project, text=True).splitlines()
     if kind.startswith('g03'):
         path = ENGINES / 'godot-g03'
         sources = [path / name for name in ('project.godot', 'battle.gd', 'battle.tscn', 'export_presets.cfg')]
@@ -42,8 +42,8 @@ def source_identity(kind, commit):
     hashes = {}
     for file in sources:
         name = file.relative_to(ROOT).as_posix()
-        blob = subprocess.check_output(['git', 'show', f'{head}:{name}'], cwd=ROOT)
-        need(file.read_bytes() == blob, f'engine source changed: {name}')
+        blob = subprocess.check_output(['git', 'show', f'{head}:{name}'], cwd=project)
+        need(file.read_bytes() == blob == (project / name).read_bytes(), f'engine source changed: {name}')
         hashes[name] = sha(blob)
     return {'source_commit': head, 'source_tree': tree, 'source_sha256': hashes}
 
@@ -181,16 +181,74 @@ def g06(evidence):
             'root_cause': 'required-extension-rejection-and-independent-drawable-recovery'}
 
 
-def record(kind, directory, commit='HEAD'):
+def check_thumbnail_events(log):
+    expected = [
+        'Loaded amber | backend=OPENGL | modelGeneration=1 surfaceGeneration=0',
+        'First frame | surfaceGeneration=2',
+        'Saved thumbnail amber | modelGeneration=1 surfaceGeneration=2',
+        'Loaded blue | backend=OPENGL | modelGeneration=2 surfaceGeneration=2',
+        'First frame | surfaceGeneration=2',
+        'Saved thumbnail blue | modelGeneration=2 surfaceGeneration=2',
+        'Rejected required extension, retained blue | modelGeneration=2 surfaceGeneration=2',
+        'Saved thumbnail blue | modelGeneration=2 surfaceGeneration=2',
+        'IBL level low | modelGeneration=2 surfaceGeneration=2',
+        'Saved thumbnail blue | modelGeneration=2 surfaceGeneration=2',
+        'Pick hit blue | modelGeneration=2 surfaceGeneration=2',
+        'Pick miss | modelGeneration=2 surfaceGeneration=2',
+    ]
+    before_background = log.partition('GLESFilamentG06: SwapChain destroyed')[0]
+    messages = [line.split('GLESFilamentG06: ', 1)[1].strip() for line in before_background.splitlines()
+                if 'GLESFilamentG06: ' in line and 'SwapChain created' not in line]
+    need(messages == expected, 'G06 thumbnail sequence or model generation mismatch')
+
+
+def lifecycle_replay(evidence):
+    """Bind the new collector's process, warm-up and ten recoveries to raw FD inventories."""
+    pid = evidence.json('device.json')['pid']
+    need(isinstance(pid, str) and pid.isdecimal(), 'missing G06 process identity')
+    events = []
+    for line, text in enumerate(evidence.log('g06.log').splitlines(), 1):
+        if 'GLESFilamentG06:' not in text and 'Filament:' not in text:
+            continue
+        prefix = re.match(r'^\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+(\d+)\s+\d+\s+[VDIWEF]\s+(GLESFilamentG06|Filament):', text)
+        need(prefix and prefix[1] == pid, f'wrong G06 PID on line {line}')
+        if prefix[2] != 'GLESFilamentG06':
+            continue
+        match = re.search(r'(SwapChain created|SwapChain destroyed|First frame) \| surfaceGeneration=(\d+)', text)
+        if match:
+            events.append((match[1], int(match[2]), line))
+    need(len(events) == 36 and [event[:2] for event in events[:3]] ==
+         [('SwapChain created', 1), ('First frame', 2), ('First frame', 2)], 'wrong initial G06 frames')
+    samples = [evidence.json('warmup.json'), *evidence.json('lifecycle.json')]
+    recoveries = []
+    for index, sample in enumerate(samples):
+        offset = 3 + 3 * index
+        group = events[offset:offset+3]
+        need([event[:2] for event in group] == [('SwapChain destroyed', offset),
+             ('SwapChain created', offset+1), ('First frame', offset+2)], 'G06 generation or event order mismatch')
+        descriptors = evidence.log(f'fd-{index}.txt').splitlines()
+        need(all(fd.isdecimal() for fd in descriptors) and
+             len(set(descriptors)) == len(descriptors) == sample['fd_after_destroy'], 'G06 FD inventory mismatch')
+        recoveries.append(dict(round=index, first_frame_line=group[2][2], generation=group[2][1],
+                               fd_after_destroy=len(descriptors)))
+    return recoveries
+
+
+def record(kind, directory, commit='HEAD', *, project=ROOT, strict=False):
     need(kind in KINDS, 'unknown engine evidence kind')
-    inputs = source_identity(kind, commit)
+    need(not strict or kind == 'g06-emulator', 'strict lifecycle requires G06')
+    inputs = source_identity(kind, commit, project)
     evidence = Evidence(directory)
     facts = g06(evidence) if kind == 'g06-emulator' else g03(evidence, kind == 'g03-android')
+    if strict:
+        check_thumbnail_events(evidence.log('g06.log'))
+        facts['recoveries'] = lifecycle_replay(evidence)
     return {'schema': SCHEMA, 'kind': kind, **inputs, **facts, 'artifacts': evidence.artifacts}
 
 
 def verify(directory, bundle):
-    need(bundle['schema'] == SCHEMA and bundle == record(bundle['kind'], directory, bundle['source_commit']),
+    need(bundle['schema'] == SCHEMA and bundle == record(bundle['kind'], directory, bundle['source_commit'],
+                                                        strict='recoveries' in bundle),
          'engine evidence descriptor does not match raw artifacts')
     return bundle
 
@@ -200,8 +258,15 @@ if __name__ == '__main__':
     parser.add_argument('kind', choices=KINDS)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--commit', default='HEAD')
+    parser.add_argument('--project-root', type=Path, default=ROOT)
+    parser.add_argument('--strict', action='store_true')
     args = parser.parse_args()
     try:
-        print(json.dumps(record(args.kind, args.directory, args.commit), indent=2))
+        descriptor = args.directory / 'observation.json'
+        archived = json.loads(descriptor.read_bytes()) if args.strict and descriptor.is_file() else None
+        commit = archived['source_commit'] if archived is not None and args.commit == 'HEAD' else args.commit
+        result = record(args.kind, args.directory, commit, project=args.project_root.resolve(), strict=args.strict)
+        need(archived is None or archived == result, 'archived observation differs from recomputed evidence')
+        print(json.dumps(result, indent=2))
     except (OSError, TypeError, KeyError, ValueError, ImportError, BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(2, f'{error}\n')

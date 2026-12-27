@@ -302,7 +302,7 @@ GATE_REGISTRY = {
 }
 
 
-def read_gate_bundle(path, trust, *, commit, tree, now, raw_kind=None):
+def read_gate_bundle(path, trust, *, commit, tree, now, raw_gates=None):
     """Verify one signed gate-evidence bundle; return its derived record."""
     path = path.resolve(strict=True)
     raw = safe_path(path, 'gate.json').read_bytes()
@@ -314,9 +314,8 @@ def read_gate_bundle(path, trust, *, commit, tree, now, raw_kind=None):
     gate = receipt['gate']
     require(gate in GATE_REGISTRY, f'no oracle registered for gate: {gate}')
     spec = GATE_REGISTRY[gate]
-    if raw_kind is not None:
-        require(gate == 'engine_business_matrix' and raw_kind == 'g04-emulator-raw/v1',
-                'unsupported raw evidence kind or gate')
+    if raw_gates is not None:
+        require(gate != 'final_main_ci', 'CI requires its dedicated verifier')
     require((receipt['source_commit'], receipt['source_tree']) == (commit, tree),
             'gate evidence source commit/tree mismatch')
     for key in ('receipt_id', 'executor'):
@@ -344,12 +343,14 @@ def read_gate_bundle(path, trust, *, commit, tree, now, raw_kind=None):
         artifact = json_object(data)
         require(not FORBIDDEN_ARTIFACT_FIELDS & set(artifact),
                 'manual status field in gate artifact is rejected')
+        kind = artifact.get('kind')
+        valid_kind = kind == spec['kind'] if raw_gates is None else raw_gates.get(kind) == gate
         require(artifact.get('schema') == ARTIFACT_SCHEMA and artifact.get('gate') == gate
-                and artifact.get('kind') == (raw_kind or spec['kind'])
+                and valid_kind
                 and (artifact.get('source_commit'), artifact.get('source_tree')) == (commit, tree),
                 'gate artifact does not match the registered oracle binding')
         bound = artifact.get('environment')
-        require(type(bound) is dict
+        require(type(bound) is dict and (raw_gates is None or bound == environment)
                 and all(bound.get(key) == environment[key] for key in spec['environment_keys']),
                 'gate artifact environment does not match the receipt environment')
         artifacts.append(artifact)

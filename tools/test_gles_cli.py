@@ -138,6 +138,11 @@ class ModeSmokeTest(unittest.TestCase):
         cls.index = load_index()
 
     def test_diagnose_classifies_and_lists_probes(self):
+        task = 'Filament 前后台切换后偶发黑帧'
+        filament = diagnose(self.index, route(self.index, 'diagnose', task), task)
+        self.assertEqual(filament['fault_classes'][0]['fault_class'], 'filament-frame-recovery')
+        self.assertEqual(filament['runtime_validation'], 'NOT_RUN')
+        self.assertTrue(any('actual-present' in item for item in filament['needed_evidence']))
         routed = route(self.index, 'diagnose', '异步资源切换，迟到回调')
         result = diagnose(self.index, routed, '异步资源切换，迟到回调')
         self.assertEqual(result['status'], 'TOOL_OK')
