@@ -296,15 +296,16 @@ jobs:
           python3 tools/coverage/change_impact.py --root . --date 2026-11-15 --output reports/v110-change-impact.json
           python3 tools/coverage/platform_preflight.py --output reports/v110-platform-preflight.json
           python3 tools/coverage/run_regression.py --output reports/v110-unit-manifest.json
-      - name: v1.1.5 retained obligations, offline preflight, and same-commit profiles
+      - name: v1.1.6 baseline, retained obligations, offline preflight and same-commit profiles
         shell: bash
         env:
           PYTHONDONTWRITEBYTECODE: '1'
           GALLIUM_DRIVER: llvmpipe
         run: |
-          out="$GITHUB_WORKSPACE/reports/v115"
+          out="$GITHUB_WORKSPACE/reports/v116"
           mkdir -p "$out"
-          python3 tools/check_v115_acceptance.py > "$out/acceptance.json"
+          python3 tools/check_v116_baseline.py > "$out/baseline.json"
+          python3 tools/check_v115_acceptance.py > "$out/predecessor-acceptance.json"
           python3 tools/check_v115_agent_preflight.py > "$out/agent-preflight.json"
           scratch=$(mktemp -d "$RUNNER_TEMP/gles-profiles.XXXXXX")
           commit=$(git rev-parse HEAD)

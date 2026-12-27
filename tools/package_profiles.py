@@ -1,4 +1,4 @@
-"""File selection and dependency contract for v1.1.5 distribution profiles."""
+"""File selection and dependency contract for versioned distribution profiles."""
 import ast
 import json
 import posixpath
@@ -145,8 +145,12 @@ def dependency_contract(profile, payloads):
     if BUDGETS[profile] is not None and source_bytes > BUDGETS[profile]:
         raise ValueError(f'{profile} profile is {source_bytes} source bytes, '
                          f'over the {BUDGETS[profile]} byte budget')
+    metadata = re.search(rb'^  version: (\S+)\r?$', contents['SKILL.md'], re.M)
+    if not metadata or metadata[1] not in (b'1.0.2', b'1.1.5', b'1.1.6'):
+        raise ValueError('unsupported SKILL version for distribution profiles')
+    version = '1.1.6' if metadata[1] == b'1.1.6' else '1.1.5'
     return contents, {
-        'profile': profile, 'version': '1.1.5', 'status': 'DEVELOPMENT_PREVIEW',
+        'profile': profile, 'version': version, 'status': 'DEVELOPMENT_PREVIEW',
         'license': 'MIT', 'entrypoints': ENTRYPOINTS[profile],
         'doc_sources': sorted(documents), 'lab_or_other_profile_refs': sorted(deferred),
         'external_dependencies': EXTERNAL.get(profile, {}),

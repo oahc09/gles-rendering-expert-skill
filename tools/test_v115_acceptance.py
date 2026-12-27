@@ -46,7 +46,7 @@ class GateEvidenceTest(unittest.TestCase):
         self.trust.write_text(json.dumps({'actors': actors, 'revoked_receipt_sha256': []}))
 
     def bundle(self, name='bundle', *, gate='final_main_ci', review='APPROVED',
-               expires_days=30, extra_receipt=None, artifact_extra=None, tamper=False):
+               expires_days=30, extra_receipt=None, artifact_extra=None, tamper=False, raw=False):
         folder = self.root / name
         folder.mkdir()
         environment = {'ci_provider': 'synthetic-ci'}
@@ -55,6 +55,9 @@ class GateEvidenceTest(unittest.TestCase):
                     'ci_provider': 'synthetic-ci', 'run_id': 'synthetic-1',
                     'conclusion': 'success', 'profiles': ['core', 'engineering', 'lab'],
                     'tests_passed': 10, 'tests_skipped': 0, **(artifact_extra or {})}
+        if raw:
+            for key in ('ci_provider', 'run_id', 'conclusion', 'profiles', 'tests_passed', 'tests_skipped'):
+                del artifact[key]
         data = json.dumps(artifact, sort_keys=True).encode()
         (folder / 'ci.json').write_bytes(data + b' ' if tamper else data)
         receipt = {'schema': GATE_SCHEMA, 'receipt_id': f'receipt-{name}',
@@ -80,6 +83,22 @@ class GateEvidenceTest(unittest.TestCase):
     def compute(self, paths, trust=None):
         return compute_gates(paths, trust or self.trust, commit=COMMIT, tree=TREE,
                              required_ids={'V114-W01'}, now=NOW)
+
+    def test_v116_raw_dispatch_rejects_missing_and_changed_files(self):
+        from check_v116_baseline import G04, inspect_bundle
+        environment = {'platform': 'android-emulator-api37'}
+        folder, _ = self.bundle(gate='engine_business_matrix', raw=True,
+                                extra_receipt={'environment': environment},
+                                artifact_extra={'kind': G04, 'environment': environment,
+                                                'artifacts': {'cold.png': '0' * 64}})
+        with self.assertRaises(FileNotFoundError):
+            inspect_bundle(folder, self.trust, COMMIT, TREE, NOW)
+        (folder / 'raw').mkdir()
+        (folder / 'raw/cold.png').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'raw artifact changed'):
+            inspect_bundle(folder, self.trust, COMMIT, TREE, NOW)
+        with self.assertRaisesRegex(ValueError, 'oracle binding'):
+            self.compute([folder])
 
     def test_missing_evidence_is_not_ready_with_reasons(self):
         gates, details = self.compute([])
@@ -131,10 +150,15 @@ class GateEvidenceTest(unittest.TestCase):
                     'artifacts/456': {'id': 456, 'workflow_run': {'id': 123, 'head_sha': COMMIT},
                                       'name': 'gles-v108-host-reports', 'digest': 'sha256:' + archive_hash}}
         from check_v115_acceptance import verify_ci_artifact
+        sources = {COMMIT + ':docs/v1.1.0/test-manifest.json': '{"directories":["tools"]}',
+                   COMMIT + ':SKILL.md': '---\nmetadata:\n  version: 1.0.2\n---'}
         with patch('check_v115_acceptance.github_api', side_effect=metadata.__getitem__), \
-                patch('check_v115_acceptance.git', return_value='{"directories":["tools"]}'):
+                patch('check_v115_acceptance.git', side_effect=lambda op, path: sources[path]):
             result = verify_ci_artifact(folder, row, COMMIT, TREE)
             self.assertEqual(result['tests_passed'], 10)
+            sources[COMMIT + ':SKILL.md'] = '---\nmetadata:\n  version: 1.1.6\n---'
+            with self.assertRaisesRegex(ValueError, 'missing or duplicate CI report: v116/baseline'):
+                verify_ci_artifact(folder, row, COMMIT, TREE)
             metadata['runs/123']['head_sha'] = 'c' * 40
             with self.assertRaisesRegex(ValueError, 'same-commit'):
                 verify_ci_artifact(folder, row, COMMIT, TREE)

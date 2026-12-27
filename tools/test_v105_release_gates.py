@@ -1,8 +1,8 @@
 import copy,json,unittest
-from check_release_gates import ROOT,check
+from check_release_gates import historical_skill, ROOT,check
 class V105Gates(unittest.TestCase):
  def setUp(self):
-  self.data=json.loads((ROOT/'docs/v1.0.5/release-gates.json').read_text());self.previous=json.loads((ROOT/'docs/v1.0.4-release-gates.json').read_text());self.ancestor=json.loads((ROOT/'docs/release-gates.json').read_text());self.skill=(ROOT/'SKILL.md').read_text()
+  self.data=json.loads((ROOT/'docs/v1.0.5/release-gates.json').read_text());self.previous=json.loads((ROOT/'docs/v1.0.4-release-gates.json').read_text());self.ancestor=json.loads((ROOT/'docs/release-gates.json').read_text());self.skill=historical_skill()
  def verify(self):return check(self.data,self.skill,self.previous,self.ancestor)
  def all_pass(self):
   for data,version in ((self.ancestor,'1.0.3'),(self.previous,'1.0.4'),(self.data,'1.0.5')):

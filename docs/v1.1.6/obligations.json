@@ -1,0 +1,2931 @@
+{
+  "schema": "gles.obligations/v1.1.6",
+  "base_commit": "6d5cd9870a6d49df11c10b25b8e7bf6dc2b3ac19",
+  "base_tree": "6bb473552e19c5828fae9d3dcc74cef24ded2d8c",
+  "plan_sha256": "87725d032da35de16de5885ed6e760b15a0a35f14b1f93f7d2d95e7c0f322c71",
+  "obligations": [
+    {
+      "id": "docs/release-gates.json#work_packages/W0",
+      "source": "docs/release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/release-gates.json#work_packages/W1",
+      "source": "docs/release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/release-gates.json#work_packages/W2",
+      "source": "docs/release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/release-gates.json#work_packages/W3",
+      "source": "docs/release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/release-gates.json#work_packages/W4",
+      "source": "docs/release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/release-gates.json#work_packages/W5",
+      "source": "docs/release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/release-gates.json#work_packages/W6",
+      "source": "docs/release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/release-gates.json#work_packages/W7",
+      "source": "docs/release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W0",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W1",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W2",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W3",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W4",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W5",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W6",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4-release-gates.json#work_packages/W7",
+      "source": "docs/v1.0.4-release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/android-followup/release-gates.json#blocked_work_packages/W1",
+      "source": "docs/v1.0.4/evidence/android-followup/release-gates.json#/blocked_work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/android-followup/release-gates.json#blocked_work_packages/W2",
+      "source": "docs/v1.0.4/evidence/android-followup/release-gates.json#/blocked_work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/android-followup/release-gates.json#blocked_work_packages/W3",
+      "source": "docs/v1.0.4/evidence/android-followup/release-gates.json#/blocked_work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/android-followup/release-gates.json#blocked_work_packages/W4",
+      "source": "docs/v1.0.4/evidence/android-followup/release-gates.json#/blocked_work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/android-followup/release-gates.json#blocked_work_packages/W5",
+      "source": "docs/v1.0.4/evidence/android-followup/release-gates.json#/blocked_work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/android-followup/release-gates.json#blocked_work_packages/W6",
+      "source": "docs/v1.0.4/evidence/android-followup/release-gates.json#/blocked_work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/android-followup/release-gates.json#blocked_work_packages/W7",
+      "source": "docs/v1.0.4/evidence/android-followup/release-gates.json#/blocked_work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/baseline-release-gate.json#blocked_work_packages/W1",
+      "source": "docs/v1.0.4/evidence/baseline-release-gate.json#/blocked_work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/baseline-release-gate.json#blocked_work_packages/W2",
+      "source": "docs/v1.0.4/evidence/baseline-release-gate.json#/blocked_work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/baseline-release-gate.json#blocked_work_packages/W3",
+      "source": "docs/v1.0.4/evidence/baseline-release-gate.json#/blocked_work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/baseline-release-gate.json#blocked_work_packages/W4",
+      "source": "docs/v1.0.4/evidence/baseline-release-gate.json#/blocked_work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/baseline-release-gate.json#blocked_work_packages/W5",
+      "source": "docs/v1.0.4/evidence/baseline-release-gate.json#/blocked_work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/baseline-release-gate.json#blocked_work_packages/W6",
+      "source": "docs/v1.0.4/evidence/baseline-release-gate.json#/blocked_work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/baseline-release-gate.json#blocked_work_packages/W7",
+      "source": "docs/v1.0.4/evidence/baseline-release-gate.json#/blocked_work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates-optimized.json#blocked_work_packages/W1",
+      "source": "docs/v1.0.4/evidence/final-gates-optimized.json#/blocked_work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates-optimized.json#blocked_work_packages/W2",
+      "source": "docs/v1.0.4/evidence/final-gates-optimized.json#/blocked_work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates-optimized.json#blocked_work_packages/W3",
+      "source": "docs/v1.0.4/evidence/final-gates-optimized.json#/blocked_work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates-optimized.json#blocked_work_packages/W4",
+      "source": "docs/v1.0.4/evidence/final-gates-optimized.json#/blocked_work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates-optimized.json#blocked_work_packages/W5",
+      "source": "docs/v1.0.4/evidence/final-gates-optimized.json#/blocked_work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates-optimized.json#blocked_work_packages/W6",
+      "source": "docs/v1.0.4/evidence/final-gates-optimized.json#/blocked_work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates-optimized.json#blocked_work_packages/W7",
+      "source": "docs/v1.0.4/evidence/final-gates-optimized.json#/blocked_work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates.json#blocked_work_packages/W1",
+      "source": "docs/v1.0.4/evidence/final-gates.json#/blocked_work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates.json#blocked_work_packages/W2",
+      "source": "docs/v1.0.4/evidence/final-gates.json#/blocked_work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates.json#blocked_work_packages/W3",
+      "source": "docs/v1.0.4/evidence/final-gates.json#/blocked_work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates.json#blocked_work_packages/W4",
+      "source": "docs/v1.0.4/evidence/final-gates.json#/blocked_work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates.json#blocked_work_packages/W5",
+      "source": "docs/v1.0.4/evidence/final-gates.json#/blocked_work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates.json#blocked_work_packages/W6",
+      "source": "docs/v1.0.4/evidence/final-gates.json#/blocked_work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.4/evidence/final-gates.json#blocked_work_packages/W7",
+      "source": "docs/v1.0.4/evidence/final-gates.json#/blocked_work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W1",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W2",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W3",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W4",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W5",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W6",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W7",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/evidence/release-gates.json#blocked_work_packages/W8",
+      "source": "docs/v1.0.5/evidence/release-gates.json#/blocked_work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W0",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W1",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W2",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W3",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W4",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W5",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W6",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W7",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#work_packages/W8",
+      "source": "docs/v1.0.5/release-gates.json#/work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.5/release-gates.json#predecessor_blockers/0",
+      "source": "docs/v1.0.5/release-gates.json#/predecessor_blockers/0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W0",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W1",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W10",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W10",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W2",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W3",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W4",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W5",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W6",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W7",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W8",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.6/release-gates.json#work_packages/W9",
+      "source": "docs/v1.0.6/release-gates.json#/work_packages/W9",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W0",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W1",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W2",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W3",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W4",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W5",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W6",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W7",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W8",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.7-release-gates.json#work_packages/W9",
+      "source": "docs/v1.0.7-release-gates.json#/work_packages/W9",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W0",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W1",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W2",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W3",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W4",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W5",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W6",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W7",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.8/release-gates.json#work_packages/W8",
+      "source": "docs/v1.0.8/release-gates.json#/work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/inherited-gates.json#gates/0",
+      "source": "docs/v1.0.9/inherited-gates.json#/gates/0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/inherited-gates.json#gates/1",
+      "source": "docs/v1.0.9/inherited-gates.json#/gates/1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/inherited-gates.json#gates/2",
+      "source": "docs/v1.0.9/inherited-gates.json#/gates/2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/inherited-gates.json#gates/3",
+      "source": "docs/v1.0.9/inherited-gates.json#/gates/3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/inherited-gates.json#gates/4",
+      "source": "docs/v1.0.9/inherited-gates.json#/gates/4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/inherited-gates.json#gates/5",
+      "source": "docs/v1.0.9/inherited-gates.json#/gates/5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W0",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W1",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W10",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W10",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W2",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W3",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W4",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W5",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W6",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W7",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W8",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.0.9/release-gates.json#work_packages/W9",
+      "source": "docs/v1.0.9/release-gates.json#/work_packages/W9",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/0",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/1",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/2",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/3",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/4",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/5",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/6",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/7",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/debt-ledger.json#debts/8",
+      "source": "docs/v1.1.0/debt-ledger.json#/debts/8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W0",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W1",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W10",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W10",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W11",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W11",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W12",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W12",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W2",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W3",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W4",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W5",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W6",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W7",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W8",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.0/release-gates.json#work_packages/W9",
+      "source": "docs/v1.1.0/release-gates.json#/work_packages/W9",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W0",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W0",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W1",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W1",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W1",
+        "V112-W4",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W10",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W10",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W1",
+        "V112-W2",
+        "V112-W6"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W11",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W11",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W4",
+        "V112-W6"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W12",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W12",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W7"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W13",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W13",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W5",
+        "V112-W9"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W14",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W14",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W0",
+        "V112-W7",
+        "V112-W8"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W2",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W2",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W2",
+        "V112-W6"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W3",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W3",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W3",
+        "V112-W4"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W4",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W4",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W2",
+        "V112-W4"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W5",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W5",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W5"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W6",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W6",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W6"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W7",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W7",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W4",
+        "V112-W7"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W8",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W8",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W1",
+        "V112-W3",
+        "V112-W4"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "docs/v1.1.1/release-gates.json#work_packages/W9",
+      "source": "docs/v1.1.1/release-gates.json#/work_packages/W9",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V112-W3",
+        "V112-W4",
+        "V112-W6"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "R2-01",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#R2-01",
+      "owner": "规则与规范",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W01"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "R2-02",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#R2-02",
+      "owner": "规则与规范",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W01"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "R2-03",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#R2-03",
+      "owner": "规则与规范",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W01"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "R2-04",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#R2-04",
+      "owner": "规则与规范",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W01"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W00",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W00 基线与范围",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W01",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W01 缺陷与片段",
+      "owner": "规则与规范",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W02",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W02 项目与证据",
+      "owner": "工具与平台",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W03",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W03 决策与补采",
+      "owner": "决策",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W04",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W04 实验与 Advisor",
+      "owner": "图形与工具",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W05",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W05 经验治理",
+      "owner": "经验与复核",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W06",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W06 Android 核心业务",
+      "owner": "Android 与资源",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W07",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W07 引擎与渲染业务",
+      "owner": "引擎与渲染",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W08",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W08 真实 Agent",
+      "owner": "评测与独立复核",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W09",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W09 90 天演进",
+      "owner": "研究与维护",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V113-W10",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#V113-W10 安装与最终验收",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "G01",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G01 多实例壁纸",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "G02",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G02 商城/UI+3D",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "G03",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G03 战斗/角色/粒子",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "G04",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G04 启动/切换/取消",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "G05",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G05 相机/视频双输出",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "G06",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G06 PBR 商品/模型查看",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "G07",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G07 玻璃/水体/后处理",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "G08",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#G08 字体/世界标签/Text3D",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B01",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B01 壁纸",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B02",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B02 商城/UI+3D",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B03",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B03 战斗",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B04",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B04 启动/加载",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B05",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B05 相机/视频",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B06",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B06 PBR 展示",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B07",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B07 水体/玻璃",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B08",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B08 字体/Text3D",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B09",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B09 实例绘制",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B10",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B10 灯光/阴影",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B11",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B11 嵌套遮罩/玻璃 UI",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B12",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B12 URP 后处理",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B13",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B13 透明/3DGS",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B14",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B14 长时/热状态",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06",
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B15",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B15 大世界/LOD",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B16",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B16 混合 UI/native texture",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06",
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B17",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B17 拾取/回读/缩略图",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B18",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B18 热更新/cache",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06",
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B19",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B19 HDR/temporal/DRS",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06",
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "B20",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#B20 跨平台",
+      "owner": "业务验证",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W02",
+        "V113-W10"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W0",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W00",
+        "V113-W10"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W1",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W01"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W2",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W02"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W3",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W03"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W4",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W04"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W5",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W05"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W6",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W02",
+        "V113-W04",
+        "V113-W10"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W7",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W08"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W8",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W00",
+        "V113-W10"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W9",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W01",
+        "V113-W09"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W10",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W02",
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W11",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W12",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06",
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W13",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W14",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W15",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V112-W16",
+      "source": "docs/GLES_Rendering_Expert_Skill_v1.1.3_Development_Plan_2026-11-28.md#[P01]:",
+      "owner": "集成人",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [
+        "V113-W06",
+        "V113-W07"
+      ],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W00",
+      "source": "docs/v1.1.4/development_plan.md#V114-W00",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W01",
+      "source": "docs/v1.1.4/development_plan.md#V114-W01",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": "validate_closure_receipt.verify_bundle",
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W02",
+      "source": "docs/v1.1.4/development_plan.md#V114-W02",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W03",
+      "source": "docs/v1.1.4/development_plan.md#V114-W03",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W04",
+      "source": "docs/v1.1.4/development_plan.md#V114-W04",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W05",
+      "source": "docs/v1.1.4/development_plan.md#V114-W05",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W06",
+      "source": "docs/v1.1.4/development_plan.md#V114-W06",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W07",
+      "source": "docs/v1.1.4/development_plan.md#V114-W07",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W08",
+      "source": "docs/v1.1.4/development_plan.md#V114-W08",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W09",
+      "source": "docs/v1.1.4/development_plan.md#V114-W09",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V114-W10",
+      "source": "docs/v1.1.4/development_plan.md#V114-W10",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W00",
+      "source": "docs/v1.1.5/final-audit-execution.md#W00",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W01",
+      "source": "docs/v1.1.5/final-audit-execution.md#W01",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W02",
+      "source": "docs/v1.1.5/final-audit-execution.md#W02",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W03",
+      "source": "docs/v1.1.5/final-audit-execution.md#W03",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W04",
+      "source": "docs/v1.1.5/final-audit-execution.md#W04",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W05",
+      "source": "docs/v1.1.5/final-audit-execution.md#W05",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W06",
+      "source": "docs/v1.1.5/final-audit-execution.md#W06",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W07",
+      "source": "docs/v1.1.5/final-audit-execution.md#W07",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W08",
+      "source": "docs/v1.1.5/final-audit-execution.md#W08",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V115-W09",
+      "source": "docs/v1.1.5/final-audit-execution.md#W09",
+      "owner": "legacy-review",
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null,
+      "related_work_packages": [],
+      "dependencies": null
+    },
+    {
+      "id": "V116-PR01",
+      "source": "v1.1.6-plan#PR01",
+      "owner": "tools",
+      "dependencies": [],
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR02",
+      "source": "v1.1.6-plan#PR02",
+      "owner": "tools",
+      "dependencies": [
+        "V116-PR01"
+      ],
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR03",
+      "source": "v1.1.6-plan#PR03",
+      "owner": "graphics",
+      "dependencies": [
+        "V116-PR02"
+      ],
+      "gate": "physical_gpu_matrix",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR04",
+      "source": "v1.1.6-plan#PR04",
+      "owner": "engine",
+      "dependencies": [
+        "V116-PR02"
+      ],
+      "gate": "engine_business_matrix",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR05",
+      "source": "v1.1.6-plan#PR05",
+      "owner": "evaluation",
+      "dependencies": [
+        "V116-PR02"
+      ],
+      "gate": "provider_evaluation",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR06",
+      "source": "v1.1.6-plan#PR06",
+      "owner": "tools",
+      "dependencies": [
+        "V116-PR03",
+        "V116-PR04",
+        "V116-PR05"
+      ],
+      "gate": "historical_closures",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR07",
+      "source": "v1.1.6-plan#PR07",
+      "owner": "engine",
+      "dependencies": [
+        "V116-PR04"
+      ],
+      "gate": "engine_business_matrix",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR08",
+      "source": "v1.1.6-plan#PR08",
+      "owner": "graphics",
+      "dependencies": [
+        "V116-PR03",
+        "V116-PR04"
+      ],
+      "gate": "physical_gpu_matrix",
+      "oracle": null,
+      "evidence": null
+    },
+    {
+      "id": "V116-PR09",
+      "source": "v1.1.6-plan#PR09",
+      "owner": "distribution",
+      "dependencies": [
+        "V116-PR06",
+        "V116-PR07",
+        "V116-PR08"
+      ],
+      "gate": "final_main_ci",
+      "oracle": null,
+      "evidence": null
+    }
+  ]
+}

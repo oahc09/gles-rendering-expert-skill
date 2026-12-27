@@ -914,7 +914,15 @@ def run_registered(index, routed, kind, argv_tail):
                 'explanation': f'registered {kind} missing from this install: {target}'}, 3
     argv = [sys.executable, str(path), *argv_tail]
     proc = subprocess.run(argv, capture_output=True, encoding='utf-8', errors='replace', timeout=1800, env=_child_env())
-    return {'status': 'VERIFY_PASS' if proc.returncode == 0 else 'VERIFY_FAIL',
+    facts = {}
+    if target.endswith('/verify-g04.py') or target.endswith('/replay-g04.py'):
+        if proc.returncode == 0:
+            report = json.loads(proc.stdout)
+            facts = {key: report[key] for key in ('scope', 'verification_level', 'event_locations',
+                                                   'source_head', 'source_tree', 'fallbacks') if key in report}
+        else:
+            facts['reason'] = proc.stderr.strip()[-1500:]
+    return {**facts, 'status': 'VERIFY_PASS' if proc.returncode == 0 else 'VERIFY_FAIL',
             'executed': True, 'registered_path': target, 'argv': argv,
             'exit_code': proc.returncode,
             'stdout_tail': proc.stdout[-4000:], 'stderr_tail': proc.stderr[-4000:],
@@ -940,6 +948,7 @@ def main(argv=None):
     parser.add_argument('--evidence-dir', type=Path, help='evidence directory (inputs/outputs live here)')
     parser.add_argument('--install-dir', type=Path, help='doctor: validate this install dir instead of the running one')
     parser.add_argument('--project-manifest', type=Path, help='diagnose: project_context manifest JSON')
+    parser.add_argument('--strict', action='store_true', help='verify G04: require full provenance')
     parser.add_argument('--evidence', type=Path, help='verify: evidence dir for the registered verifier')
     parser.add_argument('--symbol', action='append', default=[], help='check: exact gl*/GL_* symbol (repeatable)')
     parser.add_argument('--extension', action='append', default=[], help='check: exact GL_* extension (repeatable)')
@@ -973,6 +982,8 @@ def main(argv=None):
                              f"{result['install_profile']}. Follow lab_only[].route_refs or use a Lab/source install.")
         return emit(result, 3)
 
+    if args.strict and (args.mode != 'verify' or not args.evidence or result.get('scenarios') != ['g04']):
+        parser.error('--strict requires verify G04 with --evidence')
     if args.mode == 'verify' and (args.evidence or args.replay_out):
         if args.evidence and args.replay_out:
             result.update(status='REFUSED_CONFLICTING_INPUT', executed=False,
@@ -1003,6 +1014,7 @@ def main(argv=None):
                                            [str(project), str(args.replay_out.resolve()), args.serial, gradle])
         else:
             outcome, code = run_registered(index, result, 'verifier',
+                                           (['--strict'] if args.strict else []) +
                                            [str(project), str(args.evidence.resolve())])
         result.update(outcome)
         return emit(result, code)

@@ -76,6 +76,14 @@ def check(data, skill, previous=None, ancestor=None, oldest=None, origin=None):
     require(data['release_ready'] == ready, 'Release flag must reflect all gates')
     return ready
 
+def historical_skill():
+    """Replay historical gates against their pinned pre-v1.1.6 metadata."""
+    import subprocess
+    return subprocess.check_output(
+        ['git', 'show', '6d5cd9870a6d49df11c10b25b8e7bf6dc2b3ac19:SKILL.md'],
+        cwd=ROOT, encoding='utf-8')
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--require-release', action='store_true')
@@ -87,19 +95,19 @@ def main():
         predecessor = json.loads((ROOT / 'docs/v1.0.6/release-gates.json').read_text())
         ancestor = json.loads((ROOT / 'docs/v1.0.5/release-gates.json').read_text())
         oldest = json.loads((ROOT / 'docs/v1.0.4-release-gates.json').read_text())
-        ready = check(data, (ROOT / 'SKILL.md').read_text(), predecessor, ancestor, oldest, previous)
+        ready = check(data, historical_skill(), predecessor, ancestor, oldest, previous)
     elif args.gates == 'v1.0.6':
         data = json.loads((ROOT / 'docs/v1.0.6/release-gates.json').read_text())
         predecessor = json.loads((ROOT / 'docs/v1.0.5/release-gates.json').read_text())
         ancestor = json.loads((ROOT / 'docs/v1.0.4-release-gates.json').read_text())
-        ready = check(data, (ROOT / 'SKILL.md').read_text(), predecessor, ancestor, previous)
+        ready = check(data, historical_skill(), predecessor, ancestor, previous)
     elif args.gates == 'v1.0.5':
         data = json.loads((ROOT / 'docs/v1.0.5/release-gates.json').read_text())
         predecessor = json.loads((ROOT / 'docs/v1.0.4-release-gates.json').read_text())
-        ready = check(data, (ROOT / 'SKILL.md').read_text(), predecessor, previous)
+        ready = check(data, historical_skill(), predecessor, previous)
     else:
         data = previous if args.gates == 'v1.0.3' else json.loads((ROOT / 'docs/v1.0.4-release-gates.json').read_text())
-        ready = check(data, (ROOT / 'SKILL.md').read_text(), previous if args.gates == 'v1.0.4' else None)
+        ready = check(data, historical_skill(), previous if args.gates == 'v1.0.4' else None)
     print(json.dumps({'candidate_bookkeeping': 'PASS', 'release_ready': ready, 'blocked_work_packages': {key: item['status'] for key, item in data['work_packages'].items() if item['status'] != 'PASS'}, 'note': 'Bookkeeping PASS is NOT release acceptance.'}, indent=2))
     return 0 if ready or not args.require_release else 2
 if __name__ == '__main__':

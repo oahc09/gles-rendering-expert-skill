@@ -761,14 +761,26 @@ def verify_provenance(evidence, build, device, apk_summary, screenshots):
 # --------------------------------------------------------------------------
 
 def verify(repo, evidence, strict=False):
+    if strict:
+        missing = [name for name in (*FULL_ARTIFACTS, PROVENANCE_FILE) if not (evidence / name).is_file()]
+        if missing:
+            ui = evidence / 'ui-dump.log'
+            if ui.is_file():
+                text = ui.read_text(encoding='utf-8', errors='replace')
+                if re.search(r"isn.t responding|not responding|无响应", text, re.I):
+                    raise ValueError(f'ANR overlay in ui-dump.log; incomplete replay: {missing}')
+            raise ValueError(f'strict verification requires {", ".join(missing)}')
     log = (evidence / 'g04-emulator.log').read_text(encoding='utf-8')
     need(not re.search(r'FATAL EXCEPTION|event=retire_wait_failed|event=visible[^\n]*pass=false', log),
          'runtime error or failed visible frame')
     events = []
-    for match in re.finditer(r't_ns=(\d+) event=(\w+) ([^\n]*)', log):
+    for line_number, line in enumerate(log.splitlines(), 1):
+        match = re.search(r't_ns=(\d+) event=(\w+) (.*)', line)
+        if not match:
+            continue
         at, name, details = match.groups()
         events.append(dict(re.findall(r'(\w+)=([^ ]+)', details))
-                      | dict(ns=int(at), event=name, details=details))
+                      | dict(ns=int(at), event=name, details=details, line=line_number))
 
     def exact(name, scene=None, **fields):
         found = [row for row in events if row['event'] == name and
@@ -888,7 +900,13 @@ def verify(repo, evidence, strict=False):
     archived.extend(name for name in OPTIONAL_ARTIFACTS if (evidence / name).is_file())
     if provenance is not None:
         archived.append(PROVENANCE_FILE)
+    pointers = {}
+    for key, row in [('cold.png', cold), ('race.png', blue), ('retained.png', retained),
+                     ('discard_stale', stale), ('retirement', retired), ('cancel', canceled)]:
+        pointers[key] = {field: row[field] for field in
+                         ('line', 'ns', 'event', 'scene', 'req', 'session', 'context', 'drawable')}
     result = {
+        'event_locations': pointers,
         'status': 'PASS', 'scope': 'G04_HOST_AND_API37_EMULATOR_FIXED_ASSETS',
         'verification_level': 'FULL' if provenance is not None else 'LEGACY',
         'full_provenance': provenance is not None,

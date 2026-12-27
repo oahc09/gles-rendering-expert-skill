@@ -134,11 +134,12 @@ def build_committed(path, candidate, commit, *, profile=None):
     if profile is not None:
         import package_profiles
         payloads, distribution = package_profiles.dependency_contract(profile, payloads)
+        candidate = distribution['version']
         distribution['policy_sha256'] = digest(Path(package_profiles.__file__).read_bytes())['sha256']
     version = re.search(r'^  version: (\S+)$', payloads['SKILL.md'].decode(), re.M)
     manifest = {'schema_version': 1, 'candidate': candidate, 'skill_version': version.group(1),
                 'files': {name: digest(data) for name, data in payloads.items()}}
-    if candidate in {'1.1.4', '1.1.5'}:
+    if candidate in {'1.1.4', '1.1.5', '1.1.6'}:
         manifest.update(source_commit=commit, source_tree=tree)
     if distribution is not None:
         manifest['distribution'] = distribution
@@ -154,15 +155,17 @@ def build_committed(path, candidate, commit, *, profile=None):
 def identity(manifest):
     result = {'candidate': manifest['candidate'], 'skill_version': manifest['skill_version'],
               'files': len(manifest['files'])}
-    if manifest['candidate'] in {'1.1.4', '1.1.5'}:
+    if manifest['candidate'] in {'1.1.4', '1.1.5', '1.1.6'}:
         for key in ('source_commit', 'source_tree'):
             value = manifest[key]
             if not re.fullmatch(r'[a-f0-9]{40}', value):
                 raise ValueError(f'invalid archive {key}')
             result[key] = value
-    if manifest['candidate'] == '1.1.5':
+    if manifest['candidate'] in {'1.1.5', '1.1.6'}:
+        if manifest['candidate'] == '1.1.6' and manifest['skill_version'] != '1.1.6':
+            raise ValueError('skill and profile versions differ')
         profile = manifest['distribution']
-        if (profile['profile'] not in {'core', 'engineering', 'lab'} or profile['version'] != '1.1.5'
+        if (profile['profile'] not in {'core', 'engineering', 'lab'} or profile['version'] != manifest['candidate']
                 or profile['status'] != 'DEVELOPMENT_PREVIEW'):
             raise ValueError('invalid distribution identity')
         if not set(profile['entrypoints'].values()).issubset(manifest['files']):
@@ -221,7 +224,7 @@ def install(path, target, *, dry_run=False, expected_sha256=None):
                 if sha256_stream(data) != fingerprint['sha256']:
                     raise ValueError(f'package hash mismatch: {name}')
         if target.exists() or target.is_symlink():
-            if manifest['candidate'] != '1.1.5' or target.is_symlink():
+            if manifest['candidate'] not in {'1.1.5', '1.1.6'} or target.is_symlink():
                 raise FileExistsError(target)
             check_installation(target)
             if (target / INDEX).read_bytes() != manifest_bytes:
@@ -353,8 +356,8 @@ def main():
             if (args.candidate == '1.1.4' or args.profile) and args.commit is None:
                 raise ValueError('this package requires --commit')
             if args.profile and args.candidate != CANDIDATE_VERSION:
-                raise ValueError('--profile selects the v1.1.5 distribution version')
-            result = (build_committed(args.archive, '1.1.5' if args.profile else args.candidate,
+                raise ValueError('--profile selects the distribution version from the selected commit')
+            result = (build_committed(args.archive, args.candidate,
                                       args.commit, profile=args.profile)
                       if args.commit is not None else build(args.archive))
         elif args.command == 'install':

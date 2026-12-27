@@ -7,9 +7,11 @@
 ## Current workflow
 
 Start with [SKILL.md](SKILL.md) or run `python tools/gles.py route G04` from the repository root. The
-[v1.1.5 execution status](docs/v1.1.5/execution-status.md) tracks supported
+[v1.1.6 development baseline](docs/v1.1.6/baseline.md) tracks supported
 routes, replay evidence and open acceptance requirements. The validated v1.1.3
 candidate remains bound to `ced689b`.
+
+The current source version is **1.1.6** (development preview). The v1.1.5 packages are pinned to 8193854. Metadata references below describe historical snapshots.
 
 ## v1.0.7 shader/material/pipeline candidate
 

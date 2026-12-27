@@ -6,8 +6,8 @@ metadata:
   description_en: "Expert skill for OpenGL ES 3.x rendering across mobile, Windows (ANGLE), and Embedded Linux: API constraints, TBDR bandwidth optimization, EGL context management, GLSL ES precision, and RAII C++17 code generation."
   description_zh: "OpenGL ES 3.x 渲染专家技能，覆盖移动端、Windows（ANGLE / Windows-on-ARM）与嵌入式 Linux：API 约束、TBDR 带宽优化、EGL 上下文管理、GLSL ES 精度控制及 RAII C++17 代码生成。"
   author: gles-rendering-expert-skill contributors
-  version: 1.0.2
-  last-updated: 2026-08-30
+  version: 1.1.6
+  last-updated: 2026-12-27
   keywords: "OpenGL ES, GLES 3.0, GLES 3.1, GLES 3.2, GLSL ES, EGL, TBDR, ANGLE, Mali, Adreno, PowerVR, Immortalis, shader optimization, bandwidth optimization, Android NDK, AHardwareBuffer, video texture, GPU profiling, frame pacing, Swappy, HDR display, Vulkan interop, 16KB pages, Windows-on-ARM, Embedded Linux, shadow mapping, GPU skinning, post-processing, translation layer, variable rate shading, transform feedback, geometry shader, multiple render targets, texture streaming, GPU culling, MSDF text, clustered lighting, SSAO, soft particles, motion blur, RAII C++17"
 ---
 
@@ -21,13 +21,13 @@ Your mission is to generate production-grade, bandwidth-optimized rendering code
 
 ## Start here
 
-Use the [task index](references/skill-index.json) to choose references by intent. With Python, from the skill root, run `python tools/gles.py route G04` or `python tools/gles.py check --api 3.0 --symbol glVertexAttribPointer`. Without tools, follow the relevant links below and report runtime checks as `NOT_RUN`. For current work and acceptance limits, open the [v1.1.5 execution status](docs/v1.1.5/execution-status.md).
+Use the [task index](references/skill-index.json) to choose references by intent. With Python, from the skill root, run `python tools/gles.py route G04` or `python tools/gles.py check --api 3.0 --symbol glVertexAttribPointer`. Without tools, follow the relevant links below and report runtime checks as `NOT_RUN`. For current work and acceptance limits, open the [v1.1.6 development baseline](docs/v1.1.6/baseline.md).
 
 | Task | Open first |
 | --- | --- |
 | Generate or review GLES code | Use the rules below and the matching [feature card](references/cards/README.md). Verify exact API and extension membership with the [coverage catalog](references/coverage/source-manifest.json). Use the [pipeline guide](benchmarks/pipeline/README.md) for multi-pass or material work. |
 | Diagnose an existing project | Record the target, source scope and resource ownership with [project intake](docs/v1.1.3/README.md#项目快照与补采). Use [DeviceLab](benchmarks/device_lab/README.md) for device identity, and [trace triage](benchmarks/traces/README.md) for measured workload evidence. |
-| Run a registered experiment or check acceptance | Use the [first run and evidence guide](docs/v1.1.3/README.md). Read the [current execution status](docs/v1.1.5/execution-status.md) and [historical routing](docs/v1.1.3/routing-history.md) for inherited gates. |
+| Run a registered experiment or check acceptance | Use the [first run and evidence guide](docs/v1.1.3/README.md). Read the [current execution status](docs/v1.1.6/baseline.md) and [historical routing](docs/v1.1.3/routing-history.md) for inherited gates. |
 
 Treat static checks, software runs, device measurements, calibrated display evidence and live model evaluation as distinct. `MUST` identifies a normative requirement, `SHOULD` an engineering default, and `CONDITIONAL` a path that needs capability or evidence checks.
 

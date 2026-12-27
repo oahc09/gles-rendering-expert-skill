@@ -1,10 +1,10 @@
 import copy,json,unittest
 from pathlib import Path
-from check_release_gates import check
+from check_release_gates import historical_skill, check
 ROOT=Path(__file__).resolve().parents[1]
 class Gates106(unittest.TestCase):
  def setUp(self):
-  self.data=json.loads((ROOT/'docs/v1.0.6/release-gates.json').read_text());self.prev=json.loads((ROOT/'docs/v1.0.5/release-gates.json').read_text());self.ancestor=json.loads((ROOT/'docs/v1.0.4-release-gates.json').read_text());self.old=json.loads((ROOT/'docs/release-gates.json').read_text());self.skill=(ROOT/'SKILL.md').read_text()
+  self.data=json.loads((ROOT/'docs/v1.0.6/release-gates.json').read_text());self.prev=json.loads((ROOT/'docs/v1.0.5/release-gates.json').read_text());self.ancestor=json.loads((ROOT/'docs/v1.0.4-release-gates.json').read_text());self.old=json.loads((ROOT/'docs/release-gates.json').read_text());self.skill=historical_skill()
  def run_check(self):return check(self.data,self.skill,self.prev,self.ancestor,self.old)
  def test_real_candidate_blocked(self):self.assertFalse(self.run_check())
  def test_no_oldest(self):

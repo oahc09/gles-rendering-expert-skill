@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for shell commands shown in the active documentation.
 
-Active set (explicit): README.md, SKILL.md, docs/v1.1.5/**/*.md,
+Active set (explicit): README.md, SKILL.md, docs/v1.1.5/**/*.md, docs/v1.1.6/**/*.md,
 references/**/*.md, examples/**/*.md and agents/* (path entries only).
 Historical docs -- everything else under docs/ (v1.0.x-v1.1.4 plans,
 traceability and evidence) -- are excluded: they intentionally record
@@ -106,7 +106,8 @@ def is_generated(token):
 
 def active_files():
     files = [ROOT / "README.md", ROOT / "SKILL.md"]
-    files += sorted((ROOT / "docs" / "v1.1.5").rglob("*.md"))
+    for version in ("v1.1.5", "v1.1.6"):
+        files += sorted((ROOT / "docs" / version).rglob("*.md"))
     files += sorted((ROOT / "references").rglob("*.md"))
     files += sorted((ROOT / "examples").rglob("*.md"))
     return files
@@ -114,7 +115,7 @@ def active_files():
 
 def historical_files():
     return [p for p in sorted((ROOT / "docs").rglob("*.md"))
-            if "v1.1.5" not in p.relative_to(ROOT).parts]
+            if p.relative_to(ROOT).parts[1] not in {"v1.1.5", "v1.1.6"}]
 
 
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})\s*([A-Za-z0-9_-]*)\s*$")
@@ -305,7 +306,7 @@ class DocsCommandsTest(unittest.TestCase):
         # Parser must not silently find nothing.
         self.assertGreaterEqual(len(BLOCKS), 30)
         self.assertGreaterEqual(sum(len(b["segs"]) for b in BLOCKS), 80)
-        for required in ("README.md", "SKILL.md", "docs/v1.1.5/advisor-evidence.md"):
+        for required in ("README.md", "SKILL.md", "docs/v1.1.5/advisor-evidence.md", "docs/v1.1.6/baseline.md"):
             self.assertIn(required, active)
 
     def test_bash_syntax_and_no_stray_diff_markers(self):

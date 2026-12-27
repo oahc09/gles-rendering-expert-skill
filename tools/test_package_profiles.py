@@ -2,13 +2,28 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from package_profiles import BUDGETS
-from package_skill import INDEX, check_installation, digest, install, write
+from package_skill import INDEX, build_committed, check_installation, digest, install, write
 
 
 class ProfileInstallTest(unittest.TestCase):
+    def test_version_follows_selected_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for version, candidate in [('1.0.2', '1.1.5'), ('1.1.6', '1.1.6')]:
+                files = {'SKILL.md': f'metadata:\n  version: {version}\n'.encode(), 'LICENSE': b'MIT'}
+                files['references/skill-index.json'] = b'{"modes":{},"rules":{},"scenarios":{}}'
+                archive = root / f'{version}.zip'
+                with patch('package_skill.committed_payloads', return_value=('a' * 40, files)), \
+                        patch('package_profiles.DOC_ROOTS', ('SKILL.md',)), \
+                        patch('package_profiles.CORE_DATA', tuple(files)):
+                    build_committed(archive, '1.1.3', 'b' * 40, profile='core')
+                result = install(archive, root / version)
+                self.assertEqual((result['candidate'], result['skill_version']), (candidate, version))
+
     def pack(self, path, files, *, budget=2097152, commit='1' * 40):
         manifest = {
             'schema_version': 1, 'candidate': '1.1.5', 'skill_version': '1.0.2',

@@ -1,12 +1,12 @@
 import copy
 import json
 import unittest
-from check_release_gates import ROOT, check
+from check_release_gates import historical_skill, ROOT, check
 
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((ROOT/'docs/release-gates.json').read_text())
-        self.skill = (ROOT/'SKILL.md').read_text()
+        self.skill = historical_skill()
     def test_candidate_not_ready(self):
         self.assertFalse(check(self.data, self.skill))
     def test_premature_bump_rejected(self):

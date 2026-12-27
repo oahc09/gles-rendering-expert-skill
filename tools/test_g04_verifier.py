@@ -368,6 +368,42 @@ class G04VerifierTest(unittest.TestCase):
         self.assertEqual(result['screenshots']['cold.png']['expected_rgb'], list(COLD))
         self.assertEqual(result['screenshots']['race.png']['width'], WIDTH)
         self.assertFalse(result['physical_device_claim'])
+        locations = result['event_locations']
+        self.assertLess(locations['race.png']['line'], locations['discard_stale']['line'])
+        self.assertNotEqual(locations['race.png']['req'], locations['discard_stale']['req'])
+
+    def test_partial_anr_replay_points_to_ui_dump(self):
+        evidence = self.build_evidence(provenance='none')
+        (evidence / 'ui-dump.log').write_text("Process system isn't responding", encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'ANR overlay in ui-dump.log'):
+            self.verify(evidence, strict=True)
+
+    def test_signed_replay_is_scoped_and_retraction_is_visible(self):
+        from unittest.mock import patch
+        import test_v115_acceptance as signed
+        import check_v116_baseline as baseline
+        fixture = signed.GateEvidenceTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        evidence = self.build_evidence()
+        report = self.verify(evidence, strict=True)
+        commit, tree = report['source_head'], report['source_tree']
+        environment = {'platform': 'android-emulator-api37'}
+        with patch.object(signed, 'COMMIT', commit), patch.object(signed, 'TREE', tree):
+            folder, receipt = fixture.bundle(gate='engine_business_matrix', raw=True,
+                extra_receipt={'environment': environment},
+                artifact_extra={'kind': baseline.G04, 'environment': environment,
+                                'artifacts': report['artifacts']})
+        evidence.rename(folder / 'raw')
+        with patch.object(baseline, 'ROOT', self.repo):
+            result = baseline.inspect_bundle(folder, fixture.trust, commit, tree, signed.NOW)
+            self.assertEqual(result['review_state'], 'REVIEWED')
+            self.assertEqual(result['facts']['event_locations'], report['event_locations'])
+            trust = json.loads(fixture.trust.read_bytes())
+            trust['revoked_receipt_sha256'].append(hashlib.sha256(receipt).hexdigest())
+            fixture.trust.write_text(json.dumps(trust))
+            revoked = baseline.inspect_bundle(folder, fixture.trust, commit, tree, signed.NOW)
+            self.assertEqual(revoked['review_state'], 'RETRACTED')
 
     def test_legacy_evidence_is_labelled_not_full(self):
         evidence = self.build_evidence(provenance='none')

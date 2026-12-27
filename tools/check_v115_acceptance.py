@@ -245,16 +245,25 @@ def verify_ci_artifact(path, row, commit, tree):
                 and units['status'] == 'PASS' and units['total_skipped'] == 0
                 and units['total_tests'] == sum(entry['tests'] for entry in rows),
                 'incomplete or unsuccessful CI unit regression manifest')
+        skill = git('show', commit + ':SKILL.md')
+        versions = re.findall(r'^  version: (\S+)\r?$', skill, re.M)
+        require(versions in (['1.0.2'], ['1.1.5'], ['1.1.6']), 'unsupported CI source version')
+        prefix = 'v116' if versions == ['1.1.6'] else 'v115'
+        if prefix == 'v116':
+            require(read('v116/baseline.json')['version'] == '1.1.6', 'wrong CI baseline version')
         for profile in ('core', 'engineering', 'lab'):
-            build = read(f'v115/{profile}-build.json')
-            post = read(f'v115/{profile}-post-run.json')
+            build = read(f'{prefix}/{profile}-build.json')
+            post = read(f'{prefix}/{profile}-post-run.json')
+            if prefix == 'v116':
+                require(all(entry['candidate'] == entry['skill_version'] == '1.1.6'
+                            for entry in (build, post)), 'wrong v1.1.6 profile version')
             require(all(entry['source_commit'] == commit and entry['source_tree'] == tree
                         and entry['profile'] == profile for entry in (build, post))
                     and post['status'] == 'PACKAGE_VERIFIED'
                     and re.fullmatch(r'[0-9a-f]{64}', build['sha256']),
                     'wrong CI profile source identity or post-run status')
             if profile != 'core':
-                require(read(f'v115/{profile}-gles/strategy-receipt.json')['status'] == 'HOST_PASS',
+                require(read(f'{prefix}/{profile}-gles/strategy-receipt.json')['status'] == 'HOST_PASS',
                         'missing successful profile GLES replay')
     return {'run_id': run_id, 'tests_passed': units['total_tests'], 'reports_sha256': reports['sha256']}
 
@@ -293,7 +302,7 @@ GATE_REGISTRY = {
 }
 
 
-def read_gate_bundle(path, trust, *, commit, tree, now):
+def read_gate_bundle(path, trust, *, commit, tree, now, raw_kind=None):
     """Verify one signed gate-evidence bundle; return its derived record."""
     path = path.resolve(strict=True)
     raw = safe_path(path, 'gate.json').read_bytes()
@@ -305,6 +314,9 @@ def read_gate_bundle(path, trust, *, commit, tree, now):
     gate = receipt['gate']
     require(gate in GATE_REGISTRY, f'no oracle registered for gate: {gate}')
     spec = GATE_REGISTRY[gate]
+    if raw_kind is not None:
+        require(gate == 'engine_business_matrix' and raw_kind == 'g04-emulator-raw/v1',
+                'unsupported raw evidence kind or gate')
     require((receipt['source_commit'], receipt['source_tree']) == (commit, tree),
             'gate evidence source commit/tree mismatch')
     for key in ('receipt_id', 'executor'):
@@ -333,7 +345,7 @@ def read_gate_bundle(path, trust, *, commit, tree, now):
         require(not FORBIDDEN_ARTIFACT_FIELDS & set(artifact),
                 'manual status field in gate artifact is rejected')
         require(artifact.get('schema') == ARTIFACT_SCHEMA and artifact.get('gate') == gate
-                and artifact.get('kind') == spec['kind']
+                and artifact.get('kind') == (raw_kind or spec['kind'])
                 and (artifact.get('source_commit'), artifact.get('source_tree')) == (commit, tree),
                 'gate artifact does not match the registered oracle binding')
         bound = artifact.get('environment')

@@ -1,10 +1,10 @@
 import copy
 import json
 import unittest
-from check_release_gates import ROOT,check
+from check_release_gates import historical_skill, ROOT,check
 class V104GateTests(unittest.TestCase):
     def setUp(self):
-        self.new=json.loads((ROOT/'docs/v1.0.4-release-gates.json').read_text());self.old=json.loads((ROOT/'docs/release-gates.json').read_text());self.skill=(ROOT/'SKILL.md').read_text()
+        self.new=json.loads((ROOT/'docs/v1.0.4-release-gates.json').read_text());self.old=json.loads((ROOT/'docs/release-gates.json').read_text());self.skill=historical_skill()
     def test_prior_preserved(self):self.assertFalse(check(self.new,self.skill,self.old))
     def test_old_block_cannot_be_hidden(self):
         for x in self.new['work_packages'].values():x['status']='PASS'

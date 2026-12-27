@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import unittest
-from check_release_gates import check
+from check_release_gates import historical_skill, check
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,7 +11,7 @@ class Gates107(unittest.TestCase):
         self.prior = [json.loads((ROOT/p).read_text()) for p in (
             'docs/v1.0.6/release-gates.json', 'docs/v1.0.5/release-gates.json',
             'docs/v1.0.4-release-gates.json', 'docs/release-gates.json')]
-        self.skill = (ROOT/'SKILL.md').read_text()
+        self.skill = historical_skill()
     def validate(self): return check(self.data, self.skill, *self.prior)
     def test_current_candidate_stays_blocked(self): self.assertFalse(self.validate())
     def test_all_current_pass_cannot_override_ancestors(self):
