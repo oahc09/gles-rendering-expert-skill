@@ -57,6 +57,28 @@ G04 的 APK 构建和主机解码通过。原 AVD 的 package、window 服务不
 - PR03 的 gpu-trial-raw/v1 签名清单绑定 raw/trial.json（gles.gpu-trial/v1），environment 须等于 measurement_profile。每个实验按 AA、ABBA、ABBA 顺序采集，唯一 run_id，有序不重叠，保留每帧时间戳、温度、频率、内存、丢帧与精确 RGBA ROI。沿用 v1.1.4 计数器口径，sampled_power 支持瓦特值按纳秒时间戳梯形积分，采样间隙超过预注册 max_sample_gap_ns 则拒绝。当前仅复算短窗，物理身份、热稳定性、HDR、真实回退和采用仍须复核。
 - PR05 的 paired-eval-raw/v1 读取 raw/trial.json（gles.paired-eval/v1）。每个任务 ID、原文、组别、项目标志、可执行与负例标注绑定响应明细。原冻结集 Off/On 共 200 份，新增旗舰按 Off、v114、v115、On 至少 160 份。配对缺失显式返回 INCOMPLETE，零分母返回 UNVERIFIED_DENOMINATOR。计算逐臂统计、总 token 节省比例及同题降幅中位数。真实调用凭证和独立评分的来源认证仍待接入。
 
+## CI #62 和离线移交
+
+[ba24066](https://github.com/oahc09/gles-rendering-expert-skill/commit/ba24066c7991211b3fd5fd4c5858cb92bdb67366) 的 [完整 CI #62](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/52104291085) 通过，tree 为 `16b6786390a44903037c1163d2cdb0c2b4965332`。v109、v110 回归清单分别为 1,263、1,591 项，均零跳过。已下载 [原始报告](https://github.com/oahc09/gles-rendering-expert-skill/actions/runs/52104291085/artifacts/17974416463)，按 GitHub 给出的 SHA-256 校验。后续离线复算工具和门禁提示在工作树验证。
+
+外部归档 `v1.1.6-ba24066-ci62` 内的 verification.json 保存重复构建、Windows 独立安装和回退检查，offline.json 保存本地复算。各包两次构建的哈希均与报告相符。尝试覆盖旧目录均遭拒绝，新目录安装及首跑后校验通过，旧版 cdf8d60 安装目录重新校验通过。Engineering 与 Lab 的严格复核均通过，输入沿用 cdf8d60 的 G04、G06 原件，原件身份仍指向原采集提交。
+
+| 文件 | 源码字节 | ZIP 字节 | SHA-256 |
+| --- | ---: | ---: | --- |
+| core.zip | 1,144,988 | 1,196,812 | `1ec2a8702c1ab6ab54cb8412b9cd3b86fa31305658ac010d9f7dd6abe9e7acb6` |
+| engineering.zip | 1,830,173 | 1,918,389 | `43e57a3342bdd894d50e37dc8b932926dd13e06147871d5304fd38f9d9d1ab5a` |
+| lab.zip | 25,031,005 | 25,742,496 | `d1e8216d946105dcbc29a27bb32f17f6e8c2e403c178a2528b1077379c11d1f4` |
+
+在含该提交的 Git 仓库中运行。将占位符替换为包含 reports.zip 和上述三包的目录。使用对应提交的实验输入，复核器会检查这些输入的哈希。
+
+~~~sh
+python tools/verify_v116_distribution.py /path/to/archive --commit ba24066c7991211b3fd5fd4c5858cb92bdb67366 --reports-sha256 e851c6de7768af059460e0ea739096a867ae4e82c3892b01cac1d6f234556ba1
+~~~
+
+CI #61 和 #62 原件均通过离线复算。#62 报告副本中删除基线身份、错配 Engineering doctor、清空 Lab GLES 观测均被拒绝。GitHub 连接器已核实运行和产物，验收器在线 API 请求遇到 403 限流。离线结果只覆盖报告内容和三包一致性，正式签名、独立复核及物理和业务条件仍待补齐。
+
+审查补验逐一比对包内文件与目标提交的 Git blob，并要求 Lab 覆盖完整源码树。CI #61、#62 的原件均通过。对 #62 的临时副本修改 Core 的 LICENSE 并同步更新清单及报告摘要后，复算仍因与 Git 不符而拒绝。另一个副本删除 agent-preflight.json 后因缺件被拒绝。门禁提示的 SCOPED_REPLAY 表示只复核单次观察，FORMAL 表示对应已注册正式验证器的输入格式。
+
 ## 后续合同
 
 - PR03 按设备、驱动、场景、策略分别保存 A/A 噪声、交错 AB/BA、可归因能耗时间轴和画质。每类六策略分别保留 10 分钟观察与连续 30 分钟记录。扩展缺失单列回退，计时、热状态或采样不足时保留 baseline。配对次数和噪声阈值须在采集前冻结。

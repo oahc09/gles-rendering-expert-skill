@@ -102,6 +102,29 @@ RAW_ORACLES = {
 }
 
 
+def readiness(gates):
+    return set(gates) == set(GATE_REGISTRY) and all(state == 'CLOSED' for state in gates.values())
+
+
+def pending_inputs(gate):
+    option = '--bundle'
+    files = ['gate.json', 'executor.sig', 'review.json', 'review.sig']
+    if gate == 'historical_closures':
+        option = '--historical-bundle'
+        files[0] = 'receipt.json'
+        files[2] = 'review file named by receipt.json independent_review_ref'
+        files.append('V114-W01 fence receipts and checkpoints')
+    elif gate == 'final_main_ci':
+        option = '--gate-bundle'
+        files.extend(['CI descriptor listed in gate.json', 'report ZIP named by descriptor.reports.path'])
+    elif gate == 'engine_business_matrix':
+        files.extend(['engine descriptor listed in gate.json', 'raw/ (files listed in the signed engine descriptor)'])
+    else:
+        files.extend(['trial descriptor listed in gate.json', 'raw/trial.json'])
+    return {'required_inputs': files, 'input_scope': 'FORMAL' if option != '--bundle' else 'SCOPED_REPLAY',
+            'command_template': f'python tools/check_v116_baseline.py {option} /path/to/{gate} --trust /path/to/trust.json'}
+
+
 def inspect_bundle(path, trust_path, commit, tree, now):
     root = path.resolve(strict=True)
     require(not trust_path.resolve(strict=True).is_relative_to(root), 'external trust required')
@@ -138,6 +161,9 @@ def main():
         required = set(report['missing_oracles'] + report['registered_obligation_oracles'])
         gates, details = compute_gates(args.gate_bundle, args.trust, commit=commit, tree=tree,
                                        required_ids=required, historical_paths=args.historical_bundle, now=now)
+        for gate, detail in details.items():
+            if detail['state'] != 'CLOSED':
+                detail.update(pending_inputs(gate))
         observations = [inspect_bundle(path, args.trust, commit, tree, now) for path in args.bundle]
         for field in ('receipt_id', 'execution_id'):
             require(len({r[field] for r in observations}) == len(observations), 'duplicate ' + field)
@@ -159,7 +185,7 @@ def main():
             report['observation'] = observations[0]
         report.update(source_commit=commit, source_tree=tree, observations=observations, gpu_observations=matrix,
                       release_gates=gates, gate_details=details,
-                      technical_ready=all(state == 'CLOSED' for state in gates.values()),
+                      technical_ready=readiness(gates),
                       release_authorized=False)
         print(json.dumps(report, indent=2))
     except (ValueError, KeyError, TypeError, OSError, BadZipFile, ImportError, IndexError,

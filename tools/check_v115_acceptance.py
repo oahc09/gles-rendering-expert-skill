@@ -229,12 +229,22 @@ def verify_ci_artifact(path, row, commit, tree):
             and binding.get('head_sha') == commit and artifact.get('name') == 'gles-v108-host-reports'
             and artifact.get('digest') == 'sha256:' + reports['sha256'],
             'GitHub artifact does not bind the downloaded archive to this run')
+    facts = verify_report_archive(payload, commit, tree)
+    return {'run_id': run_id, 'tests_passed': facts['tests_passed'], 'reports_sha256': reports['sha256']}
+
+
+def verify_report_archive(payload, commit, tree):
+    """Recompute host evidence independently of GitHub origin and review status."""
+    profiles = {}
     with ZipFile(BytesIO(payload)) as archive:
-        def read(name):
+        def contents(name):
             matches = [entry for entry in archive.namelist()
                        if entry == name or entry.endswith('/' + name)]
             require(len(matches) == 1, 'missing or duplicate CI report: ' + name)
-            return json_object(archive.read(matches[0]))
+            return archive.read(matches[0])
+
+        def read(name):
+            return json_object(contents(name))
         units = read('v110-unit-manifest.json')
         dirs = json.loads(git('show', commit + ':docs/v1.1.0/test-manifest.json'))['directories']
         rows = units['rows']
@@ -250,13 +260,50 @@ def verify_ci_artifact(path, row, commit, tree):
         require(versions in (['1.0.2'], ['1.1.5'], ['1.1.6']), 'unsupported CI source version')
         prefix = 'v116' if versions == ['1.1.6'] else 'v115'
         if prefix == 'v116':
-            require(read('v116/baseline.json')['version'] == '1.1.6', 'wrong CI baseline version')
+            baseline = read('v116/baseline.json')
+            ledger = json.loads(git('show', commit + ':docs/v1.1.6/obligations.json'))
+            require(baseline['version'] == '1.1.6' and baseline['base_commit'] == ledger['base_commit']
+                    and baseline['base_tree'] == ledger['base_tree'], 'wrong CI planning baseline')
+            # CI #61 predates source identity fields in baseline.json. Its build
+            # and post-run records still bind every profile to the Git tree.
+            if 'source_commit' in baseline or 'source_tree' in baseline:
+                require(baseline['source_commit'] == commit and baseline['source_tree'] == tree,
+                        'wrong CI baseline identity')
+            else:
+                require(digest(payload) == 'd05763394e250623e3da6e59458bf831eae85a68f64944b909dd1e3e5f7ff6d6',
+                        'missing CI baseline identity outside archived CI #61')
+            preflight = read('v116/agent-preflight.json')
+            require(preflight['status'] == 'OFFLINE_PREFLIGHT_PASS' and preflight['cards'] == 31
+                    and preflight['unknown_route_rejected'] is True and len(preflight['routes']) == 34
+                    and preflight['provider_evaluation'] == 'NOT_RUN', 'invalid Agent preflight')
+            require(contents('v116/frozen-corpus.txt').strip() == b'FROZEN_CORPUS_VALID_NOT_PROVIDER_EVALUATED'
+                    and preflight['frozen_corpus'] == 'FROZEN_CORPUS_VALID_NOT_PROVIDER_EVALUATED',
+                    'missing frozen corpus validation')
         for profile in ('core', 'engineering', 'lab'):
             build = read(f'{prefix}/{profile}-build.json')
             post = read(f'{prefix}/{profile}-post-run.json')
             if prefix == 'v116':
-                require(all(entry['candidate'] == entry['skill_version'] == '1.1.6'
-                            for entry in (build, post)), 'wrong v1.1.6 profile version')
+                preview = read(f'{prefix}/{profile}-preview.json')
+                installed = read(f'{prefix}/{profile}-install.json')
+                doctor = read(f'{prefix}/{profile}-doctor.json')
+                fields = ('source_commit', 'source_tree', 'profile', 'candidate', 'skill_version',
+                          'files', 'source_bytes', 'source_bytes_budget')
+                require(build['candidate'] == build['skill_version'] == '1.1.6'
+                        and preview['status'] == 'READY_TO_INSTALL' and preview['target'] == installed['installed']
+                        and doctor['status'] == 'PROFILE_CHECKED'
+                        and all(entry[key] == build[key] for entry in (preview, installed, doctor, post)
+                                for key in fields), 'inconsistent v1.1.6 installation evidence')
+                if profile != 'core':
+                    from experience_cases import verify_receipt
+                    route = read(f'{prefix}/{profile}-route.json')
+                    require(doctor['software_first_run'] == 'AVAILABLE' and route['mode'] == 'route'
+                            and route['scenario'] == 'g04' and route['status'] == 'ROUTE_OK'
+                            and route['install_profile'] == profile, 'wrong installed G04 route')
+                    receipt = read(f'{prefix}/{profile}-gles/strategy-receipt.json')
+                    require(receipt['strategy'] == 'discard-dead-attachment'
+                            and receipt['environment']['implementation'] == 'mesa'
+                            and verify_receipt(receipt) == 'supports',
+                            'invalid GLES first-run evidence')
             require(all(entry['source_commit'] == commit and entry['source_tree'] == tree
                         and entry['profile'] == profile for entry in (build, post))
                     and post['status'] == 'PACKAGE_VERIFIED'
@@ -265,7 +312,8 @@ def verify_ci_artifact(path, row, commit, tree):
             if profile != 'core':
                 require(read(f'{prefix}/{profile}-gles/strategy-receipt.json')['status'] == 'HOST_PASS',
                         'missing successful profile GLES replay')
-    return {'run_id': run_id, 'tests_passed': units['total_tests'], 'reports_sha256': reports['sha256']}
+            profiles[profile] = build
+    return {'tests_passed': units['total_tests'], 'profiles': profiles, 'reports_sha256': digest(payload)}
 
 
 # Registry: predicate + artifact kind + environment binding keys per gate.
